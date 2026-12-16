@@ -14,6 +14,9 @@ class Player {
   // Upgrade keberuntungan
   final int luckLevel;
 
+  // Koleksi creature: ID creature -> jumlah kepemilikan
+  final Map<String, int> creatureCollection;
+
   // Waktu terakhir pemain aktif
   final DateTime lastActive;
 
@@ -25,6 +28,7 @@ class Player {
     this.epicPity = 0,
     this.legendaryPity = 0,
     this.luckLevel = 0,
+    this.creatureCollection = const {},
     required this.lastActive,
   });
 
@@ -36,6 +40,7 @@ class Player {
     int? epicPity,
     int? legendaryPity,
     int? luckLevel,
+    Map<String, int>? creatureCollection,
     DateTime? lastActive,
   }) {
     return Player(
@@ -46,6 +51,8 @@ class Player {
       epicPity: epicPity ?? this.epicPity,
       legendaryPity: legendaryPity ?? this.legendaryPity,
       luckLevel: luckLevel ?? this.luckLevel,
+      creatureCollection:
+          creatureCollection ?? this.creatureCollection,
       lastActive: lastActive ?? this.lastActive,
     );
   }
@@ -59,6 +66,7 @@ class Player {
       'epicPity': epicPity,
       'legendaryPity': legendaryPity,
       'luckLevel': luckLevel,
+      'creatureCollection': creatureCollection,
       'lastActive': lastActive.toIso8601String(),
     };
   }
@@ -72,6 +80,9 @@ class Player {
       epicPity: json['epicPity'] as int? ?? 0,
       legendaryPity: json['legendaryPity'] as int? ?? 0,
       luckLevel: json['luckLevel'] as int? ?? 0,
+      creatureCollection: Map<String, int>.from(
+        json['creatureCollection'] as Map? ?? {},
+      ),
       lastActive: DateTime.parse(
         json['lastActive'] as String,
       ),
