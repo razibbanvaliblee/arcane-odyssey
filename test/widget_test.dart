@@ -1,30 +1,67 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:arcane_odyssey/main.dart';
+import 'package:arcane_odyssey/data/item_data.dart';
+import 'package:arcane_odyssey/models/rarity_model.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  // UI TEST
+  testWidgets('Arcane Odyssey home screen loads', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const ArcaneOdysseyApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('ARCANE ODYSSEY'), findsOneWidget);
+    expect(find.text('Welcome, Summoner!'), findsOneWidget);
+    expect(find.text('SUMMON'), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  // DATABASE TEST
+  group('Creature Database Tests', () {
+    test('Database contains exactly 30 creatures', () {
+      expect(ItemData.creatures.length, 30);
+    });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    test('Every creature has a unique ID', () {
+      final ids = ItemData.creatures.map((creature) => creature.id).toSet();
+
+      expect(ids.length, ItemData.creatures.length);
+    });
+
+    test('Rarity distribution is correct', () {
+      final expectedDistribution = {
+        Rarity.common: 8,
+        Rarity.uncommon: 6,
+        Rarity.rare: 5,
+        Rarity.epic: 4,
+        Rarity.legendary: 3,
+        Rarity.mythical: 2,
+        Rarity.divine: 1,
+        Rarity.celestial: 1,
+      };
+
+      for (final entry in expectedDistribution.entries) {
+        final actualCount = ItemData.creatures
+            .where((creature) => creature.rarity == entry.key)
+            .length;
+
+        expect(
+          actualCount,
+          entry.value,
+          reason: 'Jumlah ${entry.key.displayName} tidak sesuai',
+        );
+      }
+    });
+
+    test('Every creature has valid essential data', () {
+      for (final creature in ItemData.creatures) {
+        expect(creature.id, isNotEmpty);
+        expect(creature.name, isNotEmpty);
+        expect(creature.description, isNotEmpty);
+        expect(creature.element, isNotEmpty);
+        expect(creature.power, greaterThan(0));
+        expect(creature.imagePath, isNotEmpty);
+      }
+    });
   });
 }
