@@ -1,6 +1,8 @@
 
 import 'dart:math';
 
+import '../data/item_data.dart';
+import '../models/item_model.dart';
 import '../models/rarity_model.dart';
 
 class RngService {
@@ -24,5 +26,29 @@ class RngService {
     }
 
     return Rarity.common;
+  }
+
+  /// Memilih satu creature berdasarkan rarity.
+  Creature rollCreatureByRarity(Rarity rarity) {
+    final availableCreatures = ItemData.creatures
+        .where((creature) => creature.rarity == rarity)
+        .toList();
+
+    if (availableCreatures.isEmpty) {
+      throw StateError(
+        'Tidak ada creature dengan rarity ${rarity.displayName}',
+      );
+    }
+
+    final randomIndex = _random.nextInt(availableCreatures.length);
+
+    return availableCreatures[randomIndex];
+  }
+
+  /// Mengacak rarity sekaligus memilih creature.
+  Creature summonCreature() {
+    final rarity = rollRarity();
+
+    return rollCreatureByRarity(rarity);
   }
 }

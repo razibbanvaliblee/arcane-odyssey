@@ -2,6 +2,7 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:arcane_odyssey/data/item_data.dart';
 import 'package:arcane_odyssey/models/rarity_model.dart';
 import 'package:arcane_odyssey/services/rng_service.dart';
 
@@ -35,6 +36,27 @@ void main() {
       );
 
       expect(totalWeight, 100000);
+    });
+
+    test('Creature yang dipilih harus sesuai rarity', () {
+      final rng = RngService(random: Random(42));
+
+      for (final rarity in Rarity.values) {
+        final creature = rng.rollCreatureByRarity(rarity);
+
+        expect(creature.rarity, rarity);
+      }
+    });
+
+    test('Summon menghasilkan creature dari database', () {
+      final rng = RngService(random: Random(12345));
+
+      final creature = rng.summonCreature();
+
+      expect(
+        ItemData.creatures.any((item) => item.id == creature.id),
+        isTrue,
+      );
     });
   });
 }
