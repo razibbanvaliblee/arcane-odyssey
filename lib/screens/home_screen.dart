@@ -7,6 +7,7 @@ import 'collection_screen.dart';
 import 'inventory_screen.dart';
 import 'summon_screen.dart';
 import 'team_selection_screen.dart';
+import 'battle_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -44,33 +45,26 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _openTeamSelection() async {
-    final team = await Navigator.push<List<BattleCreature>>(
-      context,
-      MaterialPageRoute(
-        builder: (context) => TeamSelectionScreen(
-          gameState: widget.gameState,
-        ),
-      ),
-    );
-
-    if (!mounted || team == null) return;
-
-   ScaffoldMessenger.of(context).showSnackBar(
-  SnackBar(
-    content: Text(
-      '${team.length} creatures ready for battle!',
-      style: const TextStyle(
-        color: Colors.white,
-        fontWeight: FontWeight.bold,
-        fontSize: 14,
+  final team = await Navigator.push<List<BattleCreature>>(
+    context,
+    MaterialPageRoute(
+      builder: (context) => TeamSelectionScreen(
+        gameState: widget.gameState,
       ),
     ),
-    backgroundColor: const Color(0xFF263D32),
-    behavior: SnackBarBehavior.floating,
-    duration: const Duration(seconds: 3),
-  ),
-);
-  }
+  );
+
+  if (!mounted || team == null) return;
+
+  await Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => BattleScreen(
+        playerTeam: team,
+      ),
+    ),
+  );
+}
 
   @override
   Widget build(BuildContext context) {
