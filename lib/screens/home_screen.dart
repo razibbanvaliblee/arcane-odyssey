@@ -1,10 +1,12 @@
 
 import 'package:flutter/material.dart';
 
+import '../models/battle_creature.dart';
 import '../services/game_state_service.dart';
 import 'collection_screen.dart';
 import 'inventory_screen.dart';
 import 'summon_screen.dart';
+import 'team_selection_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -41,6 +43,35 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  Future<void> _openTeamSelection() async {
+    final team = await Navigator.push<List<BattleCreature>>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => TeamSelectionScreen(
+          gameState: widget.gameState,
+        ),
+      ),
+    );
+
+    if (!mounted || team == null) return;
+
+   ScaffoldMessenger.of(context).showSnackBar(
+  SnackBar(
+    content: Text(
+      '${team.length} creatures ready for battle!',
+      style: const TextStyle(
+        color: Colors.white,
+        fontWeight: FontWeight.bold,
+        fontSize: 14,
+      ),
+    ),
+    backgroundColor: const Color(0xFF263D32),
+    behavior: SnackBarBehavior.floating,
+    duration: const Duration(seconds: 3),
+  ),
+);
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -64,7 +95,6 @@ class _HomeScreenState extends State<HomeScreen> {
             centerTitle: true,
             backgroundColor: const Color(0xFF171329),
           ),
-
           body: IndexedStack(
             index: _selectedIndex == 3
                 ? 2
@@ -77,7 +107,6 @@ class _HomeScreenState extends State<HomeScreen> {
               CollectionScreen(gameState: widget.gameState),
             ],
           ),
-
           bottomNavigationBar: NavigationBar(
             backgroundColor: const Color(0xFF171329),
             indicatorColor:
@@ -127,14 +156,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-
               const Text(
                 'Your magical journey begins here.',
                 style: TextStyle(color: Colors.white60),
               ),
-
               const SizedBox(height: 25),
-
               Card(
                 color: const Color(0xFF211B38),
                 child: Padding(
@@ -156,10 +182,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ),
-
               if (widget.offlineGoldEarned > 0) ...[
                 const SizedBox(height: 15),
-
                 Card(
                   color: const Color(0xFF263D32),
                   child: Padding(
@@ -186,9 +210,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ],
-
               const SizedBox(height: 30),
-
               Container(
                 height: 240,
                 decoration: BoxDecoration(
@@ -230,9 +252,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
               ),
-
               const SizedBox(height: 20),
-
               FilledButton.icon(
                 onPressed: () {
                   Navigator.push(
@@ -248,6 +268,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 label: const Text('SUMMON'),
                 style: FilledButton.styleFrom(
                   backgroundColor: const Color(0xFF8B5CF6),
+                  padding: const EdgeInsets.symmetric(vertical: 18),
+                ),
+              ),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: _openTeamSelection,
+                icon: const Icon(Icons.shield),
+                label: const Text('BATTLE'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFFB45309),
                   padding: const EdgeInsets.symmetric(vertical: 18),
                 ),
               ),
