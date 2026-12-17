@@ -39,6 +39,28 @@ class GameStateService extends ChangeNotifier {
     return result;
   }
 
+  /// Mengurangi Essence jika saldo pemain mencukupi.
+  /// Mengembalikan false jika biaya tidak valid atau saldo kurang.
+  Future<bool> spendEssence(int amount) async {
+    if (amount < 0 || _player.essence < amount) {
+      return false;
+    }
+
+    if (amount == 0) {
+      return true;
+    }
+
+    _player = _player.copyWith(
+      essence: _player.essence - amount,
+    );
+
+    notifyListeners();
+
+    await _saveService.savePlayer(_player);
+
+    return true;
+  }
+
   Future<void> saveGame() async {
     await _saveService.savePlayer(_player);
   }

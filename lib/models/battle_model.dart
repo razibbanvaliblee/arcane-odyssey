@@ -1,5 +1,6 @@
 
 import 'battle_creature.dart';
+import 'battle_status_effect.dart';
 
 enum BattleStatus {
   ongoing,
@@ -14,6 +15,7 @@ class BattleModel {
   final int turnNumber;
   final String? currentActorId;
   final List<String> battleLogs;
+  final List<BattleStatusEffect> statusEffects;
 
   const BattleModel({
     required this.playerTeam,
@@ -22,6 +24,7 @@ class BattleModel {
     this.turnNumber = 1,
     this.currentActorId,
     this.battleLogs = const [],
+    this.statusEffects = const [],
   });
 
   bool get isFinished => status != BattleStatus.ongoing;
@@ -50,6 +53,7 @@ class BattleModel {
     int? turnNumber,
     String? currentActorId,
     List<String>? battleLogs,
+    List<BattleStatusEffect>? statusEffects,
   }) {
     return BattleModel(
       playerTeam: playerTeam ?? this.playerTeam,
@@ -58,6 +62,7 @@ class BattleModel {
       turnNumber: turnNumber ?? this.turnNumber,
       currentActorId: currentActorId ?? this.currentActorId,
       battleLogs: battleLogs ?? this.battleLogs,
+      statusEffects: statusEffects ?? this.statusEffects,
     );
   }
 }

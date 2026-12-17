@@ -211,7 +211,7 @@ void main() {
       cooldown: 2,
     );
 
-    test('Skill damage mengurangi HP target', () {
+    test('Signature Skill damage mengurangi HP target', () {
       final battle = BattleModel(
         playerTeam: [player],
         enemyTeam: [enemy],
@@ -225,12 +225,13 @@ void main() {
       );
 
       expect(result.enemyTeam.first.currentHp, 70);
-      expect(result.playerTeam.first.skillCooldown, 2);
+      expect(result.playerTeam.first.signatureCooldown, 2);
+      expect(result.playerTeam.first.ultimateCooldown, 0);
     });
 
-    test('Skill tidak bisa digunakan saat cooldown aktif', () {
+    test('Signature Skill tidak bisa digunakan saat cooldown aktif', () {
       final playerOnCooldown = player.copyWith(
-        skillCooldown: 2,
+        signatureCooldown: 2,
       );
 
       final battle = BattleModel(
@@ -246,6 +247,64 @@ void main() {
       );
 
       expect(result.enemyTeam.first.currentHp, 300);
+    });
+
+    test('Ultimate Skill memiliki cooldown terpisah', () {
+      const ultimateSkill = BattleSkill(
+        id: 'ultimate_001',
+        name: 'Inferno Apocalypse',
+        description: 'Ultimate api.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 3.0,
+        cooldown: 4,
+        essenceCost: 5,
+      );
+
+      final battle = BattleModel(
+        playerTeam: [player],
+        enemyTeam: [enemy],
+      );
+
+      final result = BattleService.useSkill(
+        battle: battle,
+        attackerId: 'player_001',
+        targetId: 'enemy_001',
+        skill: ultimateSkill,
+        availableEssence: 5,
+      );
+
+      expect(result.playerTeam.first.signatureCooldown, 0);
+      expect(result.playerTeam.first.ultimateCooldown, 4);
+    });
+
+    test('Ultimate tidak bisa digunakan jika Essence tidak cukup', () {
+      const ultimateSkill = BattleSkill(
+        id: 'ultimate_002',
+        name: 'Inferno Apocalypse',
+        description: 'Ultimate api.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 3.0,
+        cooldown: 4,
+        essenceCost: 5,
+      );
+
+      final battle = BattleModel(
+        playerTeam: [player],
+        enemyTeam: [enemy],
+      );
+
+      final result = BattleService.useSkill(
+        battle: battle,
+        attackerId: 'player_001',
+        targetId: 'enemy_001',
+        skill: ultimateSkill,
+        availableEssence: 3,
+      );
+
+      expect(result.enemyTeam.first.currentHp, 300);
+      expect(result.playerTeam.first.ultimateCooldown, 0);
     });
 
     test('Skill heal memulihkan HP target', () {
@@ -274,24 +333,34 @@ void main() {
       );
 
       expect(result.playerTeam.first.currentHp, 350);
-      expect(result.playerTeam.first.skillCooldown, 3);
+      expect(result.playerTeam.first.signatureCooldown, 3);
     });
   });
 
   group('BattleService - Cooldown', () {
-    test('Cooldown berkurang satu tingkat', () {
+    test('Cooldown hanya berkurang untuk creature yang mendapat giliran', () {
       final playerOnCooldown = player.copyWith(
-        skillCooldown: 2,
+        signatureCooldown: 2,
+        ultimateCooldown: 3,
+      );
+
+      final enemyOnCooldown = enemy.copyWith(
+        signatureCooldown: 2,
       );
 
       final battle = BattleModel(
         playerTeam: [playerOnCooldown],
-        enemyTeam: [enemy],
+        enemyTeam: [enemyOnCooldown],
       );
 
-      final result = BattleService.reduceCooldowns(battle);
+      final result = BattleService.reduceCooldownForCreature(
+        battle: battle,
+        creatureId: 'player_001',
+      );
 
-      expect(result.playerTeam.first.skillCooldown, 1);
+      expect(result.playerTeam.first.signatureCooldown, 1);
+      expect(result.playerTeam.first.ultimateCooldown, 2);
+      expect(result.enemyTeam.first.signatureCooldown, 2);
     });
   });
 

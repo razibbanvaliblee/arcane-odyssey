@@ -2,17 +2,22 @@
 import 'package:flutter/material.dart';
 
 import '../data/enemy_data.dart';
+import '../data/creature_skill_data.dart';
 import '../models/battle_creature.dart';
 import '../models/battle_model.dart';
+import '../models/battle_skill.dart';
 import '../services/battle_service.dart';
 import '../services/battle_turn_manager.dart';
+import '../services/game_state_service.dart';
 
 class BattleScreen extends StatefulWidget {
   final List<BattleCreature> playerTeam;
+  final GameStateService gameState;
 
   const BattleScreen({
     super.key,
     required this.playerTeam,
+    required this.gameState,
   });
 
   @override
@@ -21,7 +26,10 @@ class BattleScreen extends StatefulWidget {
 
 class _BattleScreenState extends State<BattleScreen> {
   late BattleModel _battle;
+
   bool _selectingTarget = false;
+  BattleSkill? _pendingSkill;
+  bool _isProcessingAction = false;
 
   @override
   void initState() {
@@ -48,6 +56,7 @@ class _BattleScreenState extends State<BattleScreen> {
         return creature;
       }
     }
+
     return null;
   }
 
@@ -83,6 +92,21 @@ class _BattleScreenState extends State<BattleScreen> {
     }
   }
 
+  bool _isSkillTargetable(BattleCreature creature, bool isEnemy) {
+    final skill = _pendingSkill;
+
+    if (skill == null || !creature.isAlive) return false;
+
+    switch (skill.target) {
+      case SkillTarget.singleEnemy:
+        return isEnemy;
+      case SkillTarget.singleAlly:
+        return !isEnemy;
+      default:
+        return false;
+    }
+  }
+
   Widget _buildCreatureCard(
     BattleCreature creature, {
     required bool isEnemy,
@@ -90,15 +114,18 @@ class _BattleScreenState extends State<BattleScreen> {
     final hpPercentage = creature.hpPercentage;
     final elementColor = _elementColor(creature.element);
 
-    final isCurrentActor =
-        creature.id == _battle.currentActorId;
+    final isCurrentActor = creature.id == _battle.currentActorId;
 
-    final isTargetable =
+    final isSkillTarget = _isSkillTargetable(creature, isEnemy);
+
+    final isAttackTarget =
         isEnemy && _selectingTarget && creature.isAlive;
+
+    final isTargetable = isSkillTarget || isAttackTarget;
 
     return GestureDetector(
       onTap: isTargetable
-          ? () => _attackTarget(creature)
+          ? () => _handleCreatureSelection(creature, isEnemy)
           : null,
       child: Container(
         decoration: BoxDecoration(
@@ -200,12 +227,12 @@ class _BattleScreenState extends State<BattleScreen> {
                   ),
                 ),
               if (isTargetable)
-                const Padding(
-                  padding: EdgeInsets.only(top: 5),
+                Padding(
+                  padding: const EdgeInsets.only(top: 5),
                   child: Text(
-                    'TAP TO ATTACK',
+                    isSkillTarget ? 'TAP TO SELECT' : 'TAP TO ATTACK',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: Color(0xFFFFD166),
                       fontWeight: FontWeight.bold,
                       fontSize: 9,
@@ -326,8 +353,7 @@ class _BattleScreenState extends State<BattleScreen> {
               final isPlayer = _battle.playerTeam.any(
                 (item) => item.id == creature.id,
               );
-              final isCurrent =
-                  creature.id == _battle.currentActorId;
+              final isCurrent = creature.id == _battle.currentActorId;
 
               return Container(
                 padding: const EdgeInsets.symmetric(
@@ -359,6 +385,288 @@ class _BattleScreenState extends State<BattleScreen> {
       ),
     );
   }
+
+  // ==========================================
+  // SKILL SELECTION
+  // ==========================================
+
+  String? _getValidationTarget(
+    BattleSkill skill,
+    BattleCreature actor,
+  ) {
+    switch (skill.target) {
+      case SkillTarget.singleEnemy:
+        final target = _battle.livingEnemyTeam.firstOrNull;
+        return target?.id;
+
+      case SkillTarget.singleAlly:
+        final target = _battle.livingPlayerTeam.firstOrNull;
+        return target?.id;
+
+      case SkillTarget.allEnemies:
+      case SkillTarget.allAllies:
+      case SkillTarget.self:
+        return actor.id;
+    }
+  }
+
+  bool _canSelectSkill(
+    BattleSkill skill,
+    BattleCreature actor,
+    int availableEssence,
+  ) {
+    final targetId = _getValidationTarget(skill, actor);
+
+    if (targetId == null) return false;
+
+    return BattleService.canUseSkill(
+      battle: _battle,
+      attackerId: actor.id,
+      targetId: targetId,
+      skill: skill,
+      availableEssence: availableEssence,
+    );
+  }
+
+  void _showSkillSelection() {
+    final actor = _currentActor;
+
+    if (actor == null ||
+        !_isPlayerTurn ||
+        _isProcessingAction) {
+      return;
+    }
+
+    final skills = CreatureSkillData.getSkillsForCreature(actor.id);
+    final availableEssence = widget.gameState.player.essence;
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: const Color(0xFF211B38),
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(22),
+        ),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'CREATURE SKILLS',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Color(0xFFFFD166),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  actor.name,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  '$availableEssence Essence Available',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white60,
+                    fontSize: 12,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                if (skills.isEmpty)
+                  const Text(
+                    'Creature ini belum memiliki skill.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.white54),
+                  ),
+                ...skills.map(
+                  (skill) => _buildSkillCard(
+                    skill: skill,
+                    actor: actor,
+                    availableEssence: availableEssence,
+                    sheetContext: sheetContext,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  onPressed: () => Navigator.pop(sheetContext),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white70,
+                    side: const BorderSide(color: Colors.white24),
+                  ),
+                  child: const Text('CLOSE'),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildSkillCard({
+    required BattleSkill skill,
+    required BattleCreature actor,
+    required int availableEssence,
+    required BuildContext sheetContext,
+  }) {
+    final isUltimate = skill.essenceCost > 0;
+
+    final cooldown = isUltimate
+        ? actor.ultimateCooldown
+        : actor.signatureCooldown;
+
+    final enoughEssence =
+        availableEssence >= skill.essenceCost;
+
+    final canUse = _canSelectSkill(
+      skill,
+      actor,
+      availableEssence,
+    );
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFF302747),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: canUse
+              ? const Color(0xFFFFD166)
+              : Colors.white12,
+        ),
+      ),
+      child: ListTile(
+        enabled: canUse,
+        onTap: canUse
+            ? () => _selectSkill(skill, sheetContext)
+            : null,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 8,
+        ),
+        title: Text(
+          skill.name,
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
+        ),
+        subtitle: Padding(
+          padding: const EdgeInsets.only(top: 7),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                skill.description,
+                style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 12,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '${isUltimate ? 'ULTIMATE' : 'SIGNATURE'}'
+                ' • ${skill.essenceCost} Essence'
+                ' • Cooldown: $cooldown',
+                style: TextStyle(
+                  color: canUse
+                      ? const Color(0xFFFFD166)
+                      : Colors.white38,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              if (!enoughEssence)
+                const Padding(
+                  padding: EdgeInsets.only(top: 4),
+                  child: Text(
+                    'Essence tidak mencukupi',
+                    style: TextStyle(
+                      color: Colors.redAccent,
+                      fontSize: 11,
+                    ),
+                  ),
+                ),
+              if (cooldown > 0)
+                const Padding(
+                  padding: EdgeInsets.only(top: 4),
+                  child: Text(
+                    'Skill sedang cooldown',
+                    style: TextStyle(
+                      color: Colors.orangeAccent,
+                      fontSize: 11,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        trailing: Icon(
+          canUse ? Icons.check_circle : Icons.lock_clock,
+          color: canUse
+              ? const Color(0xFFFFD166)
+              : Colors.white30,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _selectSkill(
+    BattleSkill skill,
+    BuildContext sheetContext,
+  ) async {
+    final actor = _currentActor;
+
+    if (actor == null || !_isPlayerTurn) return;
+
+    final targetId = _getValidationTarget(skill, actor);
+
+    if (targetId == null) return;
+
+    if (!BattleService.canUseSkill(
+      battle: _battle,
+      attackerId: actor.id,
+      targetId: targetId,
+      skill: skill,
+      availableEssence: widget.gameState.player.essence,
+    )) {
+      return;
+    }
+
+    Navigator.pop(sheetContext);
+
+    if (skill.target == SkillTarget.singleEnemy ||
+        skill.target == SkillTarget.singleAlly) {
+      setState(() {
+        _pendingSkill = skill;
+        _selectingTarget = false;
+      });
+      return;
+    }
+
+    await _executeSkill(
+      skill: skill,
+      targetId: actor.id,
+    );
+  }
+
+  // ==========================================
+  // ACTION MENU
+  // ==========================================
 
   Widget _buildActionMenu() {
     if (_battle.isFinished) {
@@ -392,6 +700,8 @@ class _BattleScreenState extends State<BattleScreen> {
       );
     }
 
+    final selectingSkill = _pendingSkill != null;
+
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -403,9 +713,11 @@ class _BattleScreenState extends State<BattleScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            _selectingTarget
-                ? 'SELECT YOUR TARGET'
-                : '${_currentActor!.name.toUpperCase()} - YOUR TURN',
+            selectingSkill
+                ? 'SELECT SKILL TARGET'
+                : _selectingTarget
+                    ? 'SELECT YOUR TARGET'
+                    : '${_currentActor!.name.toUpperCase()} - YOUR TURN',
             style: const TextStyle(
               color: Color(0xFFFFD166),
               fontWeight: FontWeight.bold,
@@ -414,7 +726,21 @@ class _BattleScreenState extends State<BattleScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          if (_selectingTarget) ...[
+          if (selectingSkill) ...[
+            Text(
+              'Pilih target untuk ${_pendingSkill!.name}.',
+              style: const TextStyle(color: Colors.white70),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton(
+              onPressed: () {
+                setState(() {
+                  _pendingSkill = null;
+                });
+              },
+              child: const Text('CANCEL SKILL'),
+            ),
+          ] else if (_selectingTarget) ...[
             const Text(
               'Pilih monster yang ingin diserang.',
               style: TextStyle(color: Colors.white70),
@@ -449,7 +775,7 @@ class _BattleScreenState extends State<BattleScreen> {
                     label: 'SKILL',
                     icon: Icons.auto_awesome,
                     color: const Color(0xFF493477),
-                    onPressed: null,
+                    onPressed: _showSkillSelection,
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -462,15 +788,6 @@ class _BattleScreenState extends State<BattleScreen> {
                   ),
                 ),
               ],
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Skill will be available in the next update.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Colors.white38,
-                fontSize: 10,
-              ),
             ),
           ],
         ],
@@ -604,8 +921,36 @@ class _BattleScreenState extends State<BattleScreen> {
     );
   }
 
+  // ==========================================
+  // BATTLE ACTIONS
+  // ==========================================
+
+  Future<void> _handleCreatureSelection(
+    BattleCreature target,
+    bool isEnemy,
+  ) async {
+    if (_isProcessingAction || !_isPlayerTurn) return;
+
+    if (_pendingSkill != null) {
+      if (!_isSkillTargetable(target, isEnemy)) return;
+
+      await _executeSkill(
+        skill: _pendingSkill!,
+        targetId: target.id,
+      );
+      return;
+    }
+
+    if (_selectingTarget && isEnemy && target.isAlive) {
+      await _attackTarget(target);
+    }
+  }
+
   Future<void> _attackTarget(BattleCreature target) async {
-    if (!_isPlayerTurn || !_selectingTarget || !target.isAlive) {
+    if (!_isPlayerTurn ||
+        !_selectingTarget ||
+        !target.isAlive ||
+        _isProcessingAction) {
       return;
     }
 
@@ -618,11 +963,86 @@ class _BattleScreenState extends State<BattleScreen> {
       defenderId: target.id,
     );
 
+    if (identical(updatedBattle, _battle)) return;
+
     await _completePlayerAction(updatedBattle);
   }
 
+  Future<void> _executeSkill({
+    required BattleSkill skill,
+    required String targetId,
+  }) async {
+    if (!_isPlayerTurn || _isProcessingAction) return;
+
+    final actor = _currentActor;
+    if (actor == null) return;
+
+    final availableEssence = widget.gameState.player.essence;
+
+    final canUse = BattleService.canUseSkill(
+      battle: _battle,
+      attackerId: actor.id,
+      targetId: targetId,
+      skill: skill,
+      availableEssence: availableEssence,
+    );
+
+    if (!canUse) {
+      _showMessage('Skill tidak dapat digunakan.');
+      setState(() {
+        _pendingSkill = null;
+      });
+      return;
+    }
+
+    setState(() {
+      _isProcessingAction = true;
+    });
+
+    try {
+      final updatedBattle = BattleService.useSkill(
+        battle: _battle,
+        attackerId: actor.id,
+        targetId: targetId,
+        skill: skill,
+        availableEssence: availableEssence,
+      );
+
+      if (identical(updatedBattle, _battle)) {
+        _showMessage('Skill gagal digunakan.');
+        return;
+      }
+
+      // Essence hanya dikurangi jika skill berhasil diproses.
+      if (skill.essenceCost > 0) {
+        final spent = await widget.gameState.spendEssence(
+          skill.essenceCost,
+        );
+
+        if (!spent) {
+          _showMessage('Essence tidak mencukupi.');
+          return;
+        }
+      }
+
+      if (!mounted) return;
+
+      await _completePlayerAction(updatedBattle);
+    } catch (error) {
+      _showMessage('Terjadi kesalahan saat menggunakan skill.');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isProcessingAction = false;
+          _pendingSkill = null;
+          _selectingTarget = false;
+        });
+      }
+    }
+  }
+
   Future<void> _defend() async {
-    if (!_isPlayerTurn) return;
+    if (!_isPlayerTurn || _isProcessingAction) return;
 
     final actor = _currentActor;
     if (actor == null) return;
@@ -631,6 +1051,8 @@ class _BattleScreenState extends State<BattleScreen> {
       battle: _battle,
       creatureId: actor.id,
     );
+
+    if (identical(updatedBattle, _battle)) return;
 
     await _completePlayerAction(updatedBattle);
   }
@@ -643,9 +1065,21 @@ class _BattleScreenState extends State<BattleScreen> {
     setState(() {
       _battle = BattleTurnManager.nextTurn(updatedBattle);
       _selectingTarget = false;
+      _pendingSkill = null;
     });
 
     await _runEnemyTurnIfNeeded();
+  }
+
+  void _showMessage(String message) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        duration: const Duration(seconds: 2),
+      ),
+    );
   }
 
   Future<void> _runEnemyTurnIfNeeded() async {
@@ -662,9 +1096,9 @@ class _BattleScreenState extends State<BattleScreen> {
       if (actor == null || !actor.isAlive) return;
 
       final targets = _battle.livingPlayerTeam;
+
       if (targets.isEmpty) return;
 
-      // AI memilih target dengan HP terendah.
       targets.sort(
         (a, b) => a.currentHp.compareTo(b.currentHp),
       );
@@ -741,6 +1175,15 @@ class _BattleScreenState extends State<BattleScreen> {
                       'ROUND ${_battle.turnNumber}',
                       style: const TextStyle(
                         color: Colors.white60,
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      '${widget.gameState.player.essence} ESSENCE',
+                      style: const TextStyle(
+                        color: Color(0xFFFFD166),
+                        fontWeight: FontWeight.bold,
                         fontSize: 12,
                       ),
                     ),

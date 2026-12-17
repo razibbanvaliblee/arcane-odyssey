@@ -2,14 +2,75 @@
 import '../models/battle_creature.dart';
 import '../models/battle_model.dart';
 import '../models/battle_skill.dart';
+import '../models/battle_status_effect.dart';
 
 class BattleService {
+  /// Menghitung Attack setelah buff/debuff.
+  static int getEffectiveAttack({
+    required BattleModel battle,
+    required BattleCreature creature,
+  }) {
+    return _getEffectiveStat(
+      battle: battle,
+      creature: creature,
+      stat: SkillStat.attack,
+      baseValue: creature.attack,
+    );
+  }
+
+  /// Menghitung Defense setelah buff/debuff.
+  static int getEffectiveDefense({
+    required BattleModel battle,
+    required BattleCreature creature,
+  }) {
+    return _getEffectiveStat(
+      battle: battle,
+      creature: creature,
+      stat: SkillStat.defense,
+      baseValue: creature.defense,
+    );
+  }
+
+  static int _getEffectiveStat({
+    required BattleModel battle,
+    required BattleCreature creature,
+    required SkillStat stat,
+    required int baseValue,
+  }) {
+    final modifiers = battle.statusEffects
+        .where(
+          (effect) =>
+              effect.targetCreatureId == creature.id &&
+              effect.affectedStat == stat &&
+              effect.remainingTurns > 0,
+        )
+        .fold<double>(
+          0,
+          (total, effect) => total + effect.statMultiplier,
+        );
+
+    // Beberapa efek dijumlahkan. Statistik tidak bisa turun di bawah 20%
+    // atau naik melebihi 300% dari nilai dasarnya.
+    final multiplier = (1 + modifiers).clamp(0.2, 3.0);
+
+    return (baseValue * multiplier).round().clamp(1, 999999);
+  }
+
   /// Menghitung damage serangan.
   static int calculateDamage({
     required BattleCreature attacker,
     required BattleCreature defender,
     double skillMultiplier = 1.0,
+    BattleModel? battle,
   }) {
+    final attack = battle == null
+        ? attacker.attack
+        : getEffectiveAttack(battle: battle, creature: attacker);
+
+    final defense = battle == null
+        ? defender.defense
+        : getEffectiveDefense(battle: battle, creature: defender);
+
     final elementMultiplier = _getElementMultiplier(
       attacker.element,
       defender.element,
@@ -18,10 +79,10 @@ class BattleService {
     final defenseMultiplier = defender.isDefending ? 0.5 : 1.0;
 
     final rawDamage =
-        attacker.attack * skillMultiplier * elementMultiplier;
+        attack * skillMultiplier * elementMultiplier;
 
-    final damage = (rawDamage - defender.defense * 0.5) *
-        defenseMultiplier;
+    final damage =
+        (rawDamage - defense * 0.5) * defenseMultiplier;
 
     return damage.round().clamp(1, 999999);
   }
@@ -59,9 +120,7 @@ class BattleService {
     allCreatures.sort((a, b) {
       final speedComparison = b.speed.compareTo(a.speed);
 
-      if (speedComparison != 0) {
-        return speedComparison;
-      }
+      if (speedComparison != 0) return speedComparison;
 
       return a.id.compareTo(b.id);
     });
@@ -82,10 +141,12 @@ class BattleService {
 
     if (attacker == null || defender == null) return battle;
     if (!attacker.isAlive || !defender.isAlive) return battle;
+    if (_isSameTeam(battle, attackerId, defenderId)) return battle;
 
     final damage = calculateDamage(
       attacker: attacker,
       defender: defender,
+      battle: battle,
     );
 
     final newDefender = defender.copyWith(
@@ -112,10 +173,7 @@ class BattleService {
 
     if (creature == null || !creature.isAlive) return battle;
 
-    final updatedCreature = creature.copyWith(
-      isDefending: true,
-    );
-
+    final updatedCreature = creature.copyWith(isDefending: true);
     final updatedBattle = _replaceCreature(battle, updatedCreature);
 
     return _updateStatus(
@@ -124,138 +182,303 @@ class BattleService {
     );
   }
 
-  /// Menggunakan skill terhadap satu target.
-  static BattleModel useSkill({
+  /// Memeriksa apakah skill dapat digunakan.
+  static bool canUseSkill({
+    required BattleModel battle,
+    required String attackerId,
+    required String targetId,
+    required BattleSkill skill,
+    int availableEssence = 0,
+  }) {
+    if (battle.isFinished) return false;
+
+    final attacker = _findCreature(battle, attackerId);
+
+    if (attacker == null || !attacker.isAlive) return false;
+    if (availableEssence < skill.essenceCost) return false;
+
+    if (skill.essenceCost > 0) {
+      if (attacker.ultimateCooldown > 0) return false;
+    } else {
+      if (attacker.signatureCooldown > 0) return false;
+    }
+
+    if (skill.cooldown < 0 || skill.essenceCost < 0) return false;
+
+    if (skill.type == SkillType.buff ||
+        skill.type == SkillType.debuff) {
+      if (skill.affectedStat == null ||
+          skill.statMultiplier == 0 ||
+          skill.effectDuration <= 0) {
+        return false;
+      }
+    }
+
+    final targets = _getSkillTargets(
+      battle: battle,
+      attackerId: attackerId,
+      targetId: targetId,
+      skill: skill,
+    );
+
+    if (targets.isEmpty) return false;
+
+    if (skill.type == SkillType.damage ||
+        skill.type == SkillType.debuff) {
+      return targets.every(
+        (target) => !_isSameTeam(battle, attackerId, target.id),
+      );
+    }
+
+    if (skill.type == SkillType.heal ||
+        skill.type == SkillType.buff) {
+      return targets.every(
+        (target) => _isSameTeam(battle, attackerId, target.id),
+      );
+    }
+
+    return false;
+  }
+
+  /// Menentukan target berdasarkan jenis skill.
+  static List<BattleCreature> _getSkillTargets({
     required BattleModel battle,
     required String attackerId,
     required String targetId,
     required BattleSkill skill,
   }) {
-    if (battle.isFinished) return battle;
-
     final attacker = _findCreature(battle, attackerId);
-    final target = _findCreature(battle, targetId);
 
-    if (attacker == null || target == null) return battle;
-    if (!attacker.isAlive || !target.isAlive) return battle;
-    if (attacker.skillCooldown > 0) return battle;
+    if (attacker == null || !attacker.isAlive) return [];
 
-    if (skill.type == SkillType.damage) {
-      final damage = calculateDamage(
-        attacker: attacker,
-        defender: target,
-        skillMultiplier: skill.powerMultiplier,
-      );
+    final sameTeam = _isPlayerCreature(battle, attackerId);
 
-      final updatedTarget = target.copyWith(
-        currentHp: (target.currentHp - damage).clamp(0, target.maxHp),
-        isDefending: false,
-      );
+    List<BattleCreature> allies = sameTeam
+        ? battle.livingPlayerTeam
+        : battle.livingEnemyTeam;
 
-      final updatedBattle = _replaceCreature(battle, updatedTarget);
+    List<BattleCreature> enemies = sameTeam
+        ? battle.livingEnemyTeam
+        : battle.livingPlayerTeam;
 
-      final updatedAttacker = attacker.copyWith(
-        skillCooldown: skill.cooldown,
-      );
+    switch (skill.target) {
+      case SkillTarget.singleEnemy:
+        return enemies.where((c) => c.id == targetId).toList();
 
-      final battleWithCooldown = _replaceCreature(
-        updatedBattle,
-        updatedAttacker,
-      );
+      case SkillTarget.allEnemies:
+        return enemies;
 
-      return _updateStatus(
-        battleWithCooldown,
-        '${attacker.name} menggunakan ${skill.name} dan memberikan $damage damage kepada ${target.name}!',
-      );
+      case SkillTarget.self:
+        return [attacker];
+
+      case SkillTarget.singleAlly:
+        return allies.where((c) => c.id == targetId).toList();
+
+      case SkillTarget.allAllies:
+        return allies;
+    }
+  }
+
+  /// Menggunakan skill.
+  /// Untuk skill area atau self, targetId dapat diisi attackerId.
+  static BattleModel useSkill({
+    required BattleModel battle,
+    required String attackerId,
+    required String targetId,
+    required BattleSkill skill,
+    int availableEssence = 0,
+  }) {
+    if (!canUseSkill(
+      battle: battle,
+      attackerId: attackerId,
+      targetId: targetId,
+      skill: skill,
+      availableEssence: availableEssence,
+    )) {
+      return battle;
     }
 
-    if (skill.type == SkillType.heal) {
-      final healAmount = (attacker.attack * skill.powerMultiplier).round();
+    final attacker = _findCreature(battle, attackerId)!;
+    final targets = _getSkillTargets(
+      battle: battle,
+      attackerId: attackerId,
+      targetId: targetId,
+      skill: skill,
+    );
 
-      final updatedTarget = target.copyWith(
-        currentHp: (target.currentHp + healAmount).clamp(0, target.maxHp),
-      );
+    final isUltimate = skill.essenceCost > 0;
+    var updatedBattle = battle;
+    final logs = <String>[];
 
-      // Perbarui target terlebih dahulu agar HP hasil heal tidak tertimpa.
-      final updatedBattle = _replaceCreature(battle, updatedTarget);
+    for (final target in targets) {
+      final currentTarget = _findCreature(updatedBattle, target.id);
 
-      // Jika attacker dan target adalah creature yang sama,
-      // cooldown langsung diterapkan pada data yang sudah diperbarui.
-      if (attacker.id == target.id) {
-        return _updateStatus(
-          _replaceCreature(
-            updatedBattle,
-            updatedTarget.copyWith(
-              skillCooldown: skill.cooldown,
-            ),
-          ),
-          '${attacker.name} menggunakan ${skill.name} dan memulihkan $healAmount HP!',
+      if (currentTarget == null || !currentTarget.isAlive) continue;
+
+      if (skill.type == SkillType.damage) {
+        final currentAttacker =
+            _findCreature(updatedBattle, attackerId)!;
+
+        final damage = calculateDamage(
+          attacker: currentAttacker,
+          defender: currentTarget,
+          skillMultiplier: skill.powerMultiplier,
+          battle: updatedBattle,
+        );
+
+        final updatedTarget = currentTarget.copyWith(
+          currentHp: (currentTarget.currentHp - damage)
+              .clamp(0, currentTarget.maxHp),
+          isDefending: false,
+        );
+
+        updatedBattle = _replaceCreature(updatedBattle, updatedTarget);
+
+        logs.add(
+          '${currentAttacker.name} menggunakan ${skill.name} kepada '
+          '${currentTarget.name}, menghasilkan $damage damage!',
+        );
+      } else if (skill.type == SkillType.heal) {
+        final effectiveAttack = getEffectiveAttack(
+          battle: updatedBattle,
+          creature: attacker,
+        );
+
+        final healAmount =
+            (effectiveAttack * skill.powerMultiplier).round();
+
+        final actualHeal = (currentTarget.maxHp - currentTarget.currentHp)
+            .clamp(0, healAmount);
+
+        final updatedTarget = currentTarget.copyWith(
+          currentHp: (currentTarget.currentHp + healAmount)
+              .clamp(0, currentTarget.maxHp),
+        );
+
+        updatedBattle = _replaceCreature(updatedBattle, updatedTarget);
+
+        logs.add(
+          '${attacker.name} menggunakan ${skill.name} dan memulihkan '
+          '$actualHeal HP ${currentTarget.name}!',
+        );
+      } else if (skill.type == SkillType.buff ||
+          skill.type == SkillType.debuff) {
+        final effect = BattleStatusEffect(
+          id: '${skill.id}_${currentTarget.id}_'
+              '${battle.turnNumber}_${updatedBattle.statusEffects.length}',
+          targetCreatureId: currentTarget.id,
+          sourceCreatureId: attackerId,
+          skillName: skill.name,
+          type: skill.type,
+          affectedStat: skill.affectedStat!,
+          statMultiplier: skill.statMultiplier,
+          remainingTurns: skill.effectDuration,
+        );
+
+        updatedBattle = updatedBattle.copyWith(
+          statusEffects: [
+            ...updatedBattle.statusEffects,
+            effect,
+          ],
+        );
+
+        final percentage = (skill.statMultiplier.abs() * 100).round();
+
+        logs.add(
+          '${attacker.name} menggunakan ${skill.name} pada '
+          '${currentTarget.name}. ${skill.affectedStat!.name} '
+          '${skill.type == SkillType.buff ? 'meningkat' : 'menurun'} '
+          '$percentage% selama ${skill.effectDuration} giliran!',
         );
       }
-
-      final updatedAttacker = attacker.copyWith(
-        skillCooldown: skill.cooldown,
-      );
-
-      final battleWithCooldown = _replaceCreature(
-        updatedBattle,
-        updatedAttacker,
-      );
-
-      return _updateStatus(
-        battleWithCooldown,
-        '${attacker.name} menggunakan ${skill.name} dan memulihkan $healAmount HP ${target.name}!',
-      );
     }
 
-    return battle;
-  }
+    final currentAttacker = _findCreature(updatedBattle, attackerId)!;
 
-  /// Mengurangi cooldown seluruh creature.
-  static BattleModel reduceCooldowns(BattleModel battle) {
-    final updatedPlayers = battle.playerTeam.map((creature) {
-      if (creature.skillCooldown <= 0) return creature;
-
-      return creature.copyWith(
-        skillCooldown: creature.skillCooldown - 1,
-      );
-    }).toList();
-
-    final updatedEnemies = battle.enemyTeam.map((creature) {
-      if (creature.skillCooldown <= 0) return creature;
-
-      return creature.copyWith(
-        skillCooldown: creature.skillCooldown - 1,
-      );
-    }).toList();
-
-    return battle.copyWith(
-      playerTeam: updatedPlayers,
-      enemyTeam: updatedEnemies,
+    final updatedAttacker = currentAttacker.copyWith(
+      signatureCooldown: isUltimate ? null : skill.cooldown,
+      ultimateCooldown: isUltimate ? skill.cooldown : null,
     );
+
+    updatedBattle = _replaceCreature(updatedBattle, updatedAttacker);
+
+    for (final log in logs) {
+      updatedBattle = _updateStatus(updatedBattle, log);
+    }
+
+    return updatedBattle;
   }
 
-  /// Mengganti status pertarungan setelah aksi.
-  static BattleModel _updateStatus(
-    BattleModel battle,
-    String log,
-  ) {
-    final logs = [
-      ...battle.battleLogs,
-      log,
-    ];
+  /// Mengurangi cooldown saat creature mendapat giliran.
+  static BattleModel reduceCooldownForCreature({
+    required BattleModel battle,
+    required String creatureId,
+  }) {
+    final creature = _findCreature(battle, creatureId);
 
+    if (creature == null || !creature.isAlive) return battle;
+
+    if (creature.signatureCooldown <= 0 &&
+        creature.ultimateCooldown <= 0) {
+      return battle;
+    }
+
+    final updatedCreature = creature.copyWith(
+      signatureCooldown: creature.signatureCooldown > 0
+          ? creature.signatureCooldown - 1
+          : 0,
+      ultimateCooldown: creature.ultimateCooldown > 0
+          ? creature.ultimateCooldown - 1
+          : 0,
+    );
+
+    return _replaceCreature(battle, updatedCreature);
+  }
+
+  /// Mengurangi durasi efek setelah creature menyelesaikan gilirannya.
+  static BattleModel tickStatusEffectsForCreature({
+    required BattleModel battle,
+    required String creatureId,
+  }) {
+    final updatedEffects = <BattleStatusEffect>[];
+
+    for (final effect in battle.statusEffects) {
+      if (effect.targetCreatureId != creatureId) {
+        updatedEffects.add(effect);
+        continue;
+      }
+
+      final remaining = effect.remainingTurns - 1;
+
+      if (remaining > 0) {
+        updatedEffects.add(effect.copyWith(remainingTurns: remaining));
+      }
+    }
+
+    return battle.copyWith(statusEffects: updatedEffects);
+  }
+
+  static bool _isPlayerCreature(BattleModel battle, String creatureId) {
+    return battle.playerTeam.any((creature) => creature.id == creatureId);
+  }
+
+  static bool _isSameTeam(
+    BattleModel battle,
+    String firstId,
+    String secondId,
+  ) {
+    return _isPlayerCreature(battle, firstId) ==
+        _isPlayerCreature(battle, secondId);
+  }
+
+  static BattleModel _updateStatus(BattleModel battle, String log) {
     return battle.copyWith(
       status: battle.calculatedStatus,
-      battleLogs: logs,
+      battleLogs: [...battle.battleLogs, log],
     );
   }
 
-  /// Mencari creature berdasarkan ID.
-  static BattleCreature? _findCreature(
-    BattleModel battle,
-    String id,
-  ) {
+  static BattleCreature? _findCreature(BattleModel battle, String id) {
     for (final creature in [
       ...battle.playerTeam,
       ...battle.enemyTeam,
@@ -266,21 +489,16 @@ class BattleService {
     return null;
   }
 
-  /// Memperbarui data creature dalam tim.
   static BattleModel _replaceCreature(
     BattleModel battle,
     BattleCreature updatedCreature,
   ) {
     final updatedPlayers = battle.playerTeam.map((creature) {
-      return creature.id == updatedCreature.id
-          ? updatedCreature
-          : creature;
+      return creature.id == updatedCreature.id ? updatedCreature : creature;
     }).toList();
 
     final updatedEnemies = battle.enemyTeam.map((creature) {
-      return creature.id == updatedCreature.id
-          ? updatedCreature
-          : creature;
+      return creature.id == updatedCreature.id ? updatedCreature : creature;
     }).toList();
 
     return battle.copyWith(

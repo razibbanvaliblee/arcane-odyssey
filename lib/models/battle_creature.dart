@@ -19,7 +19,10 @@ class BattleCreature {
   final int speed;
 
   final bool isDefending;
-  final int skillCooldown;
+
+  // Cooldown masing-masing skill.
+  final int signatureCooldown;
+  final int ultimateCooldown;
 
   const BattleCreature({
     required this.id,
@@ -33,7 +36,8 @@ class BattleCreature {
     required this.defense,
     required this.speed,
     this.isDefending = false,
-    this.skillCooldown = 0,
+    this.signatureCooldown = 0,
+    this.ultimateCooldown = 0,
   });
 
   factory BattleCreature.fromCreature(Creature creature) {
@@ -52,14 +56,16 @@ class BattleCreature {
     // Power memberikan variasi statistik sebesar 0-20%.
     final multiplier = 0.90 + (powerProgress * 0.20);
 
+    final calculatedHp = (profile.hp * multiplier).round();
+
     return BattleCreature(
       id: creature.id,
       name: creature.name,
       imagePath: creature.imagePath,
       element: creature.element,
       rarity: creature.rarity.displayName,
-      maxHp: (profile.hp * multiplier).round(),
-      currentHp: (profile.hp * multiplier).round(),
+      maxHp: calculatedHp,
+      currentHp: calculatedHp,
       attack: (profile.attack * multiplier).round(),
       defense: (profile.defense * multiplier).round(),
       speed: profile.speed + (powerProgress * 4).round(),
@@ -76,7 +82,8 @@ class BattleCreature {
   BattleCreature copyWith({
     int? currentHp,
     bool? isDefending,
-    int? skillCooldown,
+    int? signatureCooldown,
+    int? ultimateCooldown,
   }) {
     return BattleCreature(
       id: id,
@@ -90,7 +97,10 @@ class BattleCreature {
       defense: defense,
       speed: speed,
       isDefending: isDefending ?? this.isDefending,
-      skillCooldown: skillCooldown ?? this.skillCooldown,
+      signatureCooldown:
+          signatureCooldown ?? this.signatureCooldown,
+      ultimateCooldown:
+          ultimateCooldown ?? this.ultimateCooldown,
     );
   }
 

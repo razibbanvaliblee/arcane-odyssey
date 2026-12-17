@@ -3,26 +3,32 @@ import '../models/battle_model.dart';
 import 'battle_service.dart';
 
 class BattleTurnManager {
-  /// Memulai pertarungan dan menentukan creature pertama.
+  static BattleModel _activateActor(BattleModel battle, String actorId) {
+    final updatedBattle = BattleService.reduceCooldownForCreature(
+      battle: battle,
+      creatureId: actorId,
+    );
+
+    return updatedBattle.copyWith(currentActorId: actorId);
+  }
+
   static BattleModel startBattle(BattleModel battle) {
     if (battle.isFinished) return battle;
 
     final turnOrder = BattleService.getTurnOrder(battle);
 
     if (turnOrder.isEmpty) {
-      return battle.copyWith(
-        status: battle.calculatedStatus,
-      );
+      return battle.copyWith(status: battle.calculatedStatus);
     }
 
-    return battle.copyWith(
-      currentActorId: turnOrder.first.id,
+    final startedBattle = battle.copyWith(
       turnNumber: 1,
       status: battle.calculatedStatus,
     );
+
+    return _activateActor(startedBattle, turnOrder.first.id);
   }
 
-  /// Berpindah ke creature berikutnya berdasarkan SPD.
   static BattleModel nextTurn(BattleModel battle) {
     if (battle.isFinished) return battle;
 
@@ -32,32 +38,48 @@ class BattleTurnManager {
       return battle.copyWith(status: updatedStatus);
     }
 
-    final turnOrder = BattleService.getTurnOrder(battle);
+    var nextBattle = battle;
+
+    // Efek milik aktor saat ini berkurang setelah gilirannya selesai.
+    final currentActorId = battle.currentActorId;
+
+    if (currentActorId != null) {
+      nextBattle = BattleService.tickStatusEffectsForCreature(
+        battle: nextBattle,
+        creatureId: currentActorId,
+      );
+    }
+
+    final turnOrder = BattleService.getTurnOrder(nextBattle);
 
     if (turnOrder.isEmpty) {
-      return battle.copyWith(status: updatedStatus);
+      return nextBattle.copyWith(
+        status: nextBattle.calculatedStatus,
+      );
     }
 
     final currentIndex = turnOrder.indexWhere(
-      (creature) => creature.id == battle.currentActorId,
+      (creature) => creature.id == currentActorId,
     );
 
-    // Jika belum ada aktor, mulai dari creature tercepat.
     if (currentIndex == -1) {
-      return battle.copyWith(
-        currentActorId: turnOrder.first.id,
+      return _activateActor(
+        nextBattle.copyWith(status: nextBattle.calculatedStatus),
+        turnOrder.first.id,
       );
     }
 
     final isNewRound = currentIndex == turnOrder.length - 1;
     final nextIndex = (currentIndex + 1) % turnOrder.length;
+    final nextActor = turnOrder[nextIndex];
 
-    return battle.copyWith(
-      currentActorId: turnOrder[nextIndex].id,
+    nextBattle = nextBattle.copyWith(
       turnNumber: isNewRound
-          ? battle.turnNumber + 1
-          : battle.turnNumber,
-      status: updatedStatus,
+          ? nextBattle.turnNumber + 1
+          : nextBattle.turnNumber,
+      status: nextBattle.calculatedStatus,
     );
+
+    return _activateActor(nextBattle, nextActor.id);
   }
 }

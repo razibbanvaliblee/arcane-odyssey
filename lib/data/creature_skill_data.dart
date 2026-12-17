@@ -1,0 +1,740 @@
+
+import '../models/battle_skill.dart';
+
+class CreatureSkillData {
+  static const Map<String, List<BattleSkill>> skillsByCreature = {
+    // COMMON
+
+    'creature_001': [
+      BattleSkill(
+        id: 'emberfox_signature',
+        name: 'Eternal Flame Bite',
+        description: 'Gigitan api abadi yang membakar satu musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 1.35,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'emberfox_ultimate',
+        name: 'Foxfire Burst',
+        description: 'Ledakan api rubah yang menghantam seluruh musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 1.45,
+        cooldown: 4,
+        essenceCost: 5,
+      ),
+    ],
+
+    'creature_002': [
+      BattleSkill(
+        id: 'mistling_signature',
+        name: 'Veil of Mist',
+        description: 'Kabut air memulihkan sebagian HP Mistling.',
+        type: SkillType.heal,
+        target: SkillTarget.self,
+        powerMultiplier: 0.65,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'mistling_ultimate',
+        name: 'Silent Tsunami',
+        description: 'Gelombang kabut pekat menghantam seluruh musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 1.4,
+        cooldown: 4,
+        essenceCost: 5,
+      ),
+    ],
+
+    'creature_003': [
+      BattleSkill(
+        id: 'leafhopper_signature',
+        name: 'Briar Leap',
+        description: 'Lompatan lincah dengan serangan duri tajam.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 1.4,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'leafhopper_ultimate',
+        name: 'Verdant Frenzy',
+        description: 'Energi hutan meningkatkan Attack Leafhopper.',
+        type: SkillType.buff,
+        target: SkillTarget.self,
+        affectedStat: SkillStat.attack,
+        statMultiplier: 0.5,
+        effectDuration: 2,
+        cooldown: 4,
+        essenceCost: 5,
+      ),
+    ],
+
+    'creature_004': [
+      BattleSkill(
+        id: 'pebblet_signature',
+        name: 'Stone Knuckle',
+        description: 'Pukulan batu keras menghantam satu musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 1.4,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'pebblet_ultimate',
+        name: 'Ancient Stone Shell',
+        description: 'Lapisan batu kuno meningkatkan pertahanan Pebblet.',
+        type: SkillType.buff,
+        target: SkillTarget.self,
+        affectedStat: SkillStat.defense,
+        statMultiplier: 0.65,
+        effectDuration: 2,
+        cooldown: 4,
+        essenceCost: 5,
+      ),
+    ],
+
+    'creature_005': [
+      BattleSkill(
+        id: 'zephy_signature',
+        name: 'Breezy Dash',
+        description: 'Serangan angin cepat menerjang satu musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 1.3,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'zephy_ultimate',
+        name: 'Cyclone Waltz',
+        description: 'Pusaran angin menyerang seluruh musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 1.4,
+        cooldown: 4,
+        essenceCost: 5,
+      ),
+    ],
+
+    'creature_006': [
+      BattleSkill(
+        id: 'glowmoth_signature',
+        name: 'Luminous Dust',
+        description: 'Debu cahaya melemahkan Attack satu musuh.',
+        type: SkillType.debuff,
+        target: SkillTarget.singleEnemy,
+        affectedStat: SkillStat.attack,
+        statMultiplier: -0.25,
+        effectDuration: 2,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'glowmoth_ultimate',
+        name: 'Midnight Radiance',
+        description: 'Cahaya malam memulihkan HP seluruh sekutu.',
+        type: SkillType.heal,
+        target: SkillTarget.allAllies,
+        powerMultiplier: 0.75,
+        cooldown: 4,
+        essenceCost: 5,
+      ),
+    ],
+
+    'creature_007': [
+      BattleSkill(
+        id: 'dusksprout_signature',
+        name: 'Dusk Thorn',
+        description: 'Duri senja melemahkan Defense musuh.',
+        type: SkillType.debuff,
+        target: SkillTarget.singleEnemy,
+        affectedStat: SkillStat.defense,
+        statMultiplier: -0.25,
+        effectDuration: 2,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'dusksprout_ultimate',
+        name: 'Twilight Devourer',
+        description: 'Energi senja memperkuat Attack Dusksprout.',
+        type: SkillType.buff,
+        target: SkillTarget.self,
+        affectedStat: SkillStat.attack,
+        statMultiplier: 0.55,
+        effectDuration: 2,
+        cooldown: 4,
+        essenceCost: 5,
+      ),
+    ],
+
+    'creature_008': [
+      BattleSkill(
+        id: 'frostbit_signature',
+        name: 'Frost Fang',
+        description: 'Taring es menghantam satu musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 1.4,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'frostbit_ultimate',
+        name: 'Frozen Ground',
+        description: 'Badai es melemahkan Attack seluruh musuh.',
+        type: SkillType.debuff,
+        target: SkillTarget.allEnemies,
+        affectedStat: SkillStat.attack,
+        statMultiplier: -0.25,
+        effectDuration: 2,
+        cooldown: 4,
+        essenceCost: 5,
+      ),
+    ],
+
+    // UNCOMMON
+
+    'creature_009': [
+      BattleSkill(
+        id: 'blazehound_signature',
+        name: 'Volcanic Pounce',
+        description: 'Terjangan serigala vulkanik membakar musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 1.55,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'blazehound_ultimate',
+        name: 'Hellfire Howl',
+        description: 'Raungan api menghantam seluruh musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 1.65,
+        cooldown: 5,
+        essenceCost: 8,
+      ),
+    ],
+
+    'creature_010': [
+      BattleSkill(
+        id: 'tidewhisper_signature',
+        name: 'Flowing Current',
+        description: 'Arus sungai melemahkan Attack satu musuh.',
+        type: SkillType.debuff,
+        target: SkillTarget.singleEnemy,
+        affectedStat: SkillStat.attack,
+        statMultiplier: -0.3,
+        effectDuration: 2,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'tidewhisper_ultimate',
+        name: 'Abyssal Undertow',
+        description: 'Arus samudra menghantam seluruh musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 1.7,
+        cooldown: 5,
+        essenceCost: 8,
+      ),
+    ],
+
+    'creature_011': [
+      BattleSkill(
+        id: 'thornback_signature',
+        name: 'Thorn Shell',
+        description: 'Cangkang berduri memperkuat Defense Thornback.',
+        type: SkillType.buff,
+        target: SkillTarget.self,
+        affectedStat: SkillStat.defense,
+        statMultiplier: 0.4,
+        effectDuration: 2,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'thornback_ultimate',
+        name: 'Bramble Fortress',
+        description: 'Kekuatan hutan memperkuat Defense seluruh sekutu.',
+        type: SkillType.buff,
+        target: SkillTarget.allAllies,
+        affectedStat: SkillStat.defense,
+        statMultiplier: 0.4,
+        effectDuration: 2,
+        cooldown: 5,
+        essenceCost: 8,
+      ),
+    ],
+
+    'creature_012': [
+      BattleSkill(
+        id: 'stormwing_signature',
+        name: 'Thunder Talon',
+        description: 'Cakar petir menyerang satu musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 1.6,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'stormwing_ultimate',
+        name: 'Tempest Barrage',
+        description: 'Rentetan petir menyambar seluruh musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 1.7,
+        cooldown: 5,
+        essenceCost: 8,
+      ),
+    ],
+
+    'creature_013': [
+      BattleSkill(
+        id: 'moonhare_signature',
+        name: 'Moonlight Mend',
+        description: 'Cahaya bulan memulihkan HP satu sekutu.',
+        type: SkillType.heal,
+        target: SkillTarget.singleAlly,
+        powerMultiplier: 0.8,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'moonhare_ultimate',
+        name: 'Lunar Blessing',
+        description: 'Berkah bulan meningkatkan Attack seluruh sekutu.',
+        type: SkillType.buff,
+        target: SkillTarget.allAllies,
+        affectedStat: SkillStat.attack,
+        statMultiplier: 0.35,
+        effectDuration: 2,
+        cooldown: 5,
+        essenceCost: 8,
+      ),
+    ],
+
+    'creature_014': [
+      BattleSkill(
+        id: 'grimling_signature',
+        name: 'Shadow Claw',
+        description: 'Cakar bayangan melemahkan Defense musuh.',
+        type: SkillType.debuff,
+        target: SkillTarget.singleEnemy,
+        affectedStat: SkillStat.defense,
+        statMultiplier: -0.3,
+        effectDuration: 2,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'grimling_ultimate',
+        name: 'Nightmare Eclipse',
+        description: 'Gerhana kegelapan melemahkan seluruh musuh.',
+        type: SkillType.debuff,
+        target: SkillTarget.allEnemies,
+        affectedStat: SkillStat.attack,
+        statMultiplier: -0.35,
+        effectDuration: 2,
+        cooldown: 5,
+        essenceCost: 8,
+      ),
+    ],
+
+    // RARE
+
+    'creature_015': [
+      BattleSkill(
+        id: 'crimson_drake_signature',
+        name: 'Crimson Breath',
+        description: 'Napas naga merah membakar satu musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 1.7,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'crimson_drake_ultimate',
+        name: 'Draconic Inferno',
+        description: 'Neraka naga menyelimuti seluruh musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 1.85,
+        cooldown: 5,
+        essenceCost: 12,
+      ),
+    ],
+
+    'creature_016': [
+      BattleSkill(
+        id: 'abyssal_serpent_signature',
+        name: 'Tidal Coil',
+        description: 'Lilitan arus laut melemahkan Attack musuh.',
+        type: SkillType.debuff,
+        target: SkillTarget.singleEnemy,
+        affectedStat: SkillStat.attack,
+        statMultiplier: -0.35,
+        effectDuration: 2,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'abyssal_serpent_ultimate',
+        name: 'Leviathan Surge',
+        description: 'Gelombang laut dalam menghantam seluruh musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 1.9,
+        cooldown: 5,
+        essenceCost: 12,
+      ),
+    ],
+
+    'creature_017': [
+      BattleSkill(
+        id: 'terra_golem_signature',
+        name: 'Seismic Fist',
+        description: 'Pukulan bumi mengguncang satu musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 1.75,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'terra_golem_ultimate',
+        name: 'Mountain Bastion',
+        description: 'Kekuatan gunung memperkuat Defense seluruh sekutu.',
+        type: SkillType.buff,
+        target: SkillTarget.allAllies,
+        affectedStat: SkillStat.defense,
+        statMultiplier: 0.5,
+        effectDuration: 2,
+        cooldown: 5,
+        essenceCost: 12,
+      ),
+    ],
+
+    'creature_018': [
+      BattleSkill(
+        id: 'tempest_roc_signature',
+        name: 'Gale Dive',
+        description: 'Serangan menukik dengan kecepatan badai.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 1.8,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'tempest_roc_ultimate',
+        name: 'Skybreaker Cyclone',
+        description: 'Topan raksasa menghantam seluruh musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 1.9,
+        cooldown: 5,
+        essenceCost: 12,
+      ),
+    ],
+
+    'creature_019': [
+      BattleSkill(
+        id: 'spectral_lynx_signature',
+        name: 'Phantom Pounce',
+        description: 'Serangan roh mendadak menerjang musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 1.85,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'spectral_lynx_ultimate',
+        name: 'Ethereal Veil',
+        description: 'Energi roh memperkuat Attack seluruh sekutu.',
+        type: SkillType.buff,
+        target: SkillTarget.allAllies,
+        affectedStat: SkillStat.attack,
+        statMultiplier: 0.45,
+        effectDuration: 2,
+        cooldown: 5,
+        essenceCost: 12,
+      ),
+    ],
+
+    // EPIC
+
+    'creature_020': [
+      BattleSkill(
+        id: 'infernal_wyvern_signature',
+        name: 'Infernal Talon',
+        description: 'Cakar wyvern membelah pertahanan musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 2.0,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'infernal_wyvern_ultimate',
+        name: 'Cataclysmic Firestorm',
+        description: 'Badai api wyvern membakar seluruh musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 2.1,
+        cooldown: 5,
+        essenceCost: 18,
+      ),
+    ],
+
+    'creature_021': [
+      BattleSkill(
+        id: 'glacial_kitsune_signature',
+        name: 'Ninefold Frost',
+        description: 'Sembilan ekor kristal melepaskan serangan es.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 1.95,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'glacial_kitsune_ultimate',
+        name: 'Eternal Winter',
+        description: 'Musim dingin abadi melemahkan seluruh musuh.',
+        type: SkillType.debuff,
+        target: SkillTarget.allEnemies,
+        affectedStat: SkillStat.attack,
+        statMultiplier: -0.4,
+        effectDuration: 2,
+        cooldown: 5,
+        essenceCost: 18,
+      ),
+    ],
+
+    'creature_022': [
+      BattleSkill(
+        id: 'void_stalker_signature',
+        name: 'Dimensional Rend',
+        description: 'Robekan dimensi melemahkan Defense musuh.',
+        type: SkillType.debuff,
+        target: SkillTarget.singleEnemy,
+        affectedStat: SkillStat.defense,
+        statMultiplier: -0.4,
+        effectDuration: 2,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'void_stalker_ultimate',
+        name: 'Oblivion Collapse',
+        description: 'Runtuhnya dimensi menghantam seluruh musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 2.15,
+        cooldown: 5,
+        essenceCost: 18,
+      ),
+    ],
+
+    'creature_023': [
+      BattleSkill(
+        id: 'solar_griffin_signature',
+        name: 'Solar Talonstrike',
+        description: 'Cakar surya menghantam satu musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 2.0,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'solar_griffin_ultimate',
+        name: 'Heavenly Sunburst',
+        description: 'Cahaya matahari memulihkan seluruh sekutu.',
+        type: SkillType.heal,
+        target: SkillTarget.allAllies,
+        powerMultiplier: 1.15,
+        cooldown: 5,
+        essenceCost: 18,
+      ),
+    ],
+
+    // LEGENDARY
+
+    'creature_024': [
+      BattleSkill(
+        id: 'abyssal_wyrm_signature',
+        name: 'Deep Sea Devour',
+        description: 'Serangan naga laut purba menghantam musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 2.2,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'abyssal_wyrm_ultimate',
+        name: 'Maelstrom of the Abyss',
+        description: 'Pusaran samudra purba menyerang seluruh musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 2.3,
+        cooldown: 5,
+        essenceCost: 25,
+      ),
+    ],
+
+    'creature_025': [
+      BattleSkill(
+        id: 'thunder_sovereign_signature',
+        name: 'Sovereign Bolt',
+        description: 'Petir penguasa badai menghantam satu musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 2.25,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'thunder_sovereign_ultimate',
+        name: 'Heaven-Splitting Thunder',
+        description: 'Petir dahsyat menyambar seluruh musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 2.4,
+        cooldown: 5,
+        essenceCost: 25,
+      ),
+    ],
+
+    'creature_026': [
+      BattleSkill(
+        id: 'eternal_phoenix_signature',
+        name: 'Ashen Rebirth',
+        description: 'Api kehidupan memulihkan HP Eternal Phoenix.',
+        type: SkillType.heal,
+        target: SkillTarget.self,
+        powerMultiplier: 1.25,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'eternal_phoenix_ultimate',
+        name: 'Apocalypse of Flames',
+        description: 'Kebangkitan api abadi menghancurkan seluruh musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 2.5,
+        cooldown: 5,
+        essenceCost: 25,
+      ),
+    ],
+
+    // MYTHICAL
+
+    'creature_027': [
+      BattleSkill(
+        id: 'worldroot_titan_signature',
+        name: 'Worldroot Grasp',
+        description: 'Akar dunia menahan dan melemahkan Attack musuh.',
+        type: SkillType.debuff,
+        target: SkillTarget.singleEnemy,
+        affectedStat: SkillStat.attack,
+        statMultiplier: -0.45,
+        effectDuration: 2,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'worldroot_titan_ultimate',
+        name: 'Genesis of the Worldroot',
+        description: 'Energi kehidupan dunia memulihkan seluruh sekutu.',
+        type: SkillType.heal,
+        target: SkillTarget.allAllies,
+        powerMultiplier: 1.5,
+        cooldown: 5,
+        essenceCost: 35,
+      ),
+    ],
+
+    'creature_028': [
+      BattleSkill(
+        id: 'astral_leviathan_signature',
+        name: 'Stellar Wave',
+        description: 'Gelombang bintang menghantam satu musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 2.5,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'astral_leviathan_ultimate',
+        name: 'Cosmic Devastation',
+        description: 'Energi kosmik menghancurkan seluruh musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 2.7,
+        cooldown: 5,
+        essenceCost: 35,
+      ),
+    ],
+
+    // DIVINE
+
+    'creature_029': [
+      BattleSkill(
+        id: 'seraphiel_signature',
+        name: 'Seraphic Judgment',
+        description: 'Penghakiman suci menyerang satu musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 2.8,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'seraphiel_ultimate',
+        name: 'Divine Sanctuary',
+        description: 'Perlindungan surgawi memperkuat Defense seluruh sekutu.',
+        type: SkillType.buff,
+        target: SkillTarget.allAllies,
+        affectedStat: SkillStat.defense,
+        statMultiplier: 0.7,
+        effectDuration: 2,
+        cooldown: 5,
+        essenceCost: 50,
+      ),
+    ],
+
+    // CELESTIAL
+
+    'creature_030': [
+      BattleSkill(
+        id: 'aetherion_signature',
+        name: 'Primordial Distortion',
+        description: 'Distorsi primordial melemahkan Defense satu musuh.',
+        type: SkillType.debuff,
+        target: SkillTarget.singleEnemy,
+        affectedStat: SkillStat.defense,
+        statMultiplier: -0.5,
+        effectDuration: 2,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'aetherion_ultimate',
+        name: 'Genesis of Eternity',
+        description: 'Kekuatan primordial menghancurkan seluruh musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 3.0,
+        cooldown: 5,
+        essenceCost: 75,
+      ),
+    ],
+  };
+
+  static List<BattleSkill> getSkillsForCreature(String creatureId) {
+    return skillsByCreature[creatureId] ?? const [];
+  }
+
+  static BattleSkill? getSignatureSkill(String creatureId) {
+    final skills = getSkillsForCreature(creatureId);
+    return skills.isNotEmpty ? skills[0] : null;
+  }
+
+  static BattleSkill? getUltimateSkill(String creatureId) {
+    final skills = getSkillsForCreature(creatureId);
+    return skills.length > 1 ? skills[1] : null;
+  }
+
+  static bool hasSkills(String creatureId) {
+    return getSkillsForCreature(creatureId).length == 2;
+  }
+}
