@@ -19,14 +19,19 @@ void main() {
     });
 
     test('RNG dapat menghasilkan semua rarity', () {
-      final rng = RngService(random: Random(12345));
-      final results = <Rarity>{};
+      var roll = 0;
 
-      for (var i = 0; i < 100000; i++) {
-        results.add(rng.rollRarity());
+      for (final rarity in Rarity.values.reversed) {
+        final rng = RngService(
+          random: FixedValueRandom(roll),
+        );
+
+        final result = rng.rollRarity();
+
+        expect(result, rarity);
+
+        roll += rarity.weight * 100;
       }
-
-      expect(results, containsAll(Rarity.values));
     });
 
     test('Total bobot rarity harus 100000', () {
@@ -58,5 +63,57 @@ void main() {
         isTrue,
       );
     });
+
+    test('Luck meningkatkan peluang rarity tinggi', () {
+      final normalRng = RngService(
+        random: FixedValueRandom(1200000),
+      );
+
+      final normalResult = normalRng.rollRarity(
+        luckLevel: 0,
+      );
+
+      final luckyRng = RngService(
+        random: FixedValueRandom(1200000),
+      );
+
+      final luckyResult = luckyRng.rollRarity(
+        luckLevel: 10,
+      );
+
+      expect(normalResult, Rarity.rare);
+      expect(luckyResult, Rarity.epic);
+    });
+
+    test('Luck menolak level di luar rentang 0 sampai 10', () {
+      final rng = RngService(random: Random(42));
+
+      expect(
+        () => rng.rollRarity(luckLevel: -1),
+        throwsArgumentError,
+      );
+
+      expect(
+        () => rng.rollRarity(luckLevel: 11),
+        throwsArgumentError,
+      );
+    });
   });
+}
+
+class FixedValueRandom implements Random {
+  final int fixedValue;
+
+  FixedValueRandom(this.fixedValue);
+
+  @override
+  int nextInt(int max) {
+    return fixedValue;
+  }
+
+  @override
+  double nextDouble() => 0.0;
+
+  @override
+  bool nextBool() => false;
 }

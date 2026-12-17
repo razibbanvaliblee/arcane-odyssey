@@ -27,6 +27,10 @@ class SummonService {
       throw ArgumentError('Jumlah summon hanya boleh 1 atau 10.');
     }
 
+    if (player.luckLevel < 0 || player.luckLevel > 10) {
+      throw ArgumentError('Level Luck tidak valid.');
+    }
+
     final cost = quantity == 1
         ? singleSummonCost
         : tenSummonCost;
@@ -86,14 +90,22 @@ class SummonService {
 
   Rarity _rollRarityWithPity(Player player) {
     if (player.legendaryPity >= legendaryPityLimit - 1) {
-      return _rngService.rollRarityWithMinimum(Rarity.legendary);
+      return _rngService.rollRarityWithMinimum(
+        Rarity.legendary,
+        luckLevel: player.luckLevel,
+      );
     }
 
     if (player.epicPity >= epicPityLimit - 1) {
-      return _rngService.rollRarityWithMinimum(Rarity.epic);
+      return _rngService.rollRarityWithMinimum(
+        Rarity.epic,
+        luckLevel: player.luckLevel,
+      );
     }
 
-    return _rngService.rollRarity();
+    return _rngService.rollRarity(
+      luckLevel: player.luckLevel,
+    );
   }
 
   Player _updatePityCounters(Player player, Rarity rarity) {
