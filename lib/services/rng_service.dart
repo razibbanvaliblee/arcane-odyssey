@@ -51,4 +51,30 @@ class RngService {
 
     return rollCreatureByRarity(rarity);
   }
+ 
+  /// Memilih rarity berdasarkan batas minimum.
+Rarity rollRarityWithMinimum(Rarity minimumRarity) {
+  final eligibleRarities = Rarity.values
+      .where((rarity) => rarity.index >= minimumRarity.index)
+      .toList();
+
+  final totalWeight = eligibleRarities.fold<int>(
+    0,
+    (total, rarity) => total + rarity.weight,
+  );
+
+  final roll = _random.nextInt(totalWeight);
+  var cumulativeWeight = 0;
+
+  for (final rarity in eligibleRarities.reversed) {
+    cumulativeWeight += rarity.weight;
+
+    if (roll < cumulativeWeight) {
+      return rarity;
+    }
+  }
+
+  return minimumRarity;
+}
+
 }

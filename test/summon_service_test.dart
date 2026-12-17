@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:arcane_odyssey/models/player_model.dart';
+import 'package:arcane_odyssey/models/rarity_model.dart';
 import 'package:arcane_odyssey/services/rng_service.dart';
 import 'package:arcane_odyssey/services/summon_service.dart';
 
@@ -15,6 +16,17 @@ class FixedRandom implements Random {
 
   @override
   bool nextBool() => false;
+}
+
+class MaxRandom implements Random {
+  @override
+  int nextInt(int max) => max - 1;
+
+  @override
+  double nextDouble() => 0.999999;
+
+  @override
+  bool nextBool() => true;
 }
 
 void main() {
@@ -123,6 +135,100 @@ void main() {
         secondSummon.updatedPlayer.creatureCollection.values.first,
         2,
       );
+    });
+
+    test('Epic Pity menjamin Epic+ pada summon ke-100', () {
+      final controlledService = SummonService(
+        rngService: RngService(random: MaxRandom()),
+      );
+
+      final pityPlayer = player.copyWith(
+        epicPity: 99,
+        legendaryPity: 0,
+      );
+
+      final result = controlledService.summon(
+        pityPlayer,
+        quantity: 1,
+      );
+
+      expect(
+        result.creatures.first.rarity.index,
+        greaterThanOrEqualTo(Rarity.epic.index),
+      );
+
+      expect(result.updatedPlayer.epicPity, 0);
+    });
+
+    test('Legendary Pity menjamin Legendary+ pada summon ke-500', () {
+      final controlledService = SummonService(
+        rngService: RngService(random: MaxRandom()),
+      );
+
+      final pityPlayer = player.copyWith(
+        epicPity: 99,
+        legendaryPity: 499,
+      );
+
+      final result = controlledService.summon(
+        pityPlayer,
+        quantity: 1,
+      );
+
+      expect(
+        result.creatures.first.rarity.index,
+        greaterThanOrEqualTo(Rarity.legendary.index),
+      );
+
+      expect(result.updatedPlayer.epicPity, 0);
+      expect(result.updatedPlayer.legendaryPity, 0);
+    });
+
+    test('Legendary Pity memiliki prioritas ketika kedua pity aktif', () {
+      final controlledService = SummonService(
+        rngService: RngService(random: MaxRandom()),
+      );
+
+      final pityPlayer = player.copyWith(
+        epicPity: 99,
+        legendaryPity: 499,
+      );
+
+      final result = controlledService.summon(
+        pityPlayer,
+        quantity: 1,
+      );
+
+      expect(
+        result.creatures.first.rarity.index,
+        greaterThanOrEqualTo(Rarity.legendary.index),
+      );
+    });
+
+    test('10x summon memproses pity secara berurutan', () {
+      final controlledService = SummonService(
+        rngService: RngService(random: MaxRandom()),
+      );
+
+      final pityPlayer = player.copyWith(
+        epicPity: 98,
+        legendaryPity: 0,
+      );
+
+      final result = controlledService.summon(
+        pityPlayer,
+        quantity: 10,
+      );
+
+      expect(
+        result.creatures.any(
+          (creature) => creature.rarity.index >= Rarity.epic.index,
+        ),
+        isTrue,
+      );
+
+      expect(result.updatedPlayer.epicPity, 8);
+      expect(result.updatedPlayer.legendaryPity, 10);
     });
   });
 }

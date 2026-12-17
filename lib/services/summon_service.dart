@@ -1,14 +1,17 @@
 
 import '../models/player_model.dart';
 import '../models/summon_result_model.dart';
-import '../services/player_service.dart';
-import '../services/rng_service.dart';
-import '../models/rarity_model.dart';
 import '../models/item_model.dart';
+import '../models/rarity_model.dart';
+import 'player_service.dart';
+import 'rng_service.dart';
 
 class SummonService {
   static const int singleSummonCost = 100;
   static const int tenSummonCost = 1000;
+
+  static const int epicPityLimit = 100;
+  static const int legendaryPityLimit = 500;
 
   final RngService _rngService;
   final PlayerService _playerService;
@@ -33,11 +36,14 @@ class SummonService {
     }
 
     var updatedPlayer = _playerService.updateGold(player, -cost);
+
     final results = <Creature>[];
     var essenceGained = 0;
 
     for (var i = 0; i < quantity; i++) {
-      final creature = _rngService.summonCreature();
+      final rarity = _rollRarityWithPity(updatedPlayer);
+
+      final creature = _rngService.rollCreatureByRarity(rarity);
 
       final alreadyOwned =
           (updatedPlayer.creatureCollection[creature.id] ?? 0) > 0;
@@ -49,12 +55,19 @@ class SummonService {
 
       if (alreadyOwned) {
         final essence = creature.rarity.essenceValue;
+
         updatedPlayer = _playerService.addEssence(
           updatedPlayer,
           essence,
         );
+
         essenceGained += essence;
       }
+
+      updatedPlayer = _updatePityCounters(
+        updatedPlayer,
+        rarity,
+      );
 
       results.add(creature);
     }
@@ -68,6 +81,39 @@ class SummonService {
       creatures: results,
       updatedPlayer: updatedPlayer,
       essenceGained: essenceGained,
+    );
+  }
+
+  Rarity _rollRarityWithPity(Player player) {
+    if (player.legendaryPity >= legendaryPityLimit - 1) {
+      return _rngService.rollRarityWithMinimum(Rarity.legendary);
+    }
+
+    if (player.epicPity >= epicPityLimit - 1) {
+      return _rngService.rollRarityWithMinimum(Rarity.epic);
+    }
+
+    return _rngService.rollRarity();
+  }
+
+  Player _updatePityCounters(Player player, Rarity rarity) {
+    if (rarity.index >= Rarity.legendary.index) {
+      return player.copyWith(
+        epicPity: 0,
+        legendaryPity: 0,
+      );
+    }
+
+    if (rarity.index >= Rarity.epic.index) {
+      return player.copyWith(
+        epicPity: 0,
+        legendaryPity: player.legendaryPity + 1,
+      );
+    }
+
+    return player.copyWith(
+      epicPity: player.epicPity + 1,
+      legendaryPity: player.legendaryPity + 1,
     );
   }
 }
