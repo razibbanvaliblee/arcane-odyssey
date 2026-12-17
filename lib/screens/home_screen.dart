@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/game_state_service.dart';
+import 'collection_screen.dart';
 import 'inventory_screen.dart';
 import 'summon_screen.dart';
 
@@ -52,7 +53,9 @@ class _HomeScreenState extends State<HomeScreen> {
             title: Text(
               _selectedIndex == 0
                   ? 'ARCANE ODYSSEY'
-                  : 'CREATURE INVENTORY',
+                  : _selectedIndex == 2
+                      ? 'CREATURE INVENTORY'
+                      : 'CREATURE COLLECTION',
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
                 letterSpacing: 2,
@@ -63,16 +66,22 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
 
           body: IndexedStack(
-            index: _selectedIndex == 2 ? 1 : 0,
+            index: _selectedIndex == 3
+                ? 2
+                : _selectedIndex == 2
+                    ? 1
+                    : 0,
             children: [
               _buildHomeContent(player),
               InventoryScreen(gameState: widget.gameState),
+              CollectionScreen(gameState: widget.gameState),
             ],
           ),
 
           bottomNavigationBar: NavigationBar(
             backgroundColor: const Color(0xFF171329),
-            indicatorColor: const Color(0xFF8B5CF6).withValues(alpha: 0.25),
+            indicatorColor:
+                const Color(0xFF8B5CF6).withValues(alpha: 0.25),
             selectedIndex: _selectedIndex,
             onDestinationSelected: _onItemTapped,
             destinations: const [
@@ -89,6 +98,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: Icon(Icons.pets_outlined),
                 selectedIcon: Icon(Icons.pets),
                 label: 'Inventory',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.menu_book_outlined),
+                selectedIcon: Icon(Icons.menu_book),
+                label: 'Collection',
               ),
             ],
           ),
