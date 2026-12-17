@@ -1,15 +1,24 @@
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import 'package:arcane_odyssey/main.dart';
 import 'package:arcane_odyssey/data/item_data.dart';
 import 'package:arcane_odyssey/models/rarity_model.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   // UI TEST
   testWidgets('Arcane Odyssey home screen loads', (
     WidgetTester tester,
   ) async {
+    SharedPreferences.setMockInitialValues({});
+
     await tester.pumpWidget(const ArcaneOdysseyApp());
+
+    // Menunggu proses startup dan pemuatan data selesai.
+    await tester.pumpAndSettle();
 
     expect(find.text('ARCANE ODYSSEY'), findsOneWidget);
     expect(find.text('Welcome, Summoner!'), findsOneWidget);
@@ -23,7 +32,9 @@ void main() {
     });
 
     test('Every creature has a unique ID', () {
-      final ids = ItemData.creatures.map((creature) => creature.id).toSet();
+      final ids = ItemData.creatures
+          .map((creature) => creature.id)
+          .toSet();
 
       expect(ids.length, ItemData.creatures.length);
     });
