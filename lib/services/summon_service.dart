@@ -7,8 +7,8 @@ import 'player_service.dart';
 import 'rng_service.dart';
 
 class SummonService {
-  static const int singleSummonCost = 100;
-  static const int tenSummonCost = 1000;
+  static const int singleSummonCost = 10;
+  static const int tenSummonCost = 100;
 
   static const int epicPityLimit = 100;
   static const int legendaryPityLimit = 500;

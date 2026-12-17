@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 
 import 'models/player_model.dart';
 import 'screens/home_screen.dart';
+import 'services/game_state_service.dart';
 import 'services/idle_service.dart';
 import 'services/save_service.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-
   runApp(const ArcaneOdysseyApp());
 }
 
@@ -55,26 +55,31 @@ class _GameStartupScreenState extends State<GameStartupScreen> {
 
   Future<GameSession> _initializeGame() async {
     final savedPlayer = await _saveService.loadPlayer();
-
     final now = DateTime.now();
 
-    // Membuat pemain baru jika belum memiliki data penyimpanan.
-    final player = savedPlayer ??
-        Player(lastActive: now);
+    final player = savedPlayer ?? Player(lastActive: now);
 
-    // Menghitung hadiah Gold selama pemain offline.
     final updatedPlayer = _idleService.claimOfflineGold(
       player: player,
       currentTime: now,
     );
 
-    // Menyimpan data terbaru.
     await _saveService.savePlayer(updatedPlayer);
 
+    final gameState = GameStateService(
+      initialPlayer: updatedPlayer,
+      saveService: _saveService,
+    );
+
     return GameSession(
-      player: updatedPlayer,
+      gameState: gameState,
       offlineGoldEarned: updatedPlayer.gold - player.gold,
     );
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
   }
 
   @override
@@ -129,7 +134,7 @@ class _GameStartupScreenState extends State<GameStartupScreen> {
         final session = snapshot.data!;
 
         return HomeScreen(
-          player: session.player,
+          gameState: session.gameState,
           offlineGoldEarned: session.offlineGoldEarned,
         );
       },
@@ -138,11 +143,11 @@ class _GameStartupScreenState extends State<GameStartupScreen> {
 }
 
 class GameSession {
-  final Player player;
+  final GameStateService gameState;
   final int offlineGoldEarned;
 
   const GameSession({
-    required this.player,
+    required this.gameState,
     required this.offlineGoldEarned,
   });
 }

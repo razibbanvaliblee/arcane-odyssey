@@ -46,17 +46,17 @@ void main() {
       );
     });
 
-    test('Single summon mengurangi 100 Gold', () {
+    test('Single summon mengurangi 10 Gold', () {
       final result = summonService.summon(player, quantity: 1);
 
-      expect(result.updatedPlayer.gold, 1900);
+      expect(result.updatedPlayer.gold, 1990);
       expect(result.creatures.length, 1);
     });
 
-    test('10x summon mengurangi 1000 Gold', () {
+    test('10x summon mengurangi 100 Gold', () {
       final result = summonService.summon(player, quantity: 10);
 
-      expect(result.updatedPlayer.gold, 1000);
+      expect(result.updatedPlayer.gold, 1900);
       expect(result.creatures.length, 10);
     });
 
@@ -78,7 +78,7 @@ void main() {
     });
 
     test('Summon gagal jika Gold tidak mencukupi', () {
-      final poorPlayer = player.copyWith(gold: 50);
+      final poorPlayer = player.copyWith(gold: 5);
 
       expect(
         () => summonService.summon(poorPlayer, quantity: 1),
@@ -99,7 +99,7 @@ void main() {
       expect(player.gold, 2000);
       expect(player.totalSummons, 0);
       expect(player.creatureCollection, isEmpty);
-      expect(result.updatedPlayer.gold, 1900);
+      expect(result.updatedPlayer.gold, 1990);
     });
 
     test('Creature pertama kali diperoleh tidak menghasilkan Essence', () {
