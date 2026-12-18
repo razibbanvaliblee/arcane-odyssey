@@ -114,86 +114,98 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
       );
     }
 
-    return Expanded(
-      child: GestureDetector(
-        onTap: creature == null
-            ? null
-            : () => _toggleCreature(creature!),
-        child: Container(
-          height: 105,
-          margin: const EdgeInsets.symmetric(horizontal: 4),
-          decoration: BoxDecoration(
-            color: const Color(0xFF211B38),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: creature == null
-                  ? Colors.white24
-                  : _rarityColor(creature.rarity),
-              width: 1.5,
-            ),
+    final rarityColor = creature == null
+        ? Colors.white24
+        : _rarityColor(creature.rarity);
+
+    return GestureDetector(
+      onTap: creature == null
+          ? null
+          : () => _toggleCreature(creature!),
+      child: Container(
+        decoration: BoxDecoration(
+          color: const Color(0xFF211B38),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: rarityColor,
+            width: creature == null ? 1 : 1.5,
           ),
-          child: creature == null
-              ? Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(
-                      Icons.add_circle_outline,
+        ),
+        child: creature == null
+            ? Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.add_circle_outline,
+                    color: Colors.white38,
+                    size: 25,
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    'SLOT ${index + 1}',
+                    style: const TextStyle(
                       color: Colors.white38,
-                      size: 25,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
                     ),
-                    const SizedBox(height: 5),
-                    Text(
-                      'SLOT ${index + 1}',
-                      style: const TextStyle(
-                        color: Colors.white38,
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
+                  ),
+                ],
+              )
+            : Stack(
+                children: [
+                  Positioned.fill(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(11),
+                      child: Image.asset(
+                        creature.imagePath,
+                        fit: BoxFit.contain,
+                        errorBuilder: (context, error, stackTrace) {
+                          return const Icon(
+                            Icons.pets,
+                            color: Colors.white38,
+                            size: 28,
+                          );
+                        },
                       ),
                     ),
-                  ],
-                )
-              : Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: ClipRRect(
-                        borderRadius: const BorderRadius.vertical(
-                          top: Radius.circular(10),
-                        ),
-                        child: Image.asset(
-                          creature.imagePath,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) {
-                            return const Center(
-                              child: Icon(
-                                Icons.pets,
-                                color: Colors.white38,
-                                size: 28,
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                    Padding(
+                  ),
+                  Positioned(
+                    left: 3,
+                    right: 3,
+                    bottom: 3,
+                    child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 3,
-                        vertical: 5,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.8),
+                        borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         creature.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
                         style: const TextStyle(
+                          color: Colors.white,
                           fontSize: 9,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),
-                  ],
-                ),
-        ),
+                  ),
+                  const Positioned(
+                    top: 4,
+                    right: 4,
+                    child: Icon(
+                      Icons.check_circle,
+                      color: Color(0xFFFFD166),
+                      size: 17,
+                    ),
+                  ),
+                ],
+              ),
       ),
     );
   }
@@ -204,12 +216,12 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
 
     return GestureDetector(
       onTap: () => _toggleCreature(creature),
-      child: Card(
+      child: Container(
         clipBehavior: Clip.antiAlias,
-        color: const Color(0xFF211B38),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(
+        decoration: BoxDecoration(
+          color: const Color(0xFF211B38),
+          borderRadius: BorderRadius.circular(13),
+          border: Border.all(
             color: selected ? const Color(0xFFFFD166) : rarityColor,
             width: selected ? 2.5 : 1,
           ),
@@ -222,49 +234,54 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
                 Expanded(
                   child: Image.asset(
                     creature.imagePath,
-                    fit: BoxFit.cover,
+                    fit: BoxFit.contain,
                     errorBuilder: (context, error, stackTrace) {
                       return const ColoredBox(
                         color: Color(0xFF171329),
                         child: Icon(
                           Icons.pets,
-                          size: 45,
+                          size: 40,
                           color: Colors.white38,
                         ),
                       );
                     },
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(9, 8, 9, 10),
+                Container(
+                  padding: const EdgeInsets.fromLTRB(7, 5, 7, 7),
+                  color: const Color(0xFF292344),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
                         creature.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
+                          color: Colors.white,
                           fontWeight: FontWeight.bold,
-                          fontSize: 13,
+                          fontSize: 11,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        creature.rarity.displayName.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: rarityColor,
+                          fontSize: 9,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(
-                        creature.rarity.displayName.toUpperCase(),
-                        style: TextStyle(
-                          color: rarityColor,
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
                       Row(
                         children: [
                           const Icon(
                             Icons.bolt,
                             color: Color(0xFFFFD166),
-                            size: 15,
+                            size: 13,
                           ),
                           const SizedBox(width: 3),
                           Expanded(
@@ -274,7 +291,7 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: Colors.white70,
-                                fontSize: 10,
+                                fontSize: 9,
                               ),
                             ),
                           ),
@@ -282,7 +299,7 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
                             '${creature.power}',
                             style: const TextStyle(
                               color: Color(0xFFFFD166),
-                              fontSize: 11,
+                              fontSize: 10,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -295,10 +312,10 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
             ),
             if (selected)
               Positioned(
-                top: 8,
-                right: 8,
+                top: 6,
+                right: 6,
                 child: Container(
-                  padding: const EdgeInsets.all(5),
+                  padding: const EdgeInsets.all(4),
                   decoration: const BoxDecoration(
                     color: Color(0xFFFFD166),
                     shape: BoxShape.circle,
@@ -306,7 +323,7 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
                   child: const Icon(
                     Icons.check,
                     color: Color(0xFF171329),
-                    size: 17,
+                    size: 16,
                   ),
                 ),
               ),
@@ -316,11 +333,189 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
     );
   }
 
+  Widget _buildTeamPanel(List<Creature> ownedCreatures) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFF171329),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: const Color(0xFF3C2D61),
+          width: 1.2,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'YOUR BATTLE SQUAD',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1,
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            '${_selectedIds.length}/$maxTeamSize creatures selected',
+            style: const TextStyle(
+              color: Colors.white60,
+              fontSize: 11,
+            ),
+          ),
+          const SizedBox(height: 8),
+
+          // Area slot dapat digulir jika ruang layar terbatas.
+          Expanded(
+            child: GridView.builder(
+              padding: const EdgeInsets.only(bottom: 4),
+              physics: const BouncingScrollPhysics(),
+              itemCount: maxTeamSize,
+              gridDelegate:
+                  const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 8,
+                mainAxisSpacing: 8,
+                childAspectRatio: 1.05,
+              ),
+              itemBuilder: (context, index) {
+                return _buildTeamSlot(index, ownedCreatures);
+              },
+            ),
+          ),
+
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: _selectedIds.length == maxTeamSize
+                  ? () => _confirmTeam(ownedCreatures)
+                  : null,
+              icon: const Icon(Icons.shield, size: 18),
+              label: Text(
+                _selectedIds.length == maxTeamSize
+                    ? 'CONFIRM TEAM'
+                    : 'SELECT 4 CREATURES',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 11,
+                  letterSpacing: 0.5,
+                ),
+              ),
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFF8B5CF6),
+                disabledBackgroundColor: Colors.white12,
+                foregroundColor: Colors.white,
+                disabledForegroundColor: Colors.white38,
+                padding: const EdgeInsets.symmetric(vertical: 13),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(11),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAvailablePanel(List<Creature> ownedCreatures) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFF171329),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: const Color(0xFF3C2D61),
+          width: 1.2,
+        ),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'AVAILABLE CREATURES',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+              Text(
+                '${ownedCreatures.length} owned',
+                style: const TextStyle(
+                  color: Colors.white54,
+                  fontSize: 11,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Expanded(
+            child: ownedCreatures.isEmpty
+                ? const Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.pets,
+                          size: 55,
+                          color: Colors.white30,
+                        ),
+                        SizedBox(height: 12),
+                        Text(
+                          'No creatures available',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        SizedBox(height: 6),
+                        Text(
+                          'Summon creatures first to build your battle team.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Colors.white60,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : GridView.builder(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 4,
+                      crossAxisSpacing: 9,
+                      mainAxisSpacing: 9,
+                      childAspectRatio: 0.78,
+                    ),
+                    itemCount: ownedCreatures.length,
+                    itemBuilder: (context, index) {
+                      return _buildCreatureCard(
+                        ownedCreatures[index],
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final ownedCreatures = _getOwnedCreatures();
 
     return Scaffold(
+      backgroundColor: const Color(0xFF0B0B18),
       appBar: AppBar(
         title: const Text(
           'SELECT YOUR TEAM',
@@ -331,150 +526,25 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
         ),
         centerTitle: true,
         backgroundColor: const Color(0xFF171329),
+        foregroundColor: Colors.white,
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'YOUR BATTLE SQUAD',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1,
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    '${_selectedIds.length}/$maxTeamSize creatures selected',
-                    style: const TextStyle(
-                      color: Colors.white60,
-                      fontSize: 12,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: List.generate(
-                      maxTeamSize,
-                      (index) => _buildTeamSlot(
-                        index,
-                        ownedCreatures,
-                      ),
-                    ),
-                  ),
-                ],
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                flex: 3,
+                child: _buildTeamPanel(ownedCreatures),
               ),
-            ),
-            const Divider(
-              color: Colors.white12,
-              height: 25,
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      'AVAILABLE CREATURES',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    '${ownedCreatures.length} owned',
-                    style: const TextStyle(
-                      color: Colors.white54,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
+              const SizedBox(width: 12),
+              Expanded(
+                flex: 7,
+                child: _buildAvailablePanel(ownedCreatures),
               ),
-            ),
-            const SizedBox(height: 10),
-            Expanded(
-              child: ownedCreatures.isEmpty
-                  ? const Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(24),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.pets,
-                              size: 65,
-                              color: Colors.white30,
-                            ),
-                            SizedBox(height: 15),
-                            Text(
-                              'No creatures available',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            SizedBox(height: 8),
-                            Text(
-                              'Summon creatures first to build your battle team.',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(color: Colors.white60),
-                            ),
-                          ],
-                        ),
-                      ),
-                    )
-                  : GridView.builder(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        crossAxisSpacing: 12,
-                        mainAxisSpacing: 12,
-                        childAspectRatio: 0.78,
-                      ),
-                      itemCount: ownedCreatures.length,
-                      itemBuilder: (context, index) {
-                        return _buildCreatureCard(
-                          ownedCreatures[index],
-                        );
-                      },
-                    ),
-            ),
-            Container(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-              decoration: const BoxDecoration(
-                color: Color(0xFF171329),
-                border: Border(
-                  top: BorderSide(color: Colors.white12),
-                ),
-              ),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: _selectedIds.length == maxTeamSize
-                      ? () => _confirmTeam(ownedCreatures)
-                      : null,
-                  icon: const Icon(Icons.shield),
-                  label: Text(
-                    _selectedIds.length == maxTeamSize
-                        ? 'CONFIRM TEAM'
-                        : 'SELECT 4 CREATURES',
-                  ),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF8B5CF6),
-                    disabledBackgroundColor: Colors.white12,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
-                ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
