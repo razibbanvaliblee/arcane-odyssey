@@ -77,11 +77,11 @@ class _HomeScreenState extends State<HomeScreen> {
         return Scaffold(
           appBar: AppBar(
             title: Text(
-              _selectedIndex == 0
-                  ? 'ARCANE ODYSSEY'
-                  : _selectedIndex == 2
-                      ? 'CREATURE INVENTORY'
-                      : 'CREATURE COLLECTION',
+  _selectedIndex == 0
+      ? 'ARCANE ODYSSEY'
+      : _selectedIndex == 2
+          ? 'INVENTORY'
+          : 'COLLECTION',
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
                 letterSpacing: 2,
