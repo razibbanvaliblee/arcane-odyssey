@@ -852,104 +852,197 @@ Widget _buildCreatureCard(
     );
   }
 
-  Widget _buildBattleResult() {
-    final victory = _battle.status == BattleStatus.victory;
+  
+Widget _buildBattleResult() {
+  final victory = _battle.status == BattleStatus.victory;
 
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
+  return Container(
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: victory
+          ? const Color(0xFF285B43)
+          : const Color(0xFF71343F),
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(
         color: victory
-            ? const Color(0xFF285B43)
-            : const Color(0xFF71343F),
-        borderRadius: BorderRadius.circular(14),
+            ? const Color(0xFF66BB6A)
+            : const Color(0xFFEF5350),
       ),
-      child: Column(
-        children: [
-          Icon(
-            victory ? Icons.emoji_events : Icons.close,
-            size: 42,
-            color: const Color(0xFFFFD166),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            victory ? 'VICTORY!' : 'DEFEAT!',
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Icon(
+              victory ? Icons.emoji_events : Icons.close,
+              size: 38,
+              color: const Color(0xFFFFD166),
             ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            victory
-                ? 'You defeated all enemies!'
-                : 'Your entire team has been defeated.',
-            textAlign: TextAlign.center,
-          ),
-          if (victory) ...[
-            const SizedBox(height: 16),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: const Color(0xFF171329),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: const Color(0xFFFFD166),
-                ),
-              ),
+            const SizedBox(width: 12),
+            Expanded(
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'BATTLE REWARDS',
-                    style: TextStyle(
-                      color: Color(0xFFFFD166),
+                  Text(
+                    victory ? 'VICTORY!' : 'DEFEAT!',
+                    style: const TextStyle(
+                      fontSize: 20,
                       fontWeight: FontWeight.bold,
-                      letterSpacing: 1.5,
+                      letterSpacing: 1,
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  if (_battleReward != null) ...[
-                    Text(
-                      '+${_battleReward!.gold} Gold',
-                      style: const TextStyle(
-                        color: Color(0xFFFFD166),
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
+                  const SizedBox(height: 4),
+                  Text(
+                    victory
+                        ? 'You defeated all enemies!'
+                        : 'Your entire team has been defeated.',
+                    style: const TextStyle(
+                      fontSize: 10,
+                      color: Colors.white70,
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '+${_battleReward!.essence} Essence',
-                      style: const TextStyle(
-                        color: Colors.lightBlueAccent,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ] else if (_rewardError != null)
-                    Text(
-                      _rewardError!,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.redAccent,
-                        fontSize: 12,
-                      ),
-                    )
-                  else
-                    const CircularProgressIndicator(),
+                  ),
                 ],
               ),
             ),
           ],
-          const SizedBox(height: 14),
-          OutlinedButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('BACK TO HOME'),
+        ),
+
+        if (victory) ...[
+          const SizedBox(height: 12),
+
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: const Color(0xFF171329),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: const Color(0xFFFFD166),
+              ),
+            ),
+            child: Column(
+              children: [
+                const Text(
+                  'BATTLE REWARDS',
+                  style: TextStyle(
+                    color: Color(0xFFFFD166),
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.5,
+                    fontSize: 11,
+                  ),
+                ),
+                const SizedBox(height: 10),
+
+                if (_battleReward != null)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildRewardItem(
+                          icon: Icons.monetization_on,
+                          amount: '+${_battleReward!.gold}',
+                          label: 'GOLD',
+                          color: const Color(0xFFFFD166),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _buildRewardItem(
+                          icon: Icons.auto_awesome,
+                          amount: '+${_battleReward!.essence}',
+                          label: 'ESSENCE',
+                          color: Colors.lightBlueAccent,
+                        ),
+                      ),
+                    ],
+                  )
+                else if (_rewardError != null)
+                  Text(
+                    _rewardError!,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.redAccent,
+                      fontSize: 11,
+                    ),
+                  )
+                else
+                  const Padding(
+                    padding: EdgeInsets.all(8),
+                    child: CircularProgressIndicator(),
+                  ),
+              ],
+            ),
           ),
         ],
-      ),
-    );
-  }
+
+        const SizedBox(height: 12),
+
+        SizedBox(
+          height: 42,
+          child: ElevatedButton.icon(
+            onPressed: () => Navigator.pop(context),
+            icon: const Icon(Icons.home, size: 17),
+            label: const Text(
+              'BACK TO HOME',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 11,
+              ),
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF493477),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+Widget _buildRewardItem({
+  required IconData icon,
+  required String amount,
+  required String label,
+  required Color color,
+}) {
+  return Container(
+    padding: const EdgeInsets.symmetric(
+      vertical: 10,
+      horizontal: 5,
+    ),
+    decoration: BoxDecoration(
+      color: const Color(0xFF302747),
+      borderRadius: BorderRadius.circular(10),
+    ),
+    child: Column(
+      children: [
+        Icon(icon, color: color, size: 21),
+        const SizedBox(height: 5),
+        Text(
+          amount,
+          style: TextStyle(
+            color: color,
+            fontSize: 17,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          style: const TextStyle(
+            color: Colors.white60,
+            fontSize: 9,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 
   Widget _buildBattleLogs() {
     final logs = _battle.battleLogs.reversed.take(4).toList();
