@@ -195,6 +195,268 @@ class _SummonScreenState extends State<SummonScreen> {
     );
   }
 
+  Widget _buildGatePanel() {
+    return Container(
+      width: double.infinity,
+      height: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: 12,
+      ),
+      decoration: BoxDecoration(
+        color: const Color(0xFF131226),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: const Color(0xFF3C2D61),
+          width: 1.2,
+        ),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 105,
+            height: 105,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: const Color(0xFF292044),
+              border: Border.all(
+                color: const Color(0xFF7653B5),
+                width: 2,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFFB58AFF).withValues(alpha: 0.15),
+                  blurRadius: 25,
+                  spreadRadius: 5,
+                ),
+              ],
+            ),
+            child: const Icon(
+              Icons.auto_awesome,
+              size: 62,
+              color: Color(0xFFB58AFF),
+            ),
+          ),
+          const SizedBox(height: 14),
+          const Text(
+            'ARCANE GATE',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 3,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Open the gate and discover magical creatures.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Colors.white60,
+              fontSize: 13,
+              height: 1.3,
+            ),
+          ),
+          const SizedBox(height: 14),
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.auto_awesome,
+                color: Color(0xFFFFD166),
+                size: 14,
+              ),
+              SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  'May fortune guide your summoning...',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.white38,
+                    fontStyle: FontStyle.italic,
+                    fontSize: 11,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSummonControls(dynamic player) {
+    return Container(
+      width: double.infinity,
+      height: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: 12,
+      ),
+      decoration: BoxDecoration(
+        color: const Color(0xFF131226),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: const Color(0xFF3C2D61),
+          width: 1.2,
+        ),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 18,
+              vertical: 8,
+            ),
+            decoration: BoxDecoration(
+              color: const Color(0xFF292044),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: const Color(0xFF7653B5),
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.monetization_on,
+                  color: Color(0xFFFFD166),
+                  size: 22,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '${player.gold} Gold',
+                  style: const TextStyle(
+                    color: Color(0xFFFFD166),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          _summonButton(
+            title: 'SUMMON x1',
+            subtitle: 'Summon one creature',
+            price: '10 GOLD',
+            icon: Icons.auto_awesome,
+            enabled: !_isSummoning && player.gold >= 10,
+            onPressed: () => _performSummon(1),
+          ),
+          const SizedBox(height: 10),
+          _summonButton(
+            title: 'SUMMON x10',
+            subtitle: 'Summon ten creatures',
+            price: '100 GOLD',
+            icon: Icons.stars,
+            enabled: !_isSummoning && player.gold >= 100,
+            onPressed: () => _performSummon(10),
+          ),
+          if (_isSummoning) ...[
+            const SizedBox(height: 12),
+            const SizedBox(
+              width: 22,
+              height: 22,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                color: Color(0xFFB58AFF),
+              ),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Opening the Arcane Gate...',
+              style: TextStyle(
+                color: Colors.white60,
+                fontSize: 12,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _summonButton({
+    required String title,
+    required String subtitle,
+    required String price,
+    required IconData icon,
+    required bool enabled,
+    required VoidCallback onPressed,
+  }) {
+    return SizedBox(
+      width: double.infinity,
+      child: FilledButton(
+        onPressed: enabled ? onPressed : null,
+        style: FilledButton.styleFrom(
+          backgroundColor: const Color(0xFF292044),
+          disabledBackgroundColor: const Color(0xFF19172D),
+          foregroundColor: Colors.white,
+          disabledForegroundColor: Colors.white38,
+          padding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 13,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: const BorderSide(
+              color: Color(0xFF7653B5),
+              width: 1.2,
+            ),
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              color: const Color(0xFFB58AFF),
+              size: 30,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      color: Colors.white60,
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              price,
+              style: const TextStyle(
+                color: Color(0xFFFFD76A),
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -217,103 +479,18 @@ class _SummonScreenState extends State<SummonScreen> {
             centerTitle: true,
           ),
           body: SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
-              child: Column(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+              child: Row(
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(
-                        Icons.monetization_on,
-                        color: Color(0xFFFFD166),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        '${player.gold} Gold',
-                        style: const TextStyle(
-                          color: Color(0xFFFFD166),
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
+                  Expanded(
+                    flex: 5,
+                    child: _buildGatePanel(),
                   ),
-
-                  const SizedBox(height: 35),
-
-                  const Icon(
-                    Icons.auto_awesome,
-                    size: 90,
-                    color: Color(0xFFB58AFF),
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  const Text(
-                    'ARCANE GATE',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 26,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 3,
-                    ),
-                  ),
-
-                  const SizedBox(height: 10),
-
-                  const Text(
-                    'Open the gate and discover magical creatures.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Colors.white60,
-                      fontSize: 14,
-                    ),
-                  ),
-
-                  const SizedBox(height: 35),
-
-                  _summonButton(
-                    title: 'SUMMON x1',
-                    subtitle: 'Summon one creature',
-                    price: '10 GOLD',
-                    icon: Icons.auto_awesome,
-                    enabled: !_isSummoning && player.gold >= 10,
-                    onPressed: () => _performSummon(1),
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  _summonButton(
-                    title: 'SUMMON x10',
-                    subtitle: 'Summon ten creatures',
-                    price: '100 GOLD',
-                    icon: Icons.stars,
-                    enabled: !_isSummoning && player.gold >= 100,
-                    onPressed: () => _performSummon(10),
-                  ),
-
-                  if (_isSummoning) ...[
-                    const SizedBox(height: 25),
-                    const CircularProgressIndicator(
-                      color: Color(0xFFB58AFF),
-                    ),
-                    const SizedBox(height: 10),
-                    const Text(
-                      'Opening the Arcane Gate...',
-                      style: TextStyle(color: Colors.white60),
-                    ),
-                  ],
-
-                  const SizedBox(height: 40),
-
-                  const Text(
-                    'May fortune guide your summoning...',
-                    style: TextStyle(
-                      color: Colors.white38,
-                      fontStyle: FontStyle.italic,
-                      fontSize: 12,
-                    ),
+                  const SizedBox(width: 20),
+                  Expanded(
+                    flex: 6,
+                    child: _buildSummonControls(player),
                   ),
                 ],
               ),
@@ -321,76 +498,6 @@ class _SummonScreenState extends State<SummonScreen> {
           ),
         );
       },
-    );
-  }
-
-  Widget _summonButton({
-    required String title,
-    required String subtitle,
-    required String price,
-    required IconData icon,
-    required bool enabled,
-    required VoidCallback onPressed,
-  }) {
-    return SizedBox(
-      width: double.infinity,
-      child: FilledButton(
-        onPressed: enabled ? onPressed : null,
-        style: FilledButton.styleFrom(
-          backgroundColor: const Color(0xFF292044),
-          disabledBackgroundColor: const Color(0xFF19172D),
-          foregroundColor: Colors.white,
-          disabledForegroundColor: Colors.white38,
-          padding: const EdgeInsets.all(18),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(
-              color: Color(0xFF7653B5),
-              width: 1.2,
-            ),
-          ),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              icon,
-              color: const Color(0xFFB58AFF),
-              size: 35,
-            ),
-            const SizedBox(width: 15),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(
-                      color: Colors.white60,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Text(
-              price,
-              style: const TextStyle(
-                color: Color(0xFFFFD76A),
-                fontWeight: FontWeight.bold,
-                fontSize: 13,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
