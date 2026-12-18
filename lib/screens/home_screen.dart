@@ -3,11 +3,12 @@ import 'package:flutter/material.dart';
 
 import '../models/battle_creature.dart';
 import '../services/game_state_service.dart';
+import 'battle_screen.dart';
 import 'collection_screen.dart';
 import 'inventory_screen.dart';
+import 'profile_screen.dart';
 import 'summon_screen.dart';
 import 'team_selection_screen.dart';
-import 'battle_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -67,6 +68,21 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  String _pageTitle() {
+    switch (_selectedIndex) {
+      case 0:
+        return 'ARCANE ODYSSEY';
+      case 2:
+        return 'INVENTORY';
+      case 3:
+        return 'COLLECTION';
+      case 4:
+        return 'SUMMONER PROFILE';
+      default:
+        return 'ARCANE ODYSSEY';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -77,11 +93,7 @@ class _HomeScreenState extends State<HomeScreen> {
         return Scaffold(
           appBar: AppBar(
             title: Text(
-  _selectedIndex == 0
-      ? 'ARCANE ODYSSEY'
-      : _selectedIndex == 2
-          ? 'INVENTORY'
-          : 'COLLECTION',
+              _pageTitle(),
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
                 letterSpacing: 2,
@@ -134,6 +146,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     selectedIcon: Icon(Icons.menu_book),
                     label: Text('Collection'),
                   ),
+                  NavigationRailDestination(
+                    icon: Icon(Icons.person_outline),
+                    selectedIcon: Icon(Icons.person),
+                    label: Text('Profile'),
+                  ),
                 ],
               ),
               const VerticalDivider(
@@ -143,17 +160,22 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               Expanded(
                 child: IndexedStack(
-                  index: _selectedIndex == 3
-                      ? 2
-                      : _selectedIndex == 2
-                          ? 1
-                          : 0,
+                  index: _selectedIndex == 4
+                      ? 3
+                      : _selectedIndex == 3
+                          ? 2
+                          : _selectedIndex == 2
+                              ? 1
+                              : 0,
                   children: [
                     _buildHomeContent(player),
                     InventoryScreen(
                       gameState: widget.gameState,
                     ),
                     CollectionScreen(
+                      gameState: widget.gameState,
+                    ),
+                    ProfileScreen(
                       gameState: widget.gameState,
                     ),
                   ],
@@ -166,7 +188,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
- 
   Widget _buildHomeContent(dynamic player) {
     return SafeArea(
       child: LayoutBuilder(
@@ -174,7 +195,6 @@ class _HomeScreenState extends State<HomeScreen> {
           return Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // KOLOM KIRI: INFORMASI PEMAIN
               Expanded(
                 flex: 5,
                 child: Padding(
@@ -227,8 +247,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ),
-
-              // KOLOM KANAN: SUMMON DAN BATTLE
               Expanded(
                 flex: 5,
                 child: Padding(
@@ -342,7 +360,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
-
 
   Widget _buildCurrencyCard(dynamic player) {
     return Card(
