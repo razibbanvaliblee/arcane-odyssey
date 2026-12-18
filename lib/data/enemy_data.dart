@@ -6,7 +6,7 @@ class EnemyData {
     BattleCreature(
       id: 'enemy_001',
       name: 'Mossling',
-      imagePath: '',
+      imagePath: 'assets/images/enemies/mossling.png',
       element: 'Nature',
       rarity: 'Common',
       maxHp: 100,
@@ -18,7 +18,7 @@ class EnemyData {
     BattleCreature(
       id: 'enemy_002',
       name: 'Ember Wolf',
-      imagePath: '',
+      imagePath: 'assets/images/enemies/ember_wolf.png',
       element: 'Fire',
       rarity: 'Common',
       maxHp: 115,
@@ -30,7 +30,7 @@ class EnemyData {
     BattleCreature(
       id: 'enemy_003',
       name: 'Thornback',
-      imagePath: '',
+      imagePath: 'assets/images/enemies/thornback.png',
       element: 'Nature',
       rarity: 'Uncommon',
       maxHp: 170,
@@ -42,7 +42,7 @@ class EnemyData {
     BattleCreature(
       id: 'enemy_004',
       name: 'Frostfang',
-      imagePath: '',
+      imagePath: 'assets/images/enemies/frostfang.png',
       element: 'Ice',
       rarity: 'Uncommon',
       maxHp: 145,
@@ -54,7 +54,7 @@ class EnemyData {
     BattleCreature(
       id: 'enemy_005',
       name: 'Venom Stalker',
-      imagePath: '',
+      imagePath: 'assets/images/enemies/venom_stalker.png',
       element: 'Dark',
       rarity: 'Rare',
       maxHp: 210,
@@ -66,7 +66,7 @@ class EnemyData {
     BattleCreature(
       id: 'enemy_006',
       name: 'Ancient Treant',
-      imagePath: '',
+      imagePath: 'assets/images/enemies/ancient_treant.jpeg',
       element: 'Nature',
       rarity: 'Rare',
       maxHp: 300,
