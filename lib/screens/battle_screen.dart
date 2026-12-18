@@ -9,6 +9,8 @@ import '../models/battle_skill.dart';
 import '../services/battle_service.dart';
 import '../services/battle_turn_manager.dart';
 import '../services/game_state_service.dart';
+import '../services/battle_reward_service.dart';
+
 
 class BattleScreen extends StatefulWidget {
   final List<BattleCreature> playerTeam;
@@ -26,6 +28,13 @@ class BattleScreen extends StatefulWidget {
 
 class _BattleScreenState extends State<BattleScreen> {
   late BattleModel _battle;
+  BattleReward? _battleReward;
+  String? _rewardError;
+
+  bool _rewardClaimStarted = false;
+
+  late final String _battleId =
+      DateTime.now().microsecondsSinceEpoch.toString();
 
   bool _selectingTarget = false;
   BattleSkill? _pendingSkill;
@@ -866,6 +875,62 @@ class _BattleScreenState extends State<BattleScreen> {
                 : 'Your entire team has been defeated.',
             textAlign: TextAlign.center,
           ),
+          if (victory) ...[
+            const SizedBox(height: 16),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: const Color(0xFF171329),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: const Color(0xFFFFD166),
+                ),
+              ),
+              child: Column(
+                children: [
+                  const Text(
+                    'BATTLE REWARDS',
+                    style: TextStyle(
+                      color: Color(0xFFFFD166),
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.5,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  if (_battleReward != null) ...[
+                    Text(
+                      '+${_battleReward!.gold} Gold',
+                      style: const TextStyle(
+                        color: Color(0xFFFFD166),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      '+${_battleReward!.essence} Essence',
+                      style: const TextStyle(
+                        color: Colors.lightBlueAccent,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ] else if (_rewardError != null)
+                    Text(
+                      _rewardError!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.redAccent,
+                        fontSize: 12,
+                      ),
+                    )
+                  else
+                    const CircularProgressIndicator(),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 14),
           OutlinedButton(
             onPressed: () => Navigator.pop(context),
@@ -1068,7 +1133,38 @@ class _BattleScreenState extends State<BattleScreen> {
       _pendingSkill = null;
     });
 
+    await _processVictoryReward();
     await _runEnemyTurnIfNeeded();
+  }
+
+  Future<void> _processVictoryReward() async {
+    if (_battle.status != BattleStatus.victory ||
+        _rewardClaimStarted) {
+      return;
+    }
+
+    _rewardClaimStarted = true;
+
+    try {
+      final reward =
+          await widget.gameState.claimForestOutskirtsReward(
+        battleId: _battleId,
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        _battleReward = reward;
+      });
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        _rewardError = 'Failed to save battle rewards.';
+      });
+
+      _showMessage('Failed to save battle rewards.');
+    }
   }
 
   void _showMessage(String message) {
@@ -1116,6 +1212,8 @@ class _BattleScreenState extends State<BattleScreen> {
       setState(() {
         _battle = BattleTurnManager.nextTurn(updatedBattle);
       });
+
+      await _processVictoryReward();
     }
   }
 

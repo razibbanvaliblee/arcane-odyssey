@@ -5,20 +5,27 @@ import '../models/player_model.dart';
 import '../models/summon_result_model.dart';
 import 'save_service.dart';
 import 'summon_service.dart';
+import 'battle_reward_service.dart';
 
 class GameStateService extends ChangeNotifier {
   Player _player;
 
   final SaveService _saveService;
   final SummonService _summonService;
+  final BattleRewardService _battleRewardService;
+
+  final Set<String> _claimedBattleIds = {};
 
   GameStateService({
     required Player initialPlayer,
     SaveService? saveService,
     SummonService? summonService,
+    BattleRewardService? battleRewardService,
   })  : _player = initialPlayer,
         _saveService = saveService ?? SaveService(),
-        _summonService = summonService ?? SummonService();
+        _summonService = summonService ?? SummonService(),
+        _battleRewardService =
+            battleRewardService ?? BattleRewardService();
 
   Player get player => _player;
 
@@ -40,7 +47,6 @@ class GameStateService extends ChangeNotifier {
   }
 
   /// Mengurangi Essence jika saldo pemain mencukupi.
-  /// Mengembalikan false jika biaya tidak valid atau saldo kurang.
   Future<bool> spendEssence(int amount) async {
     if (amount < 0 || _player.essence < amount) {
       return false;
@@ -59,6 +65,33 @@ class GameStateService extends ChangeNotifier {
     await _saveService.savePlayer(_player);
 
     return true;
+  }
+
+  /// Memberikan reward kemenangan satu kali untuk setiap battle.
+  /// Mengembalikan null jika battle sudah pernah diklaim.
+  Future<BattleReward?> claimForestOutskirtsReward({
+    required String battleId,
+  }) async {
+    if (battleId.trim().isEmpty ||
+        _claimedBattleIds.contains(battleId)) {
+      return null;
+    }
+
+    final reward =
+        _battleRewardService.generateForestOutskirtsReward();
+
+    _claimedBattleIds.add(battleId);
+
+    _player = _player.copyWith(
+      gold: _player.gold + reward.gold,
+      essence: _player.essence + reward.essence,
+    );
+
+    notifyListeners();
+
+    await _saveService.savePlayer(_player);
+
+    return reward;
   }
 
   Future<void> saveGame() async {
