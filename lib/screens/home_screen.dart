@@ -45,26 +45,27 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _openTeamSelection() async {
-  final team = await Navigator.push<List<BattleCreature>>(
-    context,
-    MaterialPageRoute(
-      builder: (context) => TeamSelectionScreen(
-        gameState: widget.gameState,
+    final team = await Navigator.push<List<BattleCreature>>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => TeamSelectionScreen(
+          gameState: widget.gameState,
+        ),
       ),
-    ),
-  );
+    );
 
-  if (!mounted || team == null) return;
+    if (!mounted || team == null) return;
 
-  await Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (context) => BattleScreen(
-        playerTeam: team,
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => BattleScreen(
+          playerTeam: team,
+          gameState: widget.gameState,
+        ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -89,43 +90,74 @@ class _HomeScreenState extends State<HomeScreen> {
             centerTitle: true,
             backgroundColor: const Color(0xFF171329),
           ),
-          body: IndexedStack(
-            index: _selectedIndex == 3
-                ? 2
-                : _selectedIndex == 2
-                    ? 1
-                    : 0,
+          body: Row(
             children: [
-              _buildHomeContent(player),
-              InventoryScreen(gameState: widget.gameState),
-              CollectionScreen(gameState: widget.gameState),
-            ],
-          ),
-          bottomNavigationBar: NavigationBar(
-            backgroundColor: const Color(0xFF171329),
-            indicatorColor:
-                const Color(0xFF8B5CF6).withValues(alpha: 0.25),
-            selectedIndex: _selectedIndex,
-            onDestinationSelected: _onItemTapped,
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home),
-                label: 'Home',
+              NavigationRail(
+                backgroundColor: const Color(0xFF171329),
+                selectedIndex: _selectedIndex,
+                onDestinationSelected: _onItemTapped,
+                labelType: NavigationRailLabelType.all,
+                indicatorColor:
+                    const Color(0xFF8B5CF6).withValues(alpha: 0.25),
+                selectedIconTheme: const IconThemeData(
+                  color: Color(0xFFB794F6),
+                ),
+                unselectedIconTheme: const IconThemeData(
+                  color: Colors.white70,
+                ),
+                selectedLabelTextStyle: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 11,
+                ),
+                unselectedLabelTextStyle: const TextStyle(
+                  color: Colors.white60,
+                  fontSize: 11,
+                ),
+                destinations: const [
+                  NavigationRailDestination(
+                    icon: Icon(Icons.home_outlined),
+                    selectedIcon: Icon(Icons.home),
+                    label: Text('Home'),
+                  ),
+                  NavigationRailDestination(
+                    icon: Icon(Icons.auto_awesome),
+                    label: Text('Summon'),
+                  ),
+                  NavigationRailDestination(
+                    icon: Icon(Icons.pets_outlined),
+                    selectedIcon: Icon(Icons.pets),
+                    label: Text('Inventory'),
+                  ),
+                  NavigationRailDestination(
+                    icon: Icon(Icons.menu_book_outlined),
+                    selectedIcon: Icon(Icons.menu_book),
+                    label: Text('Collection'),
+                  ),
+                ],
               ),
-              NavigationDestination(
-                icon: Icon(Icons.auto_awesome),
-                label: 'Summon',
+              const VerticalDivider(
+                width: 1,
+                thickness: 1,
+                color: Color(0xFF302747),
               ),
-              NavigationDestination(
-                icon: Icon(Icons.pets_outlined),
-                selectedIcon: Icon(Icons.pets),
-                label: 'Inventory',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.menu_book_outlined),
-                selectedIcon: Icon(Icons.menu_book),
-                label: 'Collection',
+              Expanded(
+                child: IndexedStack(
+                  index: _selectedIndex == 3
+                      ? 2
+                      : _selectedIndex == 2
+                          ? 1
+                          : 0,
+                  children: [
+                    _buildHomeContent(player),
+                    InventoryScreen(
+                      gameState: widget.gameState,
+                    ),
+                    CollectionScreen(
+                      gameState: widget.gameState,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -134,149 +166,238 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+ 
   Widget _buildHomeContent(dynamic player) {
     return SafeArea(
-      child: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          return Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                'Welcome, ${player.playerName}!',
-                style: const TextStyle(
-                  fontSize: 25,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Your magical journey begins here.',
-                style: TextStyle(color: Colors.white60),
-              ),
-              const SizedBox(height: 25),
-              Card(
-                color: const Color(0xFF211B38),
+              // KOLOM KIRI: INFORMASI PEMAIN
+              Expanded(
+                flex: 5,
                 child: Padding(
-                  padding: const EdgeInsets.all(18),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      _CurrencyInfo(
-                        icon: Icons.monetization_on,
-                        name: 'Gold',
-                        amount: player.gold.toString(),
-                      ),
-                      _CurrencyInfo(
-                        icon: Icons.auto_awesome,
-                        name: 'Essence',
-                        amount: player.essence.toString(),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              if (widget.offlineGoldEarned > 0) ...[
-                const SizedBox(height: 15),
-                Card(
-                  color: const Color(0xFF263D32),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Row(
+                  padding: const EdgeInsets.all(24),
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(
-                          Icons.card_giftcard,
-                          color: Color(0xFFFFD166),
-                          size: 30,
+                        Text(
+                          'Welcome, ${player.playerName}!',
+                          style: const TextStyle(
+                            fontSize: 27,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            'Welcome back! You earned '
-                            '${widget.offlineGoldEarned} Gold while offline.',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                            ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Your magical journey begins here.',
+                          style: TextStyle(
+                            color: Colors.white60,
+                            fontSize: 15,
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        _buildCurrencyCard(player),
+                        if (widget.offlineGoldEarned > 0) ...[
+                          const SizedBox(height: 16),
+                          _buildOfflineReward(),
+                        ],
+                        const SizedBox(height: 28),
+                        const Text(
+                          'YOUR ADVENTURE AWAITS',
+                          style: TextStyle(
+                            color: Color(0xFFFFD166),
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.5,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Explore Aetherion, collect powerful '
+                          'creatures and build your ultimate team.',
+                          style: TextStyle(
+                            color: Colors.white70,
+                            height: 1.5,
                           ),
                         ),
                       ],
                     ),
                   ),
                 ),
-              ],
-              const SizedBox(height: 30),
-              Container(
-                height: 240,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(24),
-                  gradient: const LinearGradient(
-                    colors: [
-                      Color(0xFF35205F),
-                      Color(0xFF171329),
+              ),
+
+              // KOLOM KANAN: SUMMON DAN BATTLE
+              Expanded(
+                flex: 5,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(0, 36, 24, 24),
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          width: double.infinity,
+                          constraints: const BoxConstraints(
+                            minHeight: 180,
+                          ),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(24),
+                            gradient: const LinearGradient(
+                              colors: [
+                                Color(0xFF452477),
+                                Color(0xFF211735),
+                                Color(0xFF171329),
+                              ],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            border: Border.all(
+                              color: const Color(0xFF8B5CF6)
+                                  .withValues(alpha: 0.45),
+                            ),
+                          ),
+                          child: const Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.auto_awesome,
+                                size: 65,
+                                color: Color(0xFFFFD166),
+                              ),
+                              SizedBox(height: 14),
+                              Text(
+                                'SUMMON YOUR DESTINY',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 21,
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 1.5,
+                                ),
+                              ),
+                              SizedBox(height: 8),
+                              Text(
+                                'Discover magical creatures\n'
+                                'from across Aetherion.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: Colors.white70,
+                                  height: 1.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: FilledButton.icon(
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => SummonScreen(
+                                      gameState: widget.gameState,
+                                    ),
+                                  ),
+                                );
+                              },
+                              icon: const Icon(Icons.auto_awesome),
+                              label: const Text('SUMMON'),
+                              style: FilledButton.styleFrom(
+                                backgroundColor:
+                                    const Color(0xFF8B5CF6),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 18,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: FilledButton.icon(
+                              onPressed: _openTeamSelection,
+                              icon: const Icon(Icons.shield),
+                              label: const Text('BATTLE'),
+                              style: FilledButton.styleFrom(
+                                backgroundColor:
+                                    const Color(0xFFB45309),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 18,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
                   ),
-                ),
-                child: const Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.auto_awesome,
-                      size: 85,
-                      color: Color(0xFFFFD166),
-                    ),
-                    SizedBox(height: 20),
-                    Text(
-                      'SUMMON YOUR DESTINY',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 21,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1.5,
-                      ),
-                    ),
-                    SizedBox(height: 10),
-                    Text(
-                      'Discover magical creatures\n'
-                      'from across Aetherion.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.white70),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-              FilledButton.icon(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => SummonScreen(
-                        gameState: widget.gameState,
-                      ),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.auto_awesome),
-                label: const Text('SUMMON'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF8B5CF6),
-                  padding: const EdgeInsets.symmetric(vertical: 18),
-                ),
-              ),
-              const SizedBox(height: 12),
-              FilledButton.icon(
-                onPressed: _openTeamSelection,
-                icon: const Icon(Icons.shield),
-                label: const Text('BATTLE'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFFB45309),
-                  padding: const EdgeInsets.symmetric(vertical: 18),
                 ),
               ),
             ],
-          ),
+          );
+        },
+      ),
+    );
+  }
+
+
+  Widget _buildCurrencyCard(dynamic player) {
+    return Card(
+      color: const Color(0xFF211B38),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: 18,
+          vertical: 22,
+        ),
+        child: Column(
+          children: [
+            _CurrencyInfo(
+              icon: Icons.monetization_on,
+              name: 'Gold',
+              amount: player.gold.toString(),
+            ),
+            const Divider(
+              height: 28,
+              color: Colors.white12,
+            ),
+            _CurrencyInfo(
+              icon: Icons.auto_awesome,
+              name: 'Essence',
+              amount: player.essence.toString(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOfflineReward() {
+    return Card(
+      color: const Color(0xFF263D32),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.card_giftcard,
+              color: Color(0xFFFFD166),
+              size: 28,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Welcome back! You earned '
+                '${widget.offlineGoldEarned} Gold while offline.',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -301,24 +422,29 @@ class _CurrencyInfo extends StatelessWidget {
         Icon(
           icon,
           color: const Color(0xFFFFD166),
-          size: 28,
+          size: 30,
         ),
-        const SizedBox(width: 10),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              name,
-              style: const TextStyle(color: Colors.white60),
-            ),
-            Text(
-              amount,
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 18,
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                name,
+                style: const TextStyle(
+                  color: Colors.white60,
+                  fontSize: 13,
+                ),
               ),
-            ),
-          ],
+              Text(
+                amount,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 20,
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );

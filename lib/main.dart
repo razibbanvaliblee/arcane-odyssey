@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'models/player_model.dart';
 import 'screens/home_screen.dart';
@@ -7,8 +8,15 @@ import 'services/game_state_service.dart';
 import 'services/idle_service.dart';
 import 'services/save_service.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Mengunci orientasi aplikasi ke landscape.
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.landscapeLeft,
+    DeviceOrientation.landscapeRight,
+  ]);
+
   runApp(const ArcaneOdysseyApp());
 }
 
@@ -38,7 +46,8 @@ class GameStartupScreen extends StatefulWidget {
   const GameStartupScreen({super.key});
 
   @override
-  State<GameStartupScreen> createState() => _GameStartupScreenState();
+  State<GameStartupScreen> createState() =>
+      _GameStartupScreenState();
 }
 
 class _GameStartupScreenState extends State<GameStartupScreen> {
