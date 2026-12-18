@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../models/summon_result_model.dart';
 import '../models/rarity_model.dart';
+import '../models/item_model.dart';
 import '../services/game_state_service.dart';
 
 class SummonScreen extends StatefulWidget {
@@ -57,6 +58,27 @@ class _SummonScreenState extends State<SummonScreen> {
     }
   }
 
+  Color _rarityColor(Rarity rarity) {
+    switch (rarity) {
+      case Rarity.common:
+        return const Color(0xFFB0BEC5);
+      case Rarity.uncommon:
+        return const Color(0xFF66BB6A);
+      case Rarity.rare:
+        return const Color(0xFF42A5F5);
+      case Rarity.epic:
+        return const Color(0xFFAB47BC);
+      case Rarity.legendary:
+        return const Color(0xFFFFA726);
+      case Rarity.mythical:
+        return const Color(0xFFEF5350);
+      case Rarity.divine:
+        return const Color(0xFFFFD54F);
+      case Rarity.celestial:
+        return const Color(0xFF80DEEA);
+    }
+  }
+
   Widget _creatureImage({
     required String imagePath,
     double size = 150,
@@ -84,7 +106,7 @@ class _SummonScreenState extends State<SummonScreen> {
               child: Icon(
                 Icons.auto_awesome,
                 color: Color(0xFFFFD166),
-                size: 50,
+                size: 40,
               ),
             );
           },
@@ -93,103 +115,348 @@ class _SummonScreenState extends State<SummonScreen> {
     );
   }
 
-  Future<void> _showSummonResults(SummonResult result) async {
-    final isSingleSummon = result.creatures.length == 1;
-    final imageSize = isSingleSummon ? 150.0 : 110.0;
+  Widget _buildResultCard(Creature creature) {
+    final rarityColor = _rarityColor(creature.rarity);
 
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          backgroundColor: const Color(0xFF19172D),
-          title: const Text(
-            'SUMMON RESULTS',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              letterSpacing: 2,
-              color: Colors.white,
+    return Container(
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        color: const Color(0xFF292344),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: rarityColor.withValues(alpha: 0.8),
+          width: 1.4,
+        ),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Center(
+              child: _creatureImage(
+                imagePath: creature.imagePath,
+                size: 90,
+              ),
             ),
           ),
-          content: SizedBox(
-            width: double.maxFinite,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final creature in result.creatures)
-                    Card(
-                      color: const Color(0xFF292344),
-                      margin: const EdgeInsets.only(bottom: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
-                        side: const BorderSide(
-                          color: Color(0xFF7653B5),
-                          width: 1,
-                        ),
+          const SizedBox(height: 4),
+          Text(
+            creature.name,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+              fontSize: 11,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            creature.rarity.displayName.toUpperCase(),
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: rarityColor,
+              fontWeight: FontWeight.bold,
+              fontSize: 9,
+              letterSpacing: 0.5,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            creature.element,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: Colors.white60,
+              fontSize: 9,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSingleResult(Creature creature) {
+    final rarityColor = _rarityColor(creature.rarity);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final imageSize = (constraints.maxHeight * 0.78)
+            .clamp(90.0, 155.0);
+
+        return Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: const Color(0xFF292344),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: rarityColor,
+              width: 1.5,
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                flex: 5,
+                child: Center(
+                  child: _creatureImage(
+                    imagePath: creature.imagePath,
+                    size: imageSize,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                flex: 6,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'YOU SUMMONED',
+                      style: TextStyle(
+                        color: Colors.white54,
+                        fontSize: 10,
+                        letterSpacing: 1.5,
+                        fontWeight: FontWeight.bold,
                       ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Column(
-                          children: [
-                            _creatureImage(
-                              imagePath: creature.imagePath,
-                              size: imageSize,
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              creature.name,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                                fontSize: 18,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              creature.rarity.displayName.toUpperCase(),
-                              style: const TextStyle(
-                                color: Color(0xFFFFD166),
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
-                                letterSpacing: 1.5,
-                              ),
-                            ),
-                            const SizedBox(height: 5),
-                            Text(
-                              creature.element,
-                              style: const TextStyle(
-                                color: Colors.white60,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ],
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      creature.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: rarityColor.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: rarityColor),
+                      ),
+                      child: Text(
+                        creature.rarity.displayName.toUpperCase(),
+                        style: TextStyle(
+                          color: rarityColor,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 11,
+                          letterSpacing: 1,
                         ),
                       ),
                     ),
-
-                  if (result.essenceGained > 0) ...[
-                    const SizedBox(height: 15),
+                    const SizedBox(height: 7),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.bolt,
+                          color: Color(0xFFFFD166),
+                          size: 17,
+                        ),
+                        const SizedBox(width: 5),
+                        Flexible(
+                          child: Text(
+                            creature.element,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
                     Text(
-                      '+${result.essenceGained} Essence',
+                      'POWER: ${creature.power}',
                       style: const TextStyle(
-                        color: Color(0xFFB58AFF),
+                        color: Color(0xFFFFD166),
                         fontWeight: FontWeight.bold,
-                        fontSize: 18,
+                        fontSize: 12,
                       ),
                     ),
                   ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _showSummonResults(SummonResult result) async {
+    final isSingleSummon = result.creatures.length == 1;
+
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        final screenSize = MediaQuery.of(dialogContext).size;
+
+        final dialogWidth = screenSize.width * 0.84;
+        final dialogHeight =
+            (screenSize.height * 0.88).clamp(260.0, 430.0);
+
+        return Dialog(
+          backgroundColor: const Color(0xFF19172D),
+          insetPadding: const EdgeInsets.all(12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+            side: const BorderSide(
+              color: Color(0xFF7653B5),
+              width: 1.2,
+            ),
+          ),
+          child: SizedBox(
+            width: dialogWidth,
+            height: dialogHeight,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.auto_awesome,
+                        color: Color(0xFFFFD166),
+                        size: 22,
+                      ),
+                      const SizedBox(width: 10),
+                      const Text(
+                        'SUMMON RESULTS',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                          letterSpacing: 2,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      const Icon(
+                        Icons.auto_awesome,
+                        color: Color(0xFFFFD166),
+                        size: 22,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${result.creatures.length} CREATURES DISCOVERED',
+                    style: const TextStyle(
+                      color: Colors.white54,
+                      fontSize: 10,
+                      letterSpacing: 1.5,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Divider(
+                    color: Color(0xFF3C2D61),
+                    height: 1,
+                  ),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: isSingleSummon
+                        ? _buildSingleResult(
+                            result.creatures.first,
+                          )
+                        : GridView.builder(
+                            padding: const EdgeInsets.all(2),
+                            itemCount: result.creatures.length,
+                            gridDelegate:
+                                const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 5,
+                              crossAxisSpacing: 8,
+                              mainAxisSpacing: 8,
+                              childAspectRatio: 0.83,
+                            ),
+                            itemBuilder: (context, index) {
+                              return _buildResultCard(
+                                result.creatures[index],
+                              );
+                            },
+                          ),
+                  ),
+                  if (result.essenceGained > 0) ...[
+                    const SizedBox(height: 8),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF292044),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: const Color(0xFF7653B5),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.auto_awesome,
+                            color: Color(0xFFB58AFF),
+                            size: 18,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            '+${result.essenceGained} Essence',
+                            style: const TextStyle(
+                              color: Color(0xFFB58AFF),
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: () {
+                        Navigator.pop(dialogContext);
+                      },
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFF7653B5),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 11,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: const Text(
+                        'CONTINUE',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 1.5,
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
           ),
-          actions: [
-            FilledButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('CONTINUE'),
-            ),
-          ],
         );
       },
     );
