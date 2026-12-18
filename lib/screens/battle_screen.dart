@@ -10,7 +10,7 @@ import '../services/battle_service.dart';
 import '../services/battle_turn_manager.dart';
 import '../services/game_state_service.dart';
 import '../services/battle_reward_service.dart';
-
+import '../services/auto_battle_service.dart';
 
 class BattleScreen extends StatefulWidget {
   final List<BattleCreature> playerTeam;
@@ -28,17 +28,21 @@ class BattleScreen extends StatefulWidget {
 
 class _BattleScreenState extends State<BattleScreen> {
   late BattleModel _battle;
+
   BattleReward? _battleReward;
   String? _rewardError;
 
   bool _rewardClaimStarted = false;
+  bool _selectingTarget = false;
+  bool _isProcessingAction = false;
+
+  bool _isAutoBattle = false;
+  bool _isAutomationRunning = false;
+
+  BattleSkill? _pendingSkill;
 
   late final String _battleId =
       DateTime.now().microsecondsSinceEpoch.toString();
-
-  bool _selectingTarget = false;
-  BattleSkill? _pendingSkill;
-  bool _isProcessingAction = false;
 
   @override
   void initState() {
@@ -52,7 +56,7 @@ class _BattleScreenState extends State<BattleScreen> {
     _battle = BattleTurnManager.startBattle(_battle);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _runEnemyTurnIfNeeded();
+      _runBattleAutomation();
     });
   }
 
@@ -101,7 +105,14 @@ class _BattleScreenState extends State<BattleScreen> {
     }
   }
 
-  bool _isSkillTargetable(BattleCreature creature, bool isEnemy) {
+  // ==========================================
+  // CREATURE CARD
+  // ==========================================
+
+  bool _isSkillTargetable(
+    BattleCreature creature,
+    bool isEnemy,
+  ) {
     final skill = _pendingSkill;
 
     if (skill == null || !creature.isAlive) return false;
@@ -116,166 +127,152 @@ class _BattleScreenState extends State<BattleScreen> {
     }
   }
 
- 
-Widget _buildCreatureCard(
-  BattleCreature creature, {
-  required bool isEnemy,
-}) {
-  final hpPercentage = creature.hpPercentage;
-  final elementColor = _elementColor(creature.element);
-  final isCurrentActor = creature.id == _battle.currentActorId;
-  final isSkillTarget = _isSkillTargetable(creature, isEnemy);
+  Widget _buildCreatureCard(
+    BattleCreature creature, {
+    required bool isEnemy,
+  }) {
+    final hpPercentage = creature.hpPercentage;
+    final elementColor = _elementColor(creature.element);
+    final isCurrentActor =
+        creature.id == _battle.currentActorId;
 
-  final isAttackTarget =
-      isEnemy && _selectingTarget && creature.isAlive;
+    final isSkillTarget =
+        _isSkillTargetable(creature, isEnemy);
 
-  final isTargetable = isSkillTarget || isAttackTarget;
+    final isAttackTarget =
+        isEnemy && _selectingTarget && creature.isAlive;
 
-  return GestureDetector(
-    onTap: isTargetable
-        ? () => _handleCreatureSelection(creature, isEnemy)
-        : null,
-    child: Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFF211B38),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: isTargetable
-              ? const Color(0xFFFFD166)
-              : isCurrentActor
-                  ? const Color(0xFFFFD166)
-                  : isEnemy
-                      ? const Color(0xFFB94A55)
-                      : elementColor.withValues(alpha: 0.7),
-          width: isCurrentActor || isTargetable ? 2.5 : 1.3,
+    final isTargetable =
+        isSkillTarget || isAttackTarget;
+
+    return GestureDetector(
+      onTap: isTargetable
+          ? () => _handleCreatureSelection(creature, isEnemy)
+          : null,
+      child: Container(
+        decoration: BoxDecoration(
+          color: const Color(0xFF211B38),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: isTargetable
+                ? const Color(0xFFFFD166)
+                : isCurrentActor
+                    ? const Color(0xFFFFD166)
+                    : isEnemy
+                        ? const Color(0xFFB94A55)
+                        : elementColor.withValues(alpha: 0.7),
+            width: isCurrentActor || isTargetable ? 2.5 : 1.3,
+          ),
         ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(6),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // CREATURE ARTWORK
-            Expanded(
-              flex: 7,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(9),
-                child: Container(
-                  color: const Color(0xFF171329),
-                  width: double.infinity,
-                  child: creature.imagePath.isNotEmpty
-                      ? Image.asset(
-                          creature.imagePath,
-                          fit: BoxFit.contain,
-                          errorBuilder: (context, error, stackTrace) {
-                            return _imagePlaceholder(isEnemy);
-                          },
-                        )
-                      : _imagePlaceholder(isEnemy),
+        child: Padding(
+          padding: const EdgeInsets.all(6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                flex: 7,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(9),
+                  child: Container(
+                    color: const Color(0xFF171329),
+                    width: double.infinity,
+                    child: creature.imagePath.isNotEmpty
+                        ? Image.asset(
+                            creature.imagePath,
+                            fit: BoxFit.contain,
+                            errorBuilder: (context, error, stackTrace) {
+                              return _imagePlaceholder(isEnemy);
+                            },
+                          )
+                        : _imagePlaceholder(isEnemy),
+                  ),
                 ),
               ),
-            ),
-
-            const SizedBox(height: 5),
-
-            // CREATURE NAME
-            Text(
-              creature.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 11,
-              ),
-            ),
-
-            const SizedBox(height: 2),
-
-            // ELEMENT AND RARITY
-            Text(
-              '${creature.element} • ${creature.rarity}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: elementColor,
-                fontSize: 9,
-              ),
-            ),
-
-            const SizedBox(height: 5),
-
-            // HP BAR
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: LinearProgressIndicator(
-                value: hpPercentage,
-                minHeight: 6,
-                backgroundColor: Colors.white12,
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  hpPercentage > 0.5
-                      ? const Color(0xFF66BB6A)
-                      : hpPercentage > 0.2
-                          ? const Color(0xFFFFA726)
-                          : const Color(0xFFEF5350),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 3),
-
-            // HP AND SPEED
-            Text(
-              '${creature.currentHp}/${creature.maxHp} HP  •  SPD ${creature.speed}',
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white70,
-                fontSize: 8,
-              ),
-            ),
-
-            if (isCurrentActor)
-              const Text(
-                'CURRENT TURN',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Color(0xFFFFD166),
-                  fontWeight: FontWeight.bold,
-                  fontSize: 8,
-                ),
-              ),
-
-            if (isTargetable)
+              const SizedBox(height: 5),
               Text(
-                isSkillTarget ? 'TAP TO SELECT' : 'TAP TO ATTACK',
+                creature.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  color: Color(0xFFFFD166),
                   fontWeight: FontWeight.bold,
-                  fontSize: 8,
+                  fontSize: 11,
                 ),
               ),
-
-            if (!creature.isAlive)
-              const Text(
-                'DEFEATED',
+              const SizedBox(height: 2),
+              Text(
+                '${creature.element} • ${creature.rarity}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Colors.redAccent,
-                  fontWeight: FontWeight.bold,
+                  color: elementColor,
                   fontSize: 9,
                 ),
               ),
-          ],
+              const SizedBox(height: 5),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: LinearProgressIndicator(
+                  value: hpPercentage,
+                  minHeight: 6,
+                  backgroundColor: Colors.white12,
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    hpPercentage > 0.5
+                        ? const Color(0xFF66BB6A)
+                        : hpPercentage > 0.2
+                            ? const Color(0xFFFFA726)
+                            : const Color(0xFFEF5350),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                '${creature.currentHp}/${creature.maxHp} HP • SPD ${creature.speed}',
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 8,
+                ),
+              ),
+              if (isCurrentActor)
+                const Text(
+                  'CURRENT TURN',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Color(0xFFFFD166),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 8,
+                  ),
+                ),
+              if (isTargetable)
+                Text(
+                  isSkillTarget ? 'TAP TO SELECT' : 'TAP TO ATTACK',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Color(0xFFFFD166),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 8,
+                  ),
+                ),
+              if (!creature.isAlive)
+                const Text(
+                  'DEFEATED',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.redAccent,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 9,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
-    ),
-  );
-}
-
+    );
+  }
 
   Widget _imagePlaceholder(bool isEnemy) {
     return Container(
@@ -290,57 +287,65 @@ Widget _buildCreatureCard(
     );
   }
 
+  // ==========================================
+  // TEAM SECTION
+  // ==========================================
+
   Widget _buildTeamSection({
-  required String title,
-  required List<BattleCreature> creatures,
-  required bool isEnemy,
-}) {
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Row(
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 13,
-                letterSpacing: 1,
+    required String title,
+    required List<BattleCreature> creatures,
+    required bool isEnemy,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                  letterSpacing: 1,
+                ),
               ),
             ),
-          ),
-          Text(
-            '${creatures.where((c) => c.isAlive).length}/${creatures.length} ALIVE',
-            style: const TextStyle(
-              color: Colors.white54,
-              fontSize: 9,
+            Text(
+              '${creatures.where((c) => c.isAlive).length}/${creatures.length} ALIVE',
+              style: const TextStyle(
+                color: Colors.white54,
+                fontSize: 9,
+              ),
             ),
-          ),
-        ],
-      ),
-      const SizedBox(height: 8),
-      GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        padding: EdgeInsets.zero,
-        itemCount: creatures.length,
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: isEnemy ? 1 : 2,
-          crossAxisSpacing: 8,
-          mainAxisSpacing: 8,
-          childAspectRatio: isEnemy ? 1.15 : 0.78,
+          ],
         ),
-        itemBuilder: (context, index) {
-          return _buildCreatureCard(
-            creatures[index],
-            isEnemy: isEnemy,
-          );
-        },
-      ),
-    ],
-  );
-}
+        const SizedBox(height: 8),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: EdgeInsets.zero,
+          itemCount: creatures.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: isEnemy ? 1 : 2,
+            crossAxisSpacing: 8,
+            mainAxisSpacing: 8,
+            childAspectRatio: isEnemy ? 1.15 : 0.78,
+          ),
+          itemBuilder: (context, index) {
+            return _buildCreatureCard(
+              creatures[index],
+              isEnemy: isEnemy,
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  // ==========================================
+  // TURN ORDER
+  // ==========================================
 
   Widget _buildTurnOrder() {
     final turnOrder = BattleService.getTurnOrder(_battle);
@@ -369,10 +374,13 @@ Widget _buildCreatureCard(
             runSpacing: 8,
             children: List.generate(turnOrder.length, (index) {
               final creature = turnOrder[index];
+
               final isPlayer = _battle.playerTeam.any(
                 (item) => item.id == creature.id,
               );
-              final isCurrent = creature.id == _battle.currentActorId;
+
+              final isCurrent =
+                  creature.id == _battle.currentActorId;
 
               return Container(
                 padding: const EdgeInsets.symmetric(
@@ -415,12 +423,10 @@ Widget _buildCreatureCard(
   ) {
     switch (skill.target) {
       case SkillTarget.singleEnemy:
-        final target = _battle.livingEnemyTeam.firstOrNull;
-        return target?.id;
+        return _battle.livingEnemyTeam.firstOrNull?.id;
 
       case SkillTarget.singleAlly:
-        final target = _battle.livingPlayerTeam.firstOrNull;
-        return target?.id;
+        return _battle.livingPlayerTeam.firstOrNull?.id;
 
       case SkillTarget.allEnemies:
       case SkillTarget.allAllies:
@@ -452,11 +458,14 @@ Widget _buildCreatureCard(
 
     if (actor == null ||
         !_isPlayerTurn ||
-        _isProcessingAction) {
+        _isProcessingAction ||
+        _isAutoBattle) {
       return;
     }
 
-    final skills = CreatureSkillData.getSkillsForCreature(actor.id);
+    final skills =
+        CreatureSkillData.getSkillsForCreature(actor.id);
+
     final availableEssence = widget.gameState.player.essence;
 
     showModalBottomSheet<void>(
@@ -650,7 +659,9 @@ Widget _buildCreatureCard(
   ) async {
     final actor = _currentActor;
 
-    if (actor == null || !_isPlayerTurn) return;
+    if (actor == null || !_isPlayerTurn || _isAutoBattle) {
+      return;
+    }
 
     final targetId = _getValidationTarget(skill, actor);
 
@@ -681,6 +692,61 @@ Widget _buildCreatureCard(
       skill: skill,
       targetId: actor.id,
     );
+  }
+
+  // ==========================================
+  // AUTO BATTLE CONTROL
+  // ==========================================
+
+  Widget _buildAutoBattleControl() {
+    if (_battle.isFinished) {
+      return const SizedBox.shrink();
+    }
+
+    return SizedBox(
+      height: 42,
+      child: ElevatedButton.icon(
+        onPressed: _isProcessingAction
+            ? null
+            : _toggleAutoBattle,
+        icon: Icon(
+          _isAutoBattle
+              ? Icons.stop_circle
+              : Icons.play_circle,
+          size: 19,
+        ),
+        label: Text(
+          _isAutoBattle ? 'STOP AUTO BATTLE' : 'AUTO BATTLE',
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 11,
+          ),
+        ),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: _isAutoBattle
+              ? const Color(0xFFB94A55)
+              : const Color(0xFF246B78),
+          foregroundColor: Colors.white,
+          disabledBackgroundColor: Colors.white10,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _toggleAutoBattle() async {
+    if (_battle.isFinished || _isProcessingAction) return;
+
+    final enable = !_isAutoBattle;
+
+    setState(() {
+      _isAutoBattle = enable;
+      _selectingTarget = false;
+      _pendingSkill = null;
+    });
+
+    if (enable) {
+      await _runBattleAutomation();
+    }
   }
 
   // ==========================================
@@ -745,7 +811,39 @@ Widget _buildCreatureCard(
             ),
           ),
           const SizedBox(height: 12),
-          if (selectingSkill) ...[
+          if (_isAutoBattle) ...[
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Column(
+                children: [
+                  Icon(
+                    Icons.auto_awesome,
+                    color: Color(0xFFFFD166),
+                    size: 30,
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    'AUTO BATTLE ACTIVE',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Color(0xFFFFD166),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
+                  ),
+                  SizedBox(height: 5),
+                  Text(
+                    'Your creatures are fighting automatically.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.white60,
+                      fontSize: 10,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ] else if (selectingSkill) ...[
             Text(
               'Pilih target untuk ${_pendingSkill!.name}.',
               style: const TextStyle(color: Colors.white70),
@@ -852,197 +950,198 @@ Widget _buildCreatureCard(
     );
   }
 
-  
-Widget _buildBattleResult() {
-  final victory = _battle.status == BattleStatus.victory;
+  // ==========================================
+  // BATTLE RESULT
+  // ==========================================
 
-  return Container(
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: victory
-          ? const Color(0xFF285B43)
-          : const Color(0xFF71343F),
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(
+  Widget _buildBattleResult() {
+    final victory = _battle.status == BattleStatus.victory;
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
         color: victory
-            ? const Color(0xFF66BB6A)
-            : const Color(0xFFEF5350),
+            ? const Color(0xFF285B43)
+            : const Color(0xFF71343F),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: victory
+              ? const Color(0xFF66BB6A)
+              : const Color(0xFFEF5350),
+        ),
       ),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Icon(
-              victory ? Icons.emoji_events : Icons.close,
-              size: 38,
-              color: const Color(0xFFFFD166),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(
+                victory ? Icons.emoji_events : Icons.close,
+                size: 38,
+                color: const Color(0xFFFFD166),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      victory ? 'VICTORY!' : 'DEFEAT!',
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      victory
+                          ? 'You defeated all enemies!'
+                          : 'Your entire team has been defeated.',
+                      style: const TextStyle(
+                        fontSize: 10,
+                        color: Colors.white70,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (victory) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: const Color(0xFF171329),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: const Color(0xFFFFD166),
+                ),
+              ),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    victory ? 'VICTORY!' : 'DEFEAT!',
-                    style: const TextStyle(
-                      fontSize: 20,
+                  const Text(
+                    'BATTLE REWARDS',
+                    style: TextStyle(
+                      color: Color(0xFFFFD166),
                       fontWeight: FontWeight.bold,
-                      letterSpacing: 1,
+                      letterSpacing: 1.5,
+                      fontSize: 11,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    victory
-                        ? 'You defeated all enemies!'
-                        : 'Your entire team has been defeated.',
-                    style: const TextStyle(
-                      fontSize: 10,
-                      color: Colors.white70,
+                  const SizedBox(height: 10),
+                  if (_battleReward != null)
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildRewardItem(
+                            icon: Icons.monetization_on,
+                            amount: '+${_battleReward!.gold}',
+                            label: 'GOLD',
+                            color: const Color(0xFFFFD166),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _buildRewardItem(
+                            icon: Icons.auto_awesome,
+                            amount: '+${_battleReward!.essence}',
+                            label: 'ESSENCE',
+                            color: Colors.lightBlueAccent,
+                          ),
+                        ),
+                      ],
+                    )
+                  else if (_rewardError != null)
+                    Text(
+                      _rewardError!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.redAccent,
+                        fontSize: 11,
+                      ),
+                    )
+                  else
+                    const Padding(
+                      padding: EdgeInsets.all(8),
+                      child: CircularProgressIndicator(),
                     ),
-                  ),
                 ],
               ),
             ),
           ],
-        ),
-
-        if (victory) ...[
           const SizedBox(height: 12),
-
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: const Color(0xFF171329),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: const Color(0xFFFFD166),
-              ),
-            ),
-            child: Column(
-              children: [
-                const Text(
-                  'BATTLE REWARDS',
-                  style: TextStyle(
-                    color: Color(0xFFFFD166),
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.5,
-                    fontSize: 11,
-                  ),
+          SizedBox(
+            height: 42,
+            child: ElevatedButton.icon(
+              onPressed: () => Navigator.pop(context),
+              icon: const Icon(Icons.home, size: 17),
+              label: const Text(
+                'BACK TO HOME',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 11,
                 ),
-                const SizedBox(height: 10),
-
-                if (_battleReward != null)
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _buildRewardItem(
-                          icon: Icons.monetization_on,
-                          amount: '+${_battleReward!.gold}',
-                          label: 'GOLD',
-                          color: const Color(0xFFFFD166),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _buildRewardItem(
-                          icon: Icons.auto_awesome,
-                          amount: '+${_battleReward!.essence}',
-                          label: 'ESSENCE',
-                          color: Colors.lightBlueAccent,
-                        ),
-                      ),
-                    ],
-                  )
-                else if (_rewardError != null)
-                  Text(
-                    _rewardError!,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.redAccent,
-                      fontSize: 11,
-                    ),
-                  )
-                else
-                  const Padding(
-                    padding: EdgeInsets.all(8),
-                    child: CircularProgressIndicator(),
-                  ),
-              ],
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF493477),
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
             ),
           ),
         ],
+      ),
+    );
+  }
 
-        const SizedBox(height: 12),
-
-        SizedBox(
-          height: 42,
-          child: ElevatedButton.icon(
-            onPressed: () => Navigator.pop(context),
-            icon: const Icon(Icons.home, size: 17),
-            label: const Text(
-              'BACK TO HOME',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 11,
-              ),
+  Widget _buildRewardItem({
+    required IconData icon,
+    required String amount,
+    required String label,
+    required Color color,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        vertical: 10,
+        horizontal: 5,
+      ),
+      decoration: BoxDecoration(
+        color: const Color(0xFF302747),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, color: color, size: 21),
+          const SizedBox(height: 5),
+          Text(
+            amount,
+            style: TextStyle(
+              color: color,
+              fontSize: 17,
+              fontWeight: FontWeight.bold,
             ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF493477),
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white60,
+              fontSize: 9,
+              fontWeight: FontWeight.bold,
             ),
           ),
-        ),
-      ],
-    ),
-  );
-}
+        ],
+      ),
+    );
+  }
 
-Widget _buildRewardItem({
-  required IconData icon,
-  required String amount,
-  required String label,
-  required Color color,
-}) {
-  return Container(
-    padding: const EdgeInsets.symmetric(
-      vertical: 10,
-      horizontal: 5,
-    ),
-    decoration: BoxDecoration(
-      color: const Color(0xFF302747),
-      borderRadius: BorderRadius.circular(10),
-    ),
-    child: Column(
-      children: [
-        Icon(icon, color: color, size: 21),
-        const SizedBox(height: 5),
-        Text(
-          amount,
-          style: TextStyle(
-            color: color,
-            fontSize: 17,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          style: const TextStyle(
-            color: Colors.white60,
-            fontSize: 9,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
+  // ==========================================
+  // BATTLE LOGS
+  // ==========================================
 
   Widget _buildBattleLogs() {
     final logs = _battle.battleLogs.reversed.take(4).toList();
@@ -1070,7 +1169,10 @@ Widget _buildRewardItem({
           if (logs.isEmpty)
             const Text(
               'The battle has begun...',
-              style: TextStyle(color: Colors.white54, fontSize: 11),
+              style: TextStyle(
+                color: Colors.white54,
+                fontSize: 11,
+              ),
             ),
           ...logs.map(
             (log) => Padding(
@@ -1090,14 +1192,18 @@ Widget _buildRewardItem({
   }
 
   // ==========================================
-  // BATTLE ACTIONS
+  // MANUAL BATTLE ACTIONS
   // ==========================================
 
   Future<void> _handleCreatureSelection(
     BattleCreature target,
     bool isEnemy,
   ) async {
-    if (_isProcessingAction || !_isPlayerTurn) return;
+    if (_isProcessingAction ||
+        _isAutoBattle ||
+        !_isPlayerTurn) {
+      return;
+    }
 
     if (_pendingSkill != null) {
       if (!_isSkillTargetable(target, isEnemy)) return;
@@ -1118,7 +1224,8 @@ Widget _buildRewardItem({
     if (!_isPlayerTurn ||
         !_selectingTarget ||
         !target.isAlive ||
-        _isProcessingAction) {
+        _isProcessingAction ||
+        _isAutoBattle) {
       return;
     }
 
@@ -1140,7 +1247,11 @@ Widget _buildRewardItem({
     required BattleSkill skill,
     required String targetId,
   }) async {
-    if (!_isPlayerTurn || _isProcessingAction) return;
+    if (!_isPlayerTurn ||
+        _isProcessingAction ||
+        _isAutoBattle) {
+      return;
+    }
 
     final actor = _currentActor;
     if (actor == null) return;
@@ -1157,6 +1268,7 @@ Widget _buildRewardItem({
 
     if (!canUse) {
       _showMessage('Skill tidak dapat digunakan.');
+
       setState(() {
         _pendingSkill = null;
       });
@@ -1181,7 +1293,6 @@ Widget _buildRewardItem({
         return;
       }
 
-      // Essence hanya dikurangi jika skill berhasil diproses.
       if (skill.essenceCost > 0) {
         final spent = await widget.gameState.spendEssence(
           skill.essenceCost,
@@ -1210,7 +1321,11 @@ Widget _buildRewardItem({
   }
 
   Future<void> _defend() async {
-    if (!_isPlayerTurn || _isProcessingAction) return;
+    if (!_isPlayerTurn ||
+        _isProcessingAction ||
+        _isAutoBattle) {
+      return;
+    }
 
     final actor = _currentActor;
     if (actor == null) return;
@@ -1225,6 +1340,10 @@ Widget _buildRewardItem({
     await _completePlayerAction(updatedBattle);
   }
 
+  // ==========================================
+  // BATTLE TURN AUTOMATION
+  // ==========================================
+
   Future<void> _completePlayerAction(
     BattleModel updatedBattle,
   ) async {
@@ -1237,7 +1356,7 @@ Widget _buildRewardItem({
     });
 
     await _processVictoryReward();
-    await _runEnemyTurnIfNeeded();
+    await _runBattleAutomation();
   }
 
   Future<void> _processVictoryReward() async {
@@ -1281,275 +1400,414 @@ Widget _buildRewardItem({
     );
   }
 
-  Future<void> _runEnemyTurnIfNeeded() async {
-    while (mounted &&
-        !_battle.isFinished &&
-        !_isPlayerTurn) {
-      await Future.delayed(
-        const Duration(milliseconds: 800),
-      );
+  Future<void> _runBattleAutomation() async {
+    if (_isAutomationRunning || !mounted) return;
 
-      if (!mounted || _battle.isFinished) return;
+    _isAutomationRunning = true;
 
-      final actor = _currentActor;
-      if (actor == null || !actor.isAlive) return;
+    try {
+      while (mounted && !_battle.isFinished) {
+        // --------------------------------------
+        // ENEMY TURN
+        // --------------------------------------
 
-      final targets = _battle.livingPlayerTeam;
+        if (!_isPlayerTurn) {
+          await Future.delayed(
+            const Duration(milliseconds: 800),
+          );
 
-      if (targets.isEmpty) return;
+          if (!mounted || _battle.isFinished) break;
 
-      targets.sort(
-        (a, b) => a.currentHp.compareTo(b.currentHp),
-      );
+          final actor = _currentActor;
 
-      final target = targets.first;
+          if (actor == null || !actor.isAlive) break;
 
-      final updatedBattle = BattleService.attack(
-        battle: _battle,
-        attackerId: actor.id,
-        defenderId: target.id,
-      );
+          final targets = _battle.livingPlayerTeam;
 
-      if (!mounted) return;
+          if (targets.isEmpty) break;
 
-      setState(() {
-        _battle = BattleTurnManager.nextTurn(updatedBattle);
-      });
+          targets.sort(
+            (a, b) => a.currentHp.compareTo(b.currentHp),
+          );
 
-      await _processVictoryReward();
+          final target = targets.first;
+
+          final updatedBattle = BattleService.attack(
+            battle: _battle,
+            attackerId: actor.id,
+            defenderId: target.id,
+          );
+
+          if (identical(updatedBattle, _battle)) break;
+
+          if (!mounted) break;
+
+          setState(() {
+            _battle = BattleTurnManager.nextTurn(updatedBattle);
+          });
+
+          await _processVictoryReward();
+
+          continue;
+        }
+
+        // --------------------------------------
+        // PLAYER TURN - MANUAL MODE
+        // --------------------------------------
+
+        if (!_isAutoBattle) {
+          break;
+        }
+
+        final actor = _currentActor;
+
+        if (actor == null || !actor.isAlive) break;
+
+        // Jeda agar pemain bisa melihat animasi dan
+        // menekan STOP sebelum aksi berikutnya.
+        await Future.delayed(
+          const Duration(milliseconds: 500),
+        );
+
+        if (!mounted || _battle.isFinished) break;
+
+        // Cek ulang setelah jeda. Jika STOP ditekan,
+        // giliran pemain tidak akan dijalankan otomatis.
+        if (!_isAutoBattle || !_isPlayerTurn) {
+          continue;
+        }
+
+        final currentActor = _currentActor;
+
+        if (currentActor == null || !currentActor.isAlive) {
+          break;
+        }
+
+        final availableEssence =
+            widget.gameState.player.essence;
+
+        final decision = AutoBattleService.chooseAction(
+          battle: _battle,
+          actorId: currentActor.id,
+          availableEssence: availableEssence,
+        );
+
+        if (decision == null) break;
+
+        BattleModel updatedBattle = _battle;
+
+        switch (decision.type) {
+          case AutoBattleActionType.attack:
+            updatedBattle = BattleService.attack(
+              battle: _battle,
+              attackerId: decision.actorId,
+              defenderId: decision.targetId,
+            );
+            break;
+
+          case AutoBattleActionType.defend:
+            updatedBattle = BattleService.defend(
+              battle: _battle,
+              creatureId: decision.actorId,
+            );
+            break;
+
+          case AutoBattleActionType.skill:
+            final skill = decision.skill;
+
+            if (skill == null) break;
+
+            updatedBattle = BattleService.useSkill(
+              battle: _battle,
+              attackerId: decision.actorId,
+              targetId: decision.targetId,
+              skill: skill,
+              availableEssence: availableEssence,
+            );
+
+            if (identical(updatedBattle, _battle)) {
+              break;
+            }
+
+            if (skill.essenceCost > 0) {
+              final spent = await widget.gameState.spendEssence(
+                skill.essenceCost,
+              );
+
+              if (!spent) {
+                updatedBattle = _battle;
+
+                if (mounted) {
+                  setState(() {
+                    _isAutoBattle = false;
+                  });
+
+                  _showMessage(
+                    'Essence tidak mencukupi. Auto Battle dihentikan.',
+                  );
+                }
+              }
+            }
+            break;
+        }
+
+        if (!mounted || identical(updatedBattle, _battle)) {
+          break;
+        }
+
+        setState(() {
+          _battle = BattleTurnManager.nextTurn(updatedBattle);
+          _selectingTarget = false;
+          _pendingSkill = null;
+        });
+
+        await _processVictoryReward();
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _isAutoBattle = false;
+        });
+
+        _showMessage('Terjadi kesalahan saat Auto Battle.');
+      }
+    } finally {
+      _isAutomationRunning = false;
     }
   }
 
- @override
-Widget build(BuildContext context) {
-  return Scaffold(
-    backgroundColor: const Color(0xFF171329),
-    appBar: AppBar(
+  // ==========================================
+  // BUILD
+  // ==========================================
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
       backgroundColor: const Color(0xFF171329),
-      centerTitle: true,
-      toolbarHeight: 48,
-      title: const Text(
-        'BATTLE ARENA',
-        style: TextStyle(
-          fontWeight: FontWeight.bold,
-          letterSpacing: 2,
-          fontSize: 16,
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF171329),
+        centerTitle: true,
+        toolbarHeight: 48,
+        title: const Text(
+          'BATTLE ARENA',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            letterSpacing: 2,
+            fontSize: 16,
+          ),
         ),
       ),
-    ),
-    body: SafeArea(
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          return Padding(
-            padding: const EdgeInsets.fromLTRB(10, 4, 10, 10),
-            child: Column(
-              children: [
-                // =================================
-                // TOP BATTLE HEADER
-                // =================================
-                Container(
-                  height: 48,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    gradient: const LinearGradient(
-                      colors: [
-                        Color(0xFF49264F),
-                        Color(0xFF211B38),
-                        Color(0xFF171329),
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(10, 4, 10, 10),
+              child: Column(
+                children: [
+                  // TOP BATTLE HEADER
+                  Container(
+                    height: 48,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      gradient: const LinearGradient(
+                        colors: [
+                          Color(0xFF49264F),
+                          Color(0xFF211B38),
+                          Color(0xFF171329),
+                        ],
+                      ),
+                      border: Border.all(color: Colors.white12),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.shield,
+                          color: Color(0xFFFFD166),
+                          size: 25,
+                        ),
+                        const SizedBox(width: 10),
+                        const Expanded(
+                          child: Text(
+                            'FOREST OUTSKIRTS',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                              letterSpacing: 1.2,
+                            ),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white10,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            'ROUND ${_battle.turnNumber}',
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        const Icon(
+                          Icons.auto_awesome,
+                          color: Color(0xFFFFD166),
+                          size: 17,
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          '${widget.gameState.player.essence} ESSENCE',
+                          style: const TextStyle(
+                            color: Color(0xFFFFD166),
+                            fontWeight: FontWeight.bold,
+                            fontSize: 11,
+                          ),
+                        ),
                       ],
                     ),
-                    border: Border.all(color: Colors.white12),
                   ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.shield,
-                        color: Color(0xFFFFD166),
-                        size: 25,
-                      ),
-                      const SizedBox(width: 10),
-                      const Expanded(
-                        child: Text(
-                          'FOREST OUTSKIRTS',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                            letterSpacing: 1.2,
-                          ),
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white10,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          'ROUND ${_battle.turnNumber}',
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      const Icon(
-                        Icons.auto_awesome,
-                        color: Color(0xFFFFD166),
-                        size: 17,
-                      ),
-                      const SizedBox(width: 5),
-                      Text(
-                        '${widget.gameState.player.essence} ESSENCE',
-                        style: const TextStyle(
-                          color: Color(0xFFFFD166),
-                          fontWeight: FontWeight.bold,
-                          fontSize: 11,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
 
-                const SizedBox(height: 10),
+                  const SizedBox(height: 10),
 
-                // =================================
-                // THREE MAIN PANELS
-                // =================================
-                Expanded(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // PLAYER TEAM
-                      Expanded(
-                        flex: 32,
-                        child: Container(
-                          padding: const EdgeInsets.all(9),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF1D1830),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: const Color(0xFF493477),
-                            ),
-                          ),
-                          child: SingleChildScrollView(
-                            child: _buildTeamSection(
-                              title: 'YOUR TEAM',
-                              creatures: _battle.playerTeam,
-                              isEnemy: false,
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(width: 9),
-
-                      // ENEMY TEAM
-                      Expanded(
-                        flex: 25,
-                        child: Container(
-                          padding: const EdgeInsets.all(9),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF1D1830),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: const Color(0xFF71343F),
-                            ),
-                          ),
-                          child: Column(
-                            children: [
-                              Expanded(
-                                child: SingleChildScrollView(
-                                  child: _buildTeamSection(
-                                    title: 'ENEMY TEAM',
-                                    creatures: _battle.enemyTeam,
-                                    isEnemy: true,
-                                  ),
-                                ),
+                  // THREE MAIN PANELS
+                  Expanded(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // PLAYER TEAM
+                        Expanded(
+                          flex: 32,
+                          child: Container(
+                            padding: const EdgeInsets.all(9),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF1D1830),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: const Color(0xFF493477),
                               ),
-                              const Padding(
-                                padding: EdgeInsets.symmetric(vertical: 5),
-                                child: Text(
-                                  '⚔ VS ⚔',
-                                  style: TextStyle(
-                                    color: Color(0xFFFFD166),
-                                    fontWeight: FontWeight.bold,
-                                    letterSpacing: 2,
-                                    fontSize: 15,
-                                  ),
-                                ),
+                            ),
+                            child: SingleChildScrollView(
+                              child: _buildTeamSection(
+                                title: 'YOUR TEAM',
+                                creatures: _battle.playerTeam,
+                                isEnemy: false,
                               ),
-                            ],
+                            ),
                           ),
                         ),
-                      ),
 
-                      const SizedBox(width: 9),
+                        const SizedBox(width: 9),
 
-                      // BATTLE CONTROL PANEL
-                      Expanded(
-                        flex: 34,
-                        child: Container(
-                          padding: const EdgeInsets.all(9),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF1D1830),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: Colors.white12),
-                          ),
-                          child: SingleChildScrollView(
+                        // ENEMY TEAM
+                        Expanded(
+                          flex: 25,
+                          child: Container(
+                            padding: const EdgeInsets.all(9),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF1D1830),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: const Color(0xFF71343F),
+                              ),
+                            ),
                             child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                _buildTurnOrder(),
-                                const SizedBox(height: 9),
-                                _buildActionMenu(),
-                                const SizedBox(height: 9),
-                                _buildBattleLogs(),
-                                const SizedBox(height: 9),
-
-                                if (!_battle.isFinished)
-                                  SizedBox(
-                                    height: 40,
-                                    child: OutlinedButton.icon(
-                                      onPressed: () => Navigator.pop(context),
-                                      icon: const Icon(
-                                        Icons.arrow_back,
-                                        size: 16,
-                                      ),
-                                      label: const Text(
-                                        'RETREAT TO HOME',
-                                        style: TextStyle(fontSize: 11),
-                                      ),
-                                      style: OutlinedButton.styleFrom(
-                                        foregroundColor: Colors.white70,
-                                        side: const BorderSide(
-                                          color: Colors.white24,
-                                        ),
-                                      ),
+                                Expanded(
+                                  child: SingleChildScrollView(
+                                    child: _buildTeamSection(
+                                      title: 'ENEMY TEAM',
+                                      creatures: _battle.enemyTeam,
+                                      isEnemy: true,
                                     ),
                                   ),
+                                ),
+                                const Padding(
+                                  padding: EdgeInsets.symmetric(vertical: 5),
+                                  child: Text(
+                                    '⚔ VS ⚔',
+                                    style: TextStyle(
+                                      color: Color(0xFFFFD166),
+                                      fontWeight: FontWeight.bold,
+                                      letterSpacing: 2,
+                                      fontSize: 15,
+                                    ),
+                                  ),
+                                ),
                               ],
                             ),
                           ),
                         ),
-                      ),
-                    ],
+
+                        const SizedBox(width: 9),
+
+                        // BATTLE CONTROL PANEL
+                        Expanded(
+                          flex: 34,
+                          child: Container(
+                            padding: const EdgeInsets.all(9),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF1D1830),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: Colors.white12),
+                            ),
+                            child: SingleChildScrollView(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  _buildTurnOrder(),
+                                  const SizedBox(height: 9),
+                                  _buildAutoBattleControl(),
+                                  const SizedBox(height: 9),
+                                  _buildActionMenu(),
+                                  const SizedBox(height: 9),
+                                  _buildBattleLogs(),
+                                  const SizedBox(height: 9),
+                                  if (!_battle.isFinished)
+                                    SizedBox(
+                                      height: 40,
+                                      child: OutlinedButton.icon(
+                                        onPressed: () =>
+                                            Navigator.pop(context),
+                                        icon: const Icon(
+                                          Icons.arrow_back,
+                                          size: 16,
+                                        ),
+                                        label: const Text(
+                                          'RETREAT TO HOME',
+                                          style: TextStyle(fontSize: 11),
+                                        ),
+                                        style: OutlinedButton.styleFrom(
+                                          foregroundColor: Colors.white70,
+                                          side: const BorderSide(
+                                            color: Colors.white24,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            ),
-          );
-        },
+                ],
+              ),
+            );
+          },
+        ),
       ),
-    ),
-  );
-}
+    );
+  }
 }
