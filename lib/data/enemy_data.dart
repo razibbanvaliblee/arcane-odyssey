@@ -209,6 +209,133 @@ class EnemyData {
   ];
 
   // ============================================================
+  // FROZEN ABYSS
+  // ============================================================
+
+  static const List<BattleCreature> frozenAbyssEnemies = [
+    BattleCreature(
+      id: 'enemy_017',
+      name: 'Icehorn Beast',
+      imagePath: 'assets/images/enemies/icehorn_beast.png',
+      element: 'Ice',
+      rarity: 'Uncommon',
+      maxHp: 310,
+      currentHp: 310,
+      attack: 48,
+      defense: 25,
+      speed: 18,
+    ),
+    BattleCreature(
+      id: 'enemy_018',
+      name: 'Blizzard Harpy',
+      imagePath: 'assets/images/enemies/blizzard_harpy.png',
+      element: 'Ice',
+      rarity: 'Uncommon',
+      maxHp: 270,
+      currentHp: 270,
+      attack: 55,
+      defense: 16,
+      speed: 38,
+    ),
+    BattleCreature(
+      id: 'enemy_019',
+      name: 'Frozen Sentinel',
+      imagePath: 'assets/images/enemies/frozen_sentinel.png',
+      element: 'Ice',
+      rarity: 'Uncommon',
+      maxHp: 380,
+      currentHp: 380,
+      attack: 50,
+      defense: 34,
+      speed: 12,
+    ),
+    BattleCreature(
+      id: 'enemy_020',
+      name: 'Crystal Basilisk',
+      imagePath: 'assets/images/enemies/crystal_basilisk.png',
+      element: 'Ice',
+      rarity: 'Rare',
+      maxHp: 400,
+      currentHp: 400,
+      attack: 62,
+      defense: 25,
+      speed: 27,
+    ),
+    BattleCreature(
+      id: 'enemy_021',
+      name: 'Abyssal Yeti',
+      imagePath: 'assets/images/enemies/abyssal_yeti.png',
+      element: 'Ice',
+      rarity: 'Rare',
+      maxHp: 480,
+      currentHp: 480,
+      attack: 65,
+      defense: 32,
+      speed: 16,
+    ),
+    BattleCreature(
+      id: 'enemy_022',
+      name: 'Frost Revenant',
+      imagePath: 'assets/images/enemies/frost_revenant.png',
+      element: 'Dark',
+      rarity: 'Rare',
+      maxHp: 430,
+      currentHp: 430,
+      attack: 70,
+      defense: 24,
+      speed: 30,
+    ),
+    BattleCreature(
+      id: 'enemy_023',
+      name: 'Glacial Behemoth',
+      imagePath: 'assets/images/enemies/glacial_behemoth.png',
+      element: 'Ice',
+      rarity: 'Epic',
+      maxHp: 600,
+      currentHp: 600,
+      attack: 78,
+      defense: 42,
+      speed: 14,
+    ),
+    BattleCreature(
+      id: 'enemy_024',
+      name: 'Permafrost Wyrm',
+      imagePath: 'assets/images/enemies/permafrost_wyrm.png',
+      element: 'Ice',
+      rarity: 'Epic',
+      maxHp: 650,
+      currentHp: 650,
+      attack: 85,
+      defense: 35,
+      speed: 32,
+    ),
+    BattleCreature(
+      id: 'enemy_025',
+      name: 'Borealis Titan',
+      imagePath: 'assets/images/enemies/borealis_titan.png',
+      element: 'Ice',
+      rarity: 'Legendary',
+      maxHp: 850,
+      currentHp: 850,
+      attack: 100,
+      defense: 55,
+      speed: 22,
+    ),
+    BattleCreature(
+      id: 'enemy_026',
+      name: 'Cryogenic Leviathan',
+      imagePath: 'assets/images/enemies/cryogenic_leviathan.png',
+      element: 'Water',
+      rarity: 'Mythical',
+      maxHp: 1100,
+      currentHp: 1100,
+      attack: 115,
+      defense: 60,
+      speed: 35,
+    ),
+  ];
+
+  // ============================================================
   // REGION HELPERS
   // ============================================================
 
@@ -220,16 +347,24 @@ class EnemyData {
       case 'ashen_volcano':
         return ashenVolcanoEnemies;
 
+      case 'frozen_abyss':
+        return frozenAbyssEnemies;
+
       default:
         throw ArgumentError('Region tidak dikenal: $regionId');
     }
   }
 
-  static BattleCreature? findById(String id) {
-    for (final enemy in [
+  static List<BattleCreature> getAllEnemies() {
+    return [
       ...forestEnemies,
       ...ashenVolcanoEnemies,
-    ]) {
+      ...frozenAbyssEnemies,
+    ];
+  }
+
+  static BattleCreature? findById(String id) {
+    for (final enemy in getAllEnemies()) {
       if (enemy.id == id) {
         return enemy;
       }

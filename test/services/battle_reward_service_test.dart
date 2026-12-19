@@ -1,3 +1,4 @@
+
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -29,6 +30,15 @@ void main() {
       }
     });
 
+    test('Normal Frozen Abyss reward stays within expected range', () {
+      for (var i = 0; i < 100; i++) {
+        final reward = service.generateFrozenAbyssReward();
+
+        expect(reward.gold, inInclusiveRange(200, 250));
+        expect(reward.essence, inInclusiveRange(4, 6));
+      }
+    });
+
     test('Normal Battle reward uses the correct Region', () {
       final forestReward =
           service.generateNormalBattleReward('forest_outskirts');
@@ -36,11 +46,17 @@ void main() {
       final volcanoReward =
           service.generateNormalBattleReward('ashen_volcano');
 
+      final frozenReward =
+          service.generateNormalBattleReward('frozen_abyss');
+
       expect(forestReward.gold, inInclusiveRange(100, 150));
       expect(forestReward.essence, inInclusiveRange(2, 4));
 
       expect(volcanoReward.gold, inInclusiveRange(150, 200));
       expect(volcanoReward.essence, inInclusiveRange(3, 5));
+
+      expect(frozenReward.gold, inInclusiveRange(200, 250));
+      expect(frozenReward.essence, inInclusiveRange(4, 6));
     });
 
     test('Forest Boss First Clear gives 600 Gold and 25 Essence', () {
@@ -57,6 +73,15 @@ void main() {
 
       expect(reward.gold, 1000);
       expect(reward.essence, 40);
+    });
+
+    test('Frozen Boss First Clear gives 1500 Gold and 60 Essence', () {
+      final reward = service.generateBossFirstClearReward(
+        regionId: 'frozen_abyss',
+      );
+
+      expect(reward.gold, 1500);
+      expect(reward.essence, 60);
     });
 
     test('Forest Boss Repeat reward stays within expected range', () {
@@ -76,6 +101,17 @@ void main() {
 
         expect(reward.gold, inInclusiveRange(500, 700));
         expect(reward.essence, inInclusiveRange(15, 20));
+      }
+    });
+
+    test('Frozen Boss Repeat reward stays within expected range', () {
+      for (var i = 0; i < 100; i++) {
+        final reward = service.generateBossRepeatReward(
+          regionId: 'frozen_abyss',
+        );
+
+        expect(reward.gold, inInclusiveRange(700, 900));
+        expect(reward.essence, inInclusiveRange(20, 25));
       }
     });
   });

@@ -1,3 +1,4 @@
+
 import '../models/battle_creature.dart';
 import '../models/battle_skill.dart';
 import '../models/boss_model.dart';
@@ -76,7 +77,7 @@ class BossData {
       BossPhase(
         phaseNumber: 3,
         name: "Nature's Wrath",
-        description: 'The guardian unleashes the forest’s full fury.',
+        description: "The guardian unleashes the forest's full fury.",
         hpThreshold: 0.2,
         attackMultiplier: 1.7,
         skills: [
@@ -120,7 +121,6 @@ class BossData {
       speed: 20,
     ),
     phases: [
-      // PHASE 1
       BossPhase(
         phaseNumber: 1,
         name: 'Molten Guardian',
@@ -131,8 +131,7 @@ class BossData {
           BattleSkill(
             id: 'colossus_magma_strike',
             name: 'Magma Strike',
-            description:
-                'Slams one target with scorching volcanic force.',
+            description: 'Slams one target with scorching volcanic force.',
             type: SkillType.damage,
             target: SkillTarget.singleEnemy,
             powerMultiplier: 1.5,
@@ -141,8 +140,7 @@ class BossData {
           BattleSkill(
             id: 'colossus_volcanic_burst',
             name: 'Volcanic Burst',
-            description:
-                'Unleashes an explosion of magma against all enemies.',
+            description: 'Unleashes an explosion of magma against all enemies.',
             type: SkillType.damage,
             target: SkillTarget.allEnemies,
             powerMultiplier: 0.9,
@@ -150,8 +148,6 @@ class BossData {
           ),
         ],
       ),
-
-      // PHASE 2
       BossPhase(
         phaseNumber: 2,
         name: 'Awakened Inferno',
@@ -163,8 +159,7 @@ class BossData {
           BattleSkill(
             id: 'colossus_eruption',
             name: 'Eruption',
-            description:
-                'Causes a massive eruption beneath all enemies.',
+            description: 'Causes a massive eruption beneath all enemies.',
             type: SkillType.damage,
             target: SkillTarget.allEnemies,
             powerMultiplier: 1.2,
@@ -185,8 +180,6 @@ class BossData {
           ),
         ],
       ),
-
-      // PHASE 3
       BossPhase(
         phaseNumber: 3,
         name: 'Cataclysmic Wrath',
@@ -223,10 +216,137 @@ class BossData {
     ],
   );
 
+  // ============================================================
+  // FROZEN ABYSS - FROSTBOUND DRAGON
+  // ============================================================
+
+  static const BossDefinition frostboundDragon = BossDefinition(
+    id: 'boss_frozen_001',
+    regionId: 'frozen_abyss',
+    title: 'Frostbound Dragon of Frozen Abyss',
+    creature: BattleCreature(
+      id: 'boss_frozen_001',
+      name: 'Frostbound Dragon',
+      imagePath: 'assets/images/enemies/frostbound_dragon.png',
+      element: 'Ice',
+      rarity: 'Boss',
+      maxHp: 3600,
+      currentHp: 3600,
+      attack: 88,
+      defense: 48,
+      speed: 24,
+    ),
+    phases: [
+      // PHASE 1
+      BossPhase(
+        phaseNumber: 1,
+        name: 'Frozen Guardian',
+        description:
+            'The ancient dragon guards the frozen abyss '
+            'with overwhelming glacial power.',
+        hpThreshold: 1.0,
+        skills: [
+          BattleSkill(
+            id: 'frost_dragon_glacial_strike',
+            name: 'Glacial Strike',
+            description:
+                'Strikes one creature with devastating frozen energy.',
+            type: SkillType.damage,
+            target: SkillTarget.singleEnemy,
+            powerMultiplier: 1.5,
+            cooldown: 1,
+          ),
+          BattleSkill(
+            id: 'frost_dragon_ice_shards',
+            name: 'Ice Shards',
+            description:
+                'Launches sharp ice shards against all enemies.',
+            type: SkillType.damage,
+            target: SkillTarget.allEnemies,
+            powerMultiplier: 0.9,
+            cooldown: 2,
+          ),
+        ],
+      ),
+
+      // PHASE 2
+      BossPhase(
+        phaseNumber: 2,
+        name: 'Eternal Blizzard',
+        description:
+            'The dragon summons an eternal blizzard '
+            'and becomes more powerful.',
+        hpThreshold: 0.5,
+        attackMultiplier: 1.3,
+        skills: [
+          BattleSkill(
+            id: 'frost_dragon_blizzard_storm',
+            name: 'Blizzard Storm',
+            description:
+                'Unleashes a devastating blizzard against all enemies.',
+            type: SkillType.damage,
+            target: SkillTarget.allEnemies,
+            powerMultiplier: 1.2,
+            cooldown: 2,
+          ),
+          BattleSkill(
+            id: 'frost_dragon_frost_curse',
+            name: 'Frost Curse',
+            description:
+                'Reduces the attack of all enemies by 20% '
+                'for 2 turns.',
+            type: SkillType.debuff,
+            target: SkillTarget.allEnemies,
+            affectedStat: SkillStat.attack,
+            statMultiplier: -0.2,
+            effectDuration: 2,
+            cooldown: 3,
+          ),
+        ],
+      ),
+
+      // PHASE 3
+      BossPhase(
+        phaseNumber: 3,
+        name: 'Absolute Zero',
+        description:
+            'The dragon unleashes the ultimate power '
+            'of absolute zero.',
+        hpThreshold: 0.2,
+        attackMultiplier: 1.7,
+        skills: [
+          BattleSkill(
+            id: 'frost_dragon_absolute_zero',
+            name: 'Absolute Zero',
+            description:
+                'Releases an overwhelming frozen explosion '
+                'against all enemies.',
+            type: SkillType.damage,
+            target: SkillTarget.allEnemies,
+            powerMultiplier: 1.5,
+            cooldown: 2,
+          ),
+          BattleSkill(
+            id: 'frost_dragon_dragons_judgment',
+            name: "Dragon's Judgment",
+            description:
+                'Concentrates the dragon’s frozen power '
+                'into one devastating attack.',
+            type: SkillType.damage,
+            target: SkillTarget.singleEnemy,
+            powerMultiplier: 2.0,
+            cooldown: 1,
+          ),
+        ],
+      ),
+    ],
+  );
+
   static List<BossDefinition> getAll() {
     return const [
       ancientTreant,
       infernalColossus,
+      frostboundDragon,
     ];
   }
 

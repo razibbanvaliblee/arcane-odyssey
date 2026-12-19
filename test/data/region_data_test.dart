@@ -4,10 +4,11 @@ import 'package:arcane_odyssey/data/region_data.dart';
 
 void main() {
   group('RegionData', () {
-    test('Contains Forest Outskirts and Ashen Volcano', () {
-      expect(RegionData.getAll().length, 2);
+    test('Contains all three regions', () {
+      expect(RegionData.getAll().length, 3);
       expect(RegionData.findById('forest_outskirts'), isNotNull);
       expect(RegionData.findById('ashen_volcano'), isNotNull);
+      expect(RegionData.findById('frozen_abyss'), isNotNull);
     });
 
     test('Forest Outskirts has correct configuration', () {
@@ -30,6 +31,18 @@ void main() {
       expect(region.bossId, 'boss_volcano_001');
       expect(region.bossName, 'Infernal Colossus');
       expect(region.nextRegionId, 'frozen_abyss');
+      expect(region.normalEnemyCount, 10);
+      expect(region.winsRequiredForBoss, 10);
+    });
+
+    test('Frozen Abyss has correct configuration', () {
+      final region = RegionData.findById('frozen_abyss')!;
+
+      expect(region.name, 'Frozen Abyss');
+      expect(region.difficulty, 'Hard');
+      expect(region.bossId, 'boss_frozen_001');
+      expect(region.bossName, 'Frostbound Dragon');
+      expect(region.nextRegionId, 'abyssal_realm');
       expect(region.normalEnemyCount, 10);
       expect(region.winsRequiredForBoss, 10);
     });

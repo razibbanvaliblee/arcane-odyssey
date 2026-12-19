@@ -1,3 +1,4 @@
+
 import 'dart:math';
 
 class BattleReward {
@@ -32,11 +33,21 @@ class BattleRewardService {
     );
   }
 
+  /// Random reward Normal Battle Frozen Abyss.
+  BattleReward generateFrozenAbyssReward() {
+    return BattleReward(
+      gold: 200 + _random.nextInt(51),
+      essence: 4 + _random.nextInt(3),
+    );
+  }
+
   /// Reward Normal Battle berdasarkan Region.
   BattleReward generateNormalBattleReward(String regionId) {
     switch (regionId) {
       case 'ashen_volcano':
         return generateAshenVolcanoReward();
+      case 'frozen_abyss':
+        return generateFrozenAbyssReward();
       case 'forest_outskirts':
       default:
         return generateForestOutskirtsReward();
@@ -52,6 +63,11 @@ class BattleRewardService {
         return const BattleReward(
           gold: 1000,
           essence: 40,
+        );
+      case 'frozen_abyss':
+        return const BattleReward(
+          gold: 1500,
+          essence: 60,
         );
       case 'forest_outskirts':
       default:
@@ -71,6 +87,11 @@ class BattleRewardService {
         return BattleReward(
           gold: 500 + _random.nextInt(201),
           essence: 15 + _random.nextInt(6),
+        );
+      case 'frozen_abyss':
+        return BattleReward(
+          gold: 700 + _random.nextInt(201),
+          essence: 20 + _random.nextInt(6),
         );
       case 'forest_outskirts':
       default:

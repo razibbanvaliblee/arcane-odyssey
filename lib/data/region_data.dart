@@ -1,3 +1,4 @@
+
 import '../models/region_model.dart';
 
 class RegionData {
@@ -29,6 +30,20 @@ class RegionData {
       normalEnemyCount: 10,
       winsRequiredForBoss: 10,
       imagePath: 'assets/images/regions/ashen_volcano.png',
+    ),
+    Region(
+      id: 'frozen_abyss',
+      name: 'Frozen Abyss',
+      description:
+          'A frozen wasteland buried beneath eternal blizzards, '
+          'ancient glaciers, and terrifying ice creatures.',
+      difficulty: 'Hard',
+      bossId: 'boss_frozen_001',
+      bossName: 'Frostbound Dragon',
+      nextRegionId: 'abyssal_realm',
+      normalEnemyCount: 10,
+      winsRequiredForBoss: 10,
+      imagePath: 'assets/images/regions/frozen_abyss.png',
     ),
   ];
 
