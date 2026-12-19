@@ -41,16 +41,27 @@ class BattleRewardService {
     );
   }
 
+  /// Random reward Normal Battle Abyssal Realm.
+  BattleReward generateAbyssalRealmReward() {
+    return BattleReward(
+      gold: 250 + _random.nextInt(101),
+      essence: 5 + _random.nextInt(4),
+    );
+  }
+
   /// Reward Normal Battle berdasarkan Region.
   BattleReward generateNormalBattleReward(String regionId) {
     switch (regionId) {
+      case 'forest_outskirts':
+        return generateForestOutskirtsReward();
       case 'ashen_volcano':
         return generateAshenVolcanoReward();
       case 'frozen_abyss':
         return generateFrozenAbyssReward();
-      case 'forest_outskirts':
+      case 'abyssal_realm':
+        return generateAbyssalRealmReward();
       default:
-        return generateForestOutskirtsReward();
+        throw ArgumentError('Region tidak dikenal: $regionId');
     }
   }
 
@@ -59,6 +70,11 @@ class BattleRewardService {
     String regionId = 'forest_outskirts',
   }) {
     switch (regionId) {
+      case 'forest_outskirts':
+        return const BattleReward(
+          gold: 600,
+          essence: 25,
+        );
       case 'ashen_volcano':
         return const BattleReward(
           gold: 1000,
@@ -69,12 +85,13 @@ class BattleRewardService {
           gold: 1500,
           essence: 60,
         );
-      case 'forest_outskirts':
-      default:
+      case 'abyssal_realm':
         return const BattleReward(
-          gold: 600,
-          essence: 25,
+          gold: 3000,
+          essence: 120,
         );
+      default:
+        throw ArgumentError('Region tidak dikenal: $regionId');
     }
   }
 
@@ -83,6 +100,11 @@ class BattleRewardService {
     String regionId = 'forest_outskirts',
   }) {
     switch (regionId) {
+      case 'forest_outskirts':
+        return BattleReward(
+          gold: 350 + _random.nextInt(101),
+          essence: 10 + _random.nextInt(6),
+        );
       case 'ashen_volcano':
         return BattleReward(
           gold: 500 + _random.nextInt(201),
@@ -93,12 +115,13 @@ class BattleRewardService {
           gold: 700 + _random.nextInt(201),
           essence: 20 + _random.nextInt(6),
         );
-      case 'forest_outskirts':
-      default:
+      case 'abyssal_realm':
         return BattleReward(
-          gold: 350 + _random.nextInt(101),
-          essence: 10 + _random.nextInt(6),
+          gold: 1200 + _random.nextInt(401),
+          essence: 40 + _random.nextInt(21),
         );
+      default:
+        throw ArgumentError('Region tidak dikenal: $regionId');
     }
   }
 }

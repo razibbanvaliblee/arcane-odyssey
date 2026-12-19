@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import '../data/enemy_data.dart';
@@ -12,7 +13,6 @@ import '../services/battle_reward_service.dart';
 import '../services/auto_battle_service.dart';
 import '../data/boss_data.dart';
 import '../services/boss_ai_service.dart';
-
 
 class BattleScreen extends StatefulWidget {
   final List<BattleCreature> playerTeam;
@@ -33,7 +33,8 @@ class BattleScreen extends StatefulWidget {
 }
 
 class _BattleScreenState extends State<BattleScreen> {
-    final BossAIService _bossAIService = BossAIService();
+  final BossAIService _bossAIService = BossAIService();
+
   late BattleModel _battle;
 
   BattleReward? _battleReward;
@@ -52,7 +53,6 @@ class _BattleScreenState extends State<BattleScreen> {
   late final String _battleId =
       DateTime.now().microsecondsSinceEpoch.toString();
 
-  
   @override
   void initState() {
     super.initState();
@@ -60,9 +60,9 @@ class _BattleScreenState extends State<BattleScreen> {
     final enemyTeam = widget.isBoss
         ? _getBossEnemyTeam()
         : EnemyData.getRandomEnemies(
-    2,
-    regionId: widget.regionId,
-  );
+            2,
+            regionId: widget.regionId,
+          );
 
     _battle = BattleModel(
       playerTeam: List<BattleCreature>.from(widget.playerTeam),
@@ -87,7 +87,6 @@ class _BattleScreenState extends State<BattleScreen> {
 
     return [boss.creature];
   }
-
 
   BattleCreature? get _currentActor {
     for (final creature in [
@@ -1083,13 +1082,45 @@ class _BattleScreenState extends State<BattleScreen> {
                       ],
                     )
                   else if (_rewardError != null)
-                    Text(
-                      _rewardError!,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.redAccent,
-                        fontSize: 11,
-                      ),
+                    Column(
+                      children: [
+                        Text(
+                          _rewardError!,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: Colors.redAccent,
+                            fontSize: 11,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 40,
+                          child: ElevatedButton.icon(
+                            onPressed: _rewardClaimStarted
+                                ? null
+                                : _processVictoryReward,
+                            icon: const Icon(
+                              Icons.refresh,
+                              size: 17,
+                            ),
+                            label: const Text(
+                              'RETRY REWARD',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 11,
+                              ),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor:
+                                  const Color(0xFFB7791F),
+                              foregroundColor: Colors.white,
+                              disabledBackgroundColor:
+                                  Colors.white10,
+                            ),
+                          ),
+                        ),
+                      ],
                     )
                   else
                     const Padding(
@@ -1388,14 +1419,26 @@ class _BattleScreenState extends State<BattleScreen> {
     await _runBattleAutomation();
   }
 
-  
+  // ==========================================
+  // VICTORY REWARD PROCESSING
+  // ==========================================
+
   Future<void> _processVictoryReward() async {
     if (_battle.status != BattleStatus.victory ||
-        _rewardClaimStarted) {
+        _rewardClaimStarted ||
+        _battleReward != null) {
       return;
     }
 
     _rewardClaimStarted = true;
+
+    if (mounted) {
+      setState(() {
+        _rewardError = null;
+      });
+    }
+
+    bool claimSucceeded = false;
 
     try {
       if (widget.isBoss) {
@@ -1409,29 +1452,48 @@ class _BattleScreenState extends State<BattleScreen> {
         if (reward != null) {
           setState(() {
             _battleReward = reward;
+            _rewardError = null;
+          });
+
+          claimSucceeded = true;
+        } else {
+          setState(() {
+            _rewardError =
+                'Reward could not be claimed. Please try again.';
           });
         }
       } else {
-  if (!_regionProgressRecorded) {
-    _regionProgressRecorded = true;
+        if (!_regionProgressRecorded) {
+          await widget.gameState.recordRegionNormalWin(
+            regionId: widget.regionId,
+          );
 
-    await widget.gameState.recordRegionNormalWin(
-      regionId: widget.regionId,
-    );
-  }
+          // Tandai setelah penyimpanan progress berhasil.
+          _regionProgressRecorded = true;
+        }
 
-  final reward =
-      await widget.gameState.claimNormalBattleReward(
-    battleId: _battleId,
-    regionId: widget.regionId,
-  );
+        final reward =
+            await widget.gameState.claimNormalBattleReward(
+          battleId: _battleId,
+          regionId: widget.regionId,
+        );
 
-  if (!mounted) return;
+        if (!mounted) return;
 
-  setState(() {
-    _battleReward = reward;
-  });
-}
+        if (reward != null) {
+          setState(() {
+            _battleReward = reward;
+            _rewardError = null;
+          });
+
+          claimSucceeded = true;
+        } else {
+          setState(() {
+            _rewardError =
+                'Reward could not be claimed. Please try again.';
+          });
+        }
+      }
     } catch (error) {
       if (!mounted) return;
 
@@ -1440,9 +1502,13 @@ class _BattleScreenState extends State<BattleScreen> {
       });
 
       _showMessage('Failed to save battle rewards.');
+    } finally {
+      if (mounted && !claimSucceeded) {
+        // Membuka kesempatan mencoba klaim kembali.
+        _rewardClaimStarted = false;
+      }
     }
   }
-
 
   void _showMessage(String message) {
     if (!mounted) return;
@@ -1466,7 +1532,6 @@ class _BattleScreenState extends State<BattleScreen> {
         // ENEMY TURN
         // --------------------------------------
 
-        
         if (!_isPlayerTurn) {
           await Future.delayed(
             const Duration(milliseconds: 800),
@@ -1540,7 +1605,6 @@ class _BattleScreenState extends State<BattleScreen> {
 
           continue;
         }
-
 
         // --------------------------------------
         // PLAYER TURN - MANUAL MODE

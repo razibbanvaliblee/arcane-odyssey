@@ -336,6 +336,134 @@ class EnemyData {
   ];
 
   // ============================================================
+  // ABYSSAL REALM
+  // ============================================================
+
+  static const List<BattleCreature> abyssalRealmEnemies = [
+    BattleCreature(
+      id: 'enemy_027',
+      name: 'Voidfang Stalker',
+      imagePath: 'assets/images/enemies/voidfang_stalker.png',
+      element: 'Dark',
+      rarity: 'Rare',
+      maxHp: 850,
+      currentHp: 850,
+      attack: 105,
+      defense: 42,
+      speed: 42,
+    ),
+    BattleCreature(
+      id: 'enemy_028',
+      name: 'Dreadflame Hound',
+      imagePath: 'assets/images/enemies/dreadflame_hound.png',
+      element: 'Fire',
+      rarity: 'Rare',
+      maxHp: 920,
+      currentHp: 920,
+      attack: 112,
+      defense: 45,
+      speed: 36,
+    ),
+    BattleCreature(
+      id: 'enemy_029',
+      name: 'Abyssal Dreadknight',
+      imagePath: 'assets/images/enemies/abyssal_dreadknight.png',
+      element: 'Dark',
+      rarity: 'Epic',
+      maxHp: 1200,
+      currentHp: 1200,
+      attack: 125,
+      defense: 72,
+      speed: 24,
+    ),
+    BattleCreature(
+      id: 'enemy_030',
+      name: 'Glacial Banshee',
+      imagePath: 'assets/images/enemies/glacial_banshee.png',
+      element: 'Ice',
+      rarity: 'Epic',
+      maxHp: 1100,
+      currentHp: 1100,
+      attack: 132,
+      defense: 58,
+      speed: 40,
+    ),
+    BattleCreature(
+      id: 'enemy_031',
+      name: 'Voidscale Ravager',
+      imagePath: 'assets/images/enemies/voidscale_ravager.png',
+      element: 'Dark',
+      rarity: 'Legendary',
+      maxHp: 1550,
+      currentHp: 1550,
+      attack: 155,
+      defense: 85,
+      speed: 34,
+    ),
+    BattleCreature(
+      id: 'enemy_032',
+      name: 'Fallen Seraph',
+      imagePath: 'assets/images/enemies/fallen_seraph.png',
+      element: 'Light',
+      rarity: 'Legendary',
+      maxHp: 1450,
+      currentHp: 1450,
+      attack: 162,
+      defense: 78,
+      speed: 45,
+    ),
+    BattleCreature(
+      id: 'enemy_033',
+      name: 'Umbral Behemoth',
+      imagePath: 'assets/images/enemies/umbral_behemoth.png',
+      element: 'Dark',
+      rarity: 'Mythical',
+      maxHp: 1950,
+      currentHp: 1950,
+      attack: 185,
+      defense: 110,
+      speed: 26,
+    ),
+    BattleCreature(
+      id: 'enemy_034',
+      name: 'Netherflame Phoenix',
+      imagePath: 'assets/images/enemies/netherflame_phoenix.png',
+      element: 'Fire',
+      rarity: 'Mythical',
+      maxHp: 1800,
+      currentHp: 1800,
+      attack: 195,
+      defense: 95,
+      speed: 48,
+    ),
+    BattleCreature(
+      id: 'enemy_035',
+      name: 'Oblivion Sovereign',
+      imagePath: 'assets/images/enemies/oblivion_sovereign.png',
+      element: 'Dark',
+      rarity: 'Divine',
+      maxHp: 2500,
+      currentHp: 2500,
+      attack: 220,
+      defense: 130,
+      speed: 38,
+    ),
+    BattleCreature(
+      id: 'enemy_036',
+      name: 'Luminae, Eternal Radiance',
+      imagePath:
+          'assets/images/enemies/luminae_eternal_radiance.png',
+      element: 'Light',
+      rarity: 'Divine',
+      maxHp: 2350,
+      currentHp: 2350,
+      attack: 230,
+      defense: 120,
+      speed: 52,
+    ),
+  ];
+
+  // ============================================================
   // REGION HELPERS
   // ============================================================
 
@@ -349,20 +477,21 @@ class EnemyData {
 
       case 'frozen_abyss':
         return frozenAbyssEnemies;
-
+case 'abyssal_realm':
+  return abyssalRealmEnemies;
       default:
         throw ArgumentError('Region tidak dikenal: $regionId');
     }
   }
 
-  static List<BattleCreature> getAllEnemies() {
-    return [
-      ...forestEnemies,
-      ...ashenVolcanoEnemies,
-      ...frozenAbyssEnemies,
-    ];
-  }
-
+ static List<BattleCreature> getAllEnemies() {
+  return [
+    ...forestEnemies,
+    ...ashenVolcanoEnemies,
+    ...frozenAbyssEnemies,
+    ...abyssalRealmEnemies,
+  ];
+}
   static BattleCreature? findById(String id) {
     for (final enemy in getAllEnemies()) {
       if (enemy.id == id) {

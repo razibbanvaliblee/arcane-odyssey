@@ -27,7 +27,14 @@ class SaveService {
     final preferences = await SharedPreferences.getInstance();
     final playerJson = jsonEncode(player.toJson());
 
-    await preferences.setString(_playerKey, playerJson);
+    final success = await preferences.setString(
+      _playerKey,
+      playerJson,
+    );
+
+    if (!success) {
+      throw StateError('Gagal menyimpan data pemain.');
+    }
   }
 
   Future<Player?> loadPlayer() async {
@@ -58,7 +65,6 @@ class SaveService {
 
     final preferences = await SharedPreferences.getInstance();
 
-    // Migrasi hanya boleh dilakukan satu kali.
     final alreadyMigrated =
         preferences.getBool(_legacyMigrationKey) ?? false;
 
@@ -68,7 +74,6 @@ class SaveService {
 
     if (legacyData == null) return false;
 
-    // Jangan menimpa save akun yang sudah tersedia.
     if (preferences.containsKey(_playerKey)) {
       await preferences.setBool(_legacyMigrationKey, true);
       return false;
@@ -78,17 +83,21 @@ class SaveService {
       final decodedData = jsonDecode(legacyData);
       final playerData = Map<String, dynamic>.from(decodedData as Map);
 
-      // Pastikan data lama masih valid.
       Player.fromJson(playerData);
 
-      await preferences.setString(_playerKey, legacyData);
+      final saved = await preferences.setString(
+        _playerKey,
+        legacyData,
+      );
 
-      // Tandai migrasi berhasil.
+      if (!saved) {
+        return false;
+      }
+
       await preferences.setBool(_legacyMigrationKey, true);
 
       return true;
     } catch (_) {
-      // Jangan mencoba migrasi data rusak berulang kali.
       await preferences.setBool(_legacyMigrationKey, true);
       return false;
     }

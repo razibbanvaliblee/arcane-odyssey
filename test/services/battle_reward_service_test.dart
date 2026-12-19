@@ -39,6 +39,15 @@ void main() {
       }
     });
 
+    test('Normal Abyssal Realm reward stays within expected range', () {
+      for (var i = 0; i < 100; i++) {
+        final reward = service.generateAbyssalRealmReward();
+
+        expect(reward.gold, inInclusiveRange(250, 350));
+        expect(reward.essence, inInclusiveRange(5, 8));
+      }
+    });
+
     test('Normal Battle reward uses the correct Region', () {
       final forestReward =
           service.generateNormalBattleReward('forest_outskirts');
@@ -49,6 +58,9 @@ void main() {
       final frozenReward =
           service.generateNormalBattleReward('frozen_abyss');
 
+      final abyssalReward =
+          service.generateNormalBattleReward('abyssal_realm');
+
       expect(forestReward.gold, inInclusiveRange(100, 150));
       expect(forestReward.essence, inInclusiveRange(2, 4));
 
@@ -57,6 +69,16 @@ void main() {
 
       expect(frozenReward.gold, inInclusiveRange(200, 250));
       expect(frozenReward.essence, inInclusiveRange(4, 6));
+
+      expect(abyssalReward.gold, inInclusiveRange(250, 350));
+      expect(abyssalReward.essence, inInclusiveRange(5, 8));
+    });
+
+    test('Unknown Region Normal reward throws ArgumentError', () {
+      expect(
+        () => service.generateNormalBattleReward('unknown_region'),
+        throwsArgumentError,
+      );
     });
 
     test('Forest Boss First Clear gives 600 Gold and 25 Essence', () {
@@ -82,6 +104,24 @@ void main() {
 
       expect(reward.gold, 1500);
       expect(reward.essence, 60);
+    });
+
+    test('Abyssal Boss First Clear gives 3000 Gold and 120 Essence', () {
+      final reward = service.generateBossFirstClearReward(
+        regionId: 'abyssal_realm',
+      );
+
+      expect(reward.gold, 3000);
+      expect(reward.essence, 120);
+    });
+
+    test('Unknown Region Boss First Clear throws ArgumentError', () {
+      expect(
+        () => service.generateBossFirstClearReward(
+          regionId: 'unknown_region',
+        ),
+        throwsArgumentError,
+      );
     });
 
     test('Forest Boss Repeat reward stays within expected range', () {
@@ -113,6 +153,26 @@ void main() {
         expect(reward.gold, inInclusiveRange(700, 900));
         expect(reward.essence, inInclusiveRange(20, 25));
       }
+    });
+
+    test('Abyssal Boss Repeat reward stays within expected range', () {
+      for (var i = 0; i < 100; i++) {
+        final reward = service.generateBossRepeatReward(
+          regionId: 'abyssal_realm',
+        );
+
+        expect(reward.gold, inInclusiveRange(1200, 1600));
+        expect(reward.essence, inInclusiveRange(40, 60));
+      }
+    });
+
+    test('Unknown Region Boss Repeat throws ArgumentError', () {
+      expect(
+        () => service.generateBossRepeatReward(
+          regionId: 'unknown_region',
+        ),
+        throwsArgumentError,
+      );
     });
   });
 }

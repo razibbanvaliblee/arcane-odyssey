@@ -237,7 +237,6 @@ class BossData {
       speed: 24,
     ),
     phases: [
-      // PHASE 1
       BossPhase(
         phaseNumber: 1,
         name: 'Frozen Guardian',
@@ -268,8 +267,6 @@ class BossData {
           ),
         ],
       ),
-
-      // PHASE 2
       BossPhase(
         phaseNumber: 2,
         name: 'Eternal Blizzard',
@@ -304,8 +301,6 @@ class BossData {
           ),
         ],
       ),
-
-      // PHASE 3
       BossPhase(
         phaseNumber: 3,
         name: 'Absolute Zero',
@@ -342,11 +337,139 @@ class BossData {
     ],
   );
 
+  // ============================================================
+  // ABYSSAL REALM - ABYSSAL OVERLORD
+  // ============================================================
+
+  static const BossDefinition abyssalOverlord = BossDefinition(
+    id: 'boss_abyssal_001',
+    regionId: 'abyssal_realm',
+    title: 'Abyssal Overlord of Abyssal Realm',
+    creature: BattleCreature(
+      id: 'boss_abyssal_001',
+      name: 'Abyssal Overlord',
+      imagePath: 'assets/images/enemies/abyssal_overlord.png',
+      element: 'Dark',
+      rarity: 'Boss',
+      maxHp: 5000,
+      currentHp: 5000,
+      attack: 115,
+      defense: 65,
+      speed: 30,
+    ),
+    phases: [
+      // PHASE 1
+      BossPhase(
+        phaseNumber: 1,
+        name: 'Void Emperor',
+        description:
+            'The supreme ruler of the Abyss commands the '
+            'darkness with overwhelming authority.',
+        hpThreshold: 1.0,
+        skills: [
+          BattleSkill(
+            id: 'abyssal_overlord_void_cleave',
+            name: 'Void Cleave',
+            description:
+                'Cuts a single target with a devastating blade of void energy.',
+            type: SkillType.damage,
+            target: SkillTarget.singleEnemy,
+            powerMultiplier: 1.8,
+            cooldown: 2,
+          ),
+          BattleSkill(
+            id: 'abyssal_overlord_abyssal_rupture',
+            name: 'Abyssal Rupture',
+            description:
+                'Tears open the void and damages all enemies.',
+            type: SkillType.damage,
+            target: SkillTarget.allEnemies,
+            powerMultiplier: 1.25,
+            cooldown: 3,
+          ),
+        ],
+      ),
+
+      // PHASE 2
+      BossPhase(
+        phaseNumber: 2,
+        name: 'Awakened Abyss',
+        description:
+            'The Overlord awakens the ancient abyssal power '
+            'and corrupts everything around it.',
+        hpThreshold: 0.5,
+        attackMultiplier: 1.3,
+        skills: [
+          BattleSkill(
+            id: 'abyssal_overlord_abyssal_cataclysm',
+            name: 'Abyssal Cataclysm',
+            description:
+                'Unleashes a catastrophic wave of void energy '
+                'against all enemies.',
+            type: SkillType.damage,
+            target: SkillTarget.allEnemies,
+            powerMultiplier: 1.6,
+            cooldown: 3,
+          ),
+          BattleSkill(
+            id: 'abyssal_overlord_void_corruption',
+            name: 'Void Corruption',
+            description:
+                'Corrupts all enemies, reducing their attack by 20% '
+                'for 2 turns.',
+            type: SkillType.debuff,
+            target: SkillTarget.allEnemies,
+            affectedStat: SkillStat.attack,
+            statMultiplier: -0.2,
+            effectDuration: 2,
+            cooldown: 4,
+          ),
+        ],
+      ),
+
+      // PHASE 3
+      BossPhase(
+        phaseNumber: 3,
+        name: 'Eternal Oblivion',
+        description:
+            'The Overlord reveals its ultimate form, '
+            'threatening to erase all existence.',
+        hpThreshold: 0.2,
+        attackMultiplier: 1.7,
+        skills: [
+          BattleSkill(
+            id: 'abyssal_overlord_eternal_oblivion',
+            name: 'Eternal Oblivion',
+            description:
+                'Releases an overwhelming wave of destruction '
+                'against all enemies.',
+            type: SkillType.damage,
+            target: SkillTarget.allEnemies,
+            powerMultiplier: 2.0,
+            cooldown: 4,
+          ),
+          BattleSkill(
+            id: 'abyssal_overlord_annihilation_judgment',
+            name: 'Annihilation Judgment',
+            description:
+                'Condenses absolute void energy into one '
+                'devastating judgment against a single target.',
+            type: SkillType.damage,
+            target: SkillTarget.singleEnemy,
+            powerMultiplier: 2.8,
+            cooldown: 4,
+          ),
+        ],
+      ),
+    ],
+  );
+
   static List<BossDefinition> getAll() {
     return const [
       ancientTreant,
       infernalColossus,
       frostboundDragon,
+      abyssalOverlord,
     ];
   }
 

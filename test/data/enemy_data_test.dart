@@ -12,6 +12,107 @@ void main() {
       expect(EnemyData.ashenVolcanoEnemies.length, 10);
     });
 
+    test('Frozen Abyss contains 10 enemies', () {
+      expect(EnemyData.frozenAbyssEnemies.length, 10);
+    });
+
+    test('Abyssal Realm contains 10 enemies', () {
+      expect(EnemyData.abyssalRealmEnemies.length, 10);
+    });
+
+    test('Abyssal Realm has correct rarity distribution', () {
+      final enemies = EnemyData.abyssalRealmEnemies;
+
+      expect(
+        enemies.where((enemy) => enemy.rarity == 'Uncommon').length,
+        0,
+      );
+      expect(
+        enemies.where((enemy) => enemy.rarity == 'Rare').length,
+        2,
+      );
+      expect(
+        enemies.where((enemy) => enemy.rarity == 'Epic').length,
+        2,
+      );
+      expect(
+        enemies.where((enemy) => enemy.rarity == 'Legendary').length,
+        2,
+      );
+      expect(
+        enemies.where((enemy) => enemy.rarity == 'Mythical').length,
+        2,
+      );
+      expect(
+        enemies.where((enemy) => enemy.rarity == 'Divine').length,
+        2,
+      );
+    });
+
+    test('Abyssal Realm has correct enemy IDs', () {
+      final expectedIds = List.generate(
+        10,
+        (index) => 'enemy_${(index + 27).toString().padLeft(3, '0')}',
+      );
+
+      final actualIds = EnemyData.abyssalRealmEnemies
+          .map((enemy) => enemy.id)
+          .toList();
+
+      expect(actualIds, expectedIds);
+    });
+
+    test('Abyssal Realm enemies have correct configuration', () {
+      final enemies = EnemyData.abyssalRealmEnemies;
+
+      expect(enemies[0].name, 'Voidfang Stalker');
+      expect(enemies[0].element, 'Dark');
+      expect(enemies[0].rarity, 'Rare');
+      expect(enemies[0].maxHp, 850);
+      expect(enemies[0].attack, 105);
+      expect(enemies[0].defense, 42);
+      expect(enemies[0].speed, 42);
+
+      expect(enemies[1].name, 'Dreadflame Hound');
+      expect(enemies[1].element, 'Fire');
+      expect(enemies[1].maxHp, 920);
+
+      expect(enemies[2].name, 'Abyssal Dreadknight');
+      expect(enemies[2].element, 'Dark');
+      expect(enemies[2].maxHp, 1200);
+
+      expect(enemies[3].name, 'Glacial Banshee');
+      expect(enemies[3].element, 'Ice');
+      expect(enemies[3].maxHp, 1100);
+
+      expect(enemies[4].name, 'Voidscale Ravager');
+      expect(enemies[4].rarity, 'Legendary');
+      expect(enemies[4].maxHp, 1550);
+
+      expect(enemies[5].name, 'Fallen Seraph');
+      expect(enemies[5].element, 'Light');
+      expect(enemies[5].maxHp, 1450);
+
+      expect(enemies[6].name, 'Umbral Behemoth');
+      expect(enemies[6].rarity, 'Mythical');
+      expect(enemies[6].maxHp, 1950);
+
+      expect(enemies[7].name, 'Netherflame Phoenix');
+      expect(enemies[7].element, 'Fire');
+      expect(enemies[7].maxHp, 1800);
+
+      expect(enemies[8].name, 'Oblivion Sovereign');
+      expect(enemies[8].rarity, 'Divine');
+      expect(enemies[8].maxHp, 2500);
+
+      expect(enemies[9].name, 'Luminae, Eternal Radiance');
+      expect(enemies[9].element, 'Light');
+      expect(enemies[9].maxHp, 2350);
+      expect(enemies[9].attack, 230);
+      expect(enemies[9].defense, 120);
+      expect(enemies[9].speed, 52);
+    });
+
     test('Ashen Volcano enemies all use Fire element', () {
       for (final enemy in EnemyData.ashenVolcanoEnemies) {
         expect(enemy.element, 'Fire');
@@ -23,11 +124,36 @@ void main() {
         EnemyData.getEnemiesForRegion('forest_outskirts').length,
         6,
       );
-
       expect(
         EnemyData.getEnemiesForRegion('ashen_volcano').length,
         10,
       );
+      expect(
+        EnemyData.getEnemiesForRegion('frozen_abyss').length,
+        10,
+      );
+      expect(
+        EnemyData.getEnemiesForRegion('abyssal_realm').length,
+        10,
+      );
+    });
+
+    test('Random Abyssal Realm enemies come from correct region', () {
+      final enemies = EnemyData.getRandomEnemies(
+        3,
+        regionId: 'abyssal_realm',
+      );
+
+      expect(enemies.length, 3);
+
+      for (final enemy in enemies) {
+        expect(
+          EnemyData.abyssalRealmEnemies.any(
+            (abyssalEnemy) => abyssalEnemy.id == enemy.id,
+          ),
+          isTrue,
+        );
+      }
     });
 
     test('Random Ashen Volcano enemies come from correct region', () {
@@ -59,10 +185,21 @@ void main() {
       expect(uniqueIds.length, enemies.length);
     });
 
-    test('findById finds enemies from both regions', () {
+    test('getAllEnemies contains 36 enemies', () {
+      expect(EnemyData.getAllEnemies().length, 36);
+    });
+
+    test('findById finds enemies from all regions', () {
       expect(EnemyData.findById('enemy_001')?.name, 'Mossling');
       expect(EnemyData.findById('enemy_007')?.name, 'Cinderling');
       expect(EnemyData.findById('enemy_016')?.name, 'Infernal Sentinel');
+      expect(EnemyData.findById('enemy_017')?.name, 'Icehorn Beast');
+      expect(EnemyData.findById('enemy_026')?.name, 'Cryogenic Leviathan');
+      expect(EnemyData.findById('enemy_027')?.name, 'Voidfang Stalker');
+      expect(
+        EnemyData.findById('enemy_036')?.name,
+        'Luminae, Eternal Radiance',
+      );
     });
 
     test('Unknown Region throws ArgumentError', () {

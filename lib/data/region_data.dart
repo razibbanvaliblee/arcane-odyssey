@@ -45,6 +45,21 @@ class RegionData {
       winsRequiredForBoss: 10,
       imagePath: 'assets/images/regions/frozen_abyss.png',
     ),
+    Region(
+      id: 'abyssal_realm',
+      name: 'Abyssal Realm',
+      description:
+          'A terrifying dimension filled with overwhelming void '
+          'energy, where darkness consumes creatures of fire, '
+          'ice, and light.',
+      difficulty: 'Extreme',
+      bossId: 'boss_abyssal_001',
+      bossName: 'Abyssal Overlord',
+      nextRegionId: null,
+      normalEnemyCount: 10,
+      winsRequiredForBoss: 10,
+      imagePath: 'assets/images/regions/abyssal_realm.png',
+    ),
   ];
 
   static Region? findById(String id) {

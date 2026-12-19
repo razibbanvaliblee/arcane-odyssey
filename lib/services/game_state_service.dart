@@ -23,6 +23,7 @@ class GameStateService extends ChangeNotifier {
   final RegionProgressService _regionProgressService;
 
   final Set<String> _claimedBattleIds = {};
+  final Set<String> _processingBattleIds = {};
 
   GameStateService({
     required Player initialPlayer,
@@ -44,23 +45,18 @@ class GameStateService extends ChangeNotifier {
 
   /// Menyimpan lineup battle pemain.
   Future<void> saveLineup(List<String> creatureIds) async {
-    if (creatureIds.length != 4) {
-      return;
-    }
+    if (creatureIds.length != 4) return;
 
-    final uniqueIds = creatureIds.toSet();
+    if (creatureIds.toSet().length != 4) return;
 
-    if (uniqueIds.length != 4) {
-      return;
-    }
-
-    _player = _player.copyWith(
+    final updatedPlayer = _player.copyWith(
       savedLineup: List<String>.from(creatureIds),
     );
 
-    notifyListeners();
+    await _saveService.savePlayer(updatedPlayer);
 
-    await _saveService.savePlayer(_player);
+    _player = updatedPlayer;
+    notifyListeners();
   }
 
   Future<SummonResult> summon({
@@ -71,11 +67,10 @@ class GameStateService extends ChangeNotifier {
       quantity: quantity,
     );
 
+    await _saveService.savePlayer(result.updatedPlayer);
+
     _player = result.updatedPlayer;
-
     notifyListeners();
-
-    await _saveService.savePlayer(_player);
 
     return result;
   }
@@ -84,14 +79,15 @@ class GameStateService extends ChangeNotifier {
   Future<void> purchaseLimitedCreature(
     LimitedCreature limitedCreature,
   ) async {
-    _player = _shopService.purchaseLimitedCreature(
+    final updatedPlayer = _shopService.purchaseLimitedCreature(
       _player,
       limitedCreature,
     );
 
-    notifyListeners();
+    await _saveService.savePlayer(updatedPlayer);
 
-    await _saveService.savePlayer(_player);
+    _player = updatedPlayer;
+    notifyListeners();
   }
 
   /// Mengklaim paket Gold atau Essence dari Arcane Shop.
@@ -99,14 +95,15 @@ class GameStateService extends ChangeNotifier {
   Future<void> claimShopPackage(
     ShopPackage package,
   ) async {
-    _player = _shopService.claimPackage(
+    final updatedPlayer = _shopService.claimPackage(
       _player,
       package,
     );
 
-    notifyListeners();
+    await _saveService.savePlayer(updatedPlayer);
 
-    await _saveService.savePlayer(_player);
+    _player = updatedPlayer;
+    notifyListeners();
   }
 
   /// Mengurangi Essence jika saldo pemain mencukupi.
@@ -115,36 +112,29 @@ class GameStateService extends ChangeNotifier {
       return false;
     }
 
-    if (amount == 0) {
-      return true;
-    }
+    if (amount == 0) return true;
 
-    _player = _player.copyWith(
+    final updatedPlayer = _player.copyWith(
       essence: _player.essence - amount,
     );
 
-    notifyListeners();
+    await _saveService.savePlayer(updatedPlayer);
 
-    await _saveService.savePlayer(_player);
+    _player = updatedPlayer;
+    notifyListeners();
 
     return true;
   }
 
   /// Mencatat kemenangan Normal Battle pada Region tertentu.
-  ///
-  /// Panggil fungsi ini hanya ketika pemain benar-benar menang
-  /// dalam Normal Battle, bukan ketika kalah atau melawan Boss.
   Future<bool> recordRegionNormalWin({
     required String regionId,
   }) async {
     final region = RegionData.findById(regionId);
 
-    if (region == null) {
-      return false;
-    }
+    if (region == null) return false;
 
-    final updatedPlayer =
-        _regionProgressService.recordNormalWin(
+    final updatedPlayer = _regionProgressService.recordNormalWin(
       player: _player,
       region: region,
     );
@@ -153,30 +143,26 @@ class GameStateService extends ChangeNotifier {
       return false;
     }
 
+    await _saveService.savePlayer(updatedPlayer);
+
     _player = updatedPlayer;
-
     notifyListeners();
-
-    await _saveService.savePlayer(_player);
 
     return true;
   }
 
   /// Mencatat kemenangan Boss pertama kali.
   ///
-  /// Jika berhasil, Boss ditandai sudah dikalahkan dan
-  /// Region berikutnya akan terbuka.
+  /// Fungsi ini dipertahankan untuk kompatibilitas.
+  /// Klaim reward Boss sudah menangani pencatatan First Clear.
   Future<bool> recordRegionBossClear({
     required String regionId,
   }) async {
     final region = RegionData.findById(regionId);
 
-    if (region == null) {
-      return false;
-    }
+    if (region == null) return false;
 
-    final updatedPlayer =
-        _regionProgressService.recordBossClear(
+    final updatedPlayer = _regionProgressService.recordBossClear(
       player: _player,
       region: region,
     );
@@ -185,11 +171,10 @@ class GameStateService extends ChangeNotifier {
       return false;
     }
 
+    await _saveService.savePlayer(updatedPlayer);
+
     _player = updatedPlayer;
-
     notifyListeners();
-
-    await _saveService.savePlayer(_player);
 
     return true;
   }
@@ -203,7 +188,8 @@ class GameStateService extends ChangeNotifier {
     required String regionId,
   }) async {
     if (battleId.trim().isEmpty ||
-        _claimedBattleIds.contains(battleId)) {
+        _claimedBattleIds.contains(battleId) ||
+        _processingBattleIds.contains(battleId)) {
       return null;
     }
 
@@ -217,57 +203,63 @@ class GameStateService extends ChangeNotifier {
       return null;
     }
 
-    final isFirstClear =
-        !_regionProgressService.isBossCleared(
-      _player,
-      region,
-    );
+    _processingBattleIds.add(battleId);
 
-    Player updatedPlayer = _player;
-
-    if (isFirstClear) {
-      updatedPlayer = _regionProgressService.recordBossClear(
-        player: _player,
-        region: region,
+    try {
+      final isFirstClear =
+          !_regionProgressService.isBossCleared(
+        _player,
+        region,
       );
 
-      if (identical(updatedPlayer, _player)) {
-        return null;
+      Player updatedPlayer = _player;
+
+      if (isFirstClear) {
+        updatedPlayer = _regionProgressService.recordBossClear(
+          player: _player,
+          region: region,
+        );
+
+        if (identical(updatedPlayer, _player)) {
+          return null;
+        }
       }
-    }
 
-    final reward = isFirstClear
-    ? _battleRewardService.generateBossFirstClearReward(
-        regionId: regionId,
-      )
-    : _battleRewardService.generateBossRepeatReward(
-        regionId: regionId,
+      final reward = isFirstClear
+          ? _battleRewardService.generateBossFirstClearReward(
+              regionId: regionId,
+            )
+          : _battleRewardService.generateBossRepeatReward(
+              regionId: regionId,
+            );
+
+      final rewardedPlayer = updatedPlayer.copyWith(
+        gold: updatedPlayer.gold + reward.gold,
+        essence: updatedPlayer.essence + reward.essence,
       );
 
-    _player = updatedPlayer.copyWith(
-      gold: updatedPlayer.gold + reward.gold,
-      essence: updatedPlayer.essence + reward.essence,
-    );
+      // Simpan dahulu sebelum memperbarui state.
+      await _saveService.savePlayer(rewardedPlayer);
 
-    _claimedBattleIds.add(battleId);
+      _player = rewardedPlayer;
+      _claimedBattleIds.add(battleId);
 
-    notifyListeners();
+      notifyListeners();
 
-    await _saveService.savePlayer(_player);
-
-    return reward;
+      return reward;
+    } finally {
+      _processingBattleIds.remove(battleId);
+    }
   }
 
-  /// Mengklaim reward kemenangan Forest Outskirts
-  /// satu kali untuk setiap battle dalam sesi aplikasi.
-    /// Mengklaim reward kemenangan Normal Battle
-  /// berdasarkan Region, satu kali untuk setiap battle.
+  /// Mengklaim reward kemenangan Normal Battle.
   Future<BattleReward?> claimNormalBattleReward({
     required String battleId,
     required String regionId,
   }) async {
     if (battleId.trim().isEmpty ||
-        _claimedBattleIds.contains(battleId)) {
+        _claimedBattleIds.contains(battleId) ||
+        _processingBattleIds.contains(battleId)) {
       return null;
     }
 
@@ -275,21 +267,29 @@ class GameStateService extends ChangeNotifier {
       return null;
     }
 
-    final reward =
-        _battleRewardService.generateNormalBattleReward(regionId);
+    _processingBattleIds.add(battleId);
 
-    _claimedBattleIds.add(battleId);
+    try {
+      final reward =
+          _battleRewardService.generateNormalBattleReward(regionId);
 
-    _player = _player.copyWith(
-      gold: _player.gold + reward.gold,
-      essence: _player.essence + reward.essence,
-    );
+      final rewardedPlayer = _player.copyWith(
+        gold: _player.gold + reward.gold,
+        essence: _player.essence + reward.essence,
+      );
 
-    notifyListeners();
+      // Simpan dahulu sebelum memperbarui state.
+      await _saveService.savePlayer(rewardedPlayer);
 
-    await _saveService.savePlayer(_player);
+      _player = rewardedPlayer;
+      _claimedBattleIds.add(battleId);
 
-    return reward;
+      notifyListeners();
+
+      return reward;
+    } finally {
+      _processingBattleIds.remove(battleId);
+    }
   }
 
   /// Backward compatibility untuk klaim reward Forest Outskirts.
