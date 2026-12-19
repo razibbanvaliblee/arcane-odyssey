@@ -155,23 +155,19 @@ class _BattleScreenState extends State<BattleScreen> {
     }
   }
 
+  
   Widget _buildCreatureCard(
     BattleCreature creature, {
     required bool isEnemy,
   }) {
     final hpPercentage = creature.hpPercentage;
     final elementColor = _elementColor(creature.element);
-    final isCurrentActor =
-        creature.id == _battle.currentActorId;
+    final isCurrentActor = creature.id == _battle.currentActorId;
 
-    final isSkillTarget =
-        _isSkillTargetable(creature, isEnemy);
-
+    final isSkillTarget = _isSkillTargetable(creature, isEnemy);
     final isAttackTarget =
         isEnemy && _selectingTarget && creature.isAlive;
-
-    final isTargetable =
-        isSkillTarget || isAttackTarget;
+    final isTargetable = isSkillTarget || isAttackTarget;
 
     return GestureDetector(
       onTap: isTargetable
@@ -193,17 +189,17 @@ class _BattleScreenState extends State<BattleScreen> {
           ),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(6),
+          padding: const EdgeInsets.all(4),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
-                flex: 7,
+                flex: 10,
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(9),
+                  borderRadius: BorderRadius.circular(10),
                   child: Container(
-                    color: const Color(0xFF171329),
                     width: double.infinity,
+                    color: const Color(0xFF100D1C),
                     child: creature.imagePath.isNotEmpty
                         ? Image.asset(
                             creature.imagePath,
@@ -216,7 +212,7 @@ class _BattleScreenState extends State<BattleScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 5),
+              const SizedBox(height: 4),
               Text(
                 creature.name,
                 maxLines: 1,
@@ -238,12 +234,12 @@ class _BattleScreenState extends State<BattleScreen> {
                   fontSize: 9,
                 ),
               ),
-              const SizedBox(height: 5),
+              const SizedBox(height: 4),
               ClipRRect(
                 borderRadius: BorderRadius.circular(10),
                 child: LinearProgressIndicator(
                   value: hpPercentage,
-                  minHeight: 6,
+                  minHeight: 5,
                   backgroundColor: Colors.white12,
                   valueColor: AlwaysStoppedAnimation<Color>(
                     hpPercentage > 0.5
@@ -302,6 +298,7 @@ class _BattleScreenState extends State<BattleScreen> {
     );
   }
 
+
   Widget _imagePlaceholder(bool isEnemy) {
     return Container(
       color: const Color(0xFF171329),
@@ -319,6 +316,7 @@ class _BattleScreenState extends State<BattleScreen> {
   // TEAM SECTION
   // ==========================================
 
+  
   Widget _buildTeamSection({
     required String title,
     required List<BattleCreature> creatures,
@@ -356,9 +354,9 @@ class _BattleScreenState extends State<BattleScreen> {
           itemCount: creatures.length,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: isEnemy ? 1 : 2,
-            crossAxisSpacing: 8,
+            crossAxisSpacing: 6,
             mainAxisSpacing: 8,
-            childAspectRatio: isEnemy ? 1.15 : 0.78,
+            childAspectRatio: isEnemy ? 0.85 : 0.65,
           ),
           itemBuilder: (context, index) {
             return _buildCreatureCard(
@@ -370,6 +368,7 @@ class _BattleScreenState extends State<BattleScreen> {
       ],
     );
   }
+
 
   // ==========================================
   // TURN ORDER
