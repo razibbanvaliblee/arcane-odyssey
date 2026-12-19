@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'models/player_model.dart';
+import 'models/user_model.dart';
+import 'screens/auth_screen.dart';
 import 'screens/home_screen.dart';
+import 'services/auth_service.dart';
 import 'services/game_state_service.dart';
 import 'services/idle_service.dart';
 import 'services/save_service.dart';
@@ -11,7 +14,6 @@ import 'services/save_service.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Mengunci orientasi aplikasi ke landscape.
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.landscapeLeft,
     DeviceOrientation.landscapeRight,
@@ -51,33 +53,65 @@ class GameStartupScreen extends StatefulWidget {
 }
 
 class _GameStartupScreenState extends State<GameStartupScreen> {
-  final SaveService _saveService = SaveService();
+  final AuthService _authService = AuthService();
   final IdleService _idleService = IdleService();
 
-  late Future<GameSession> _gameFuture;
+  late Future<UserModel?> _authFuture;
+
+  UserModel? _authenticatedUser;
+  Future<GameSession>? _gameFuture;
 
   @override
   void initState() {
     super.initState();
-    _gameFuture = _initializeGame();
+    _authFuture = _authService.getCurrentUser();
   }
 
-  Future<GameSession> _initializeGame() async {
-    final savedPlayer = await _saveService.loadPlayer();
+  Future<void> _handleAuthenticated(UserModel user) async {
+    setState(() {
+      _authenticatedUser = user;
+      _gameFuture = _initializeGame(user);
+    });
+  }
+
+  Future<void> _handleLogout(GameStateService gameState) async {
+    await gameState.saveGame();
+    await _authService.logout();
+
+    if (!mounted) return;
+
+    setState(() {
+      _authenticatedUser = null;
+      _gameFuture = null;
+      _authFuture = Future<UserModel?>.value(null);
+    });
+  }
+
+  Future<GameSession> _initializeGame(UserModel user) async {
+    final saveService = SaveService(userId: user.id);
+
+    // Migrasikan save lama jika belum pernah dilakukan.
+    await saveService.migrateLegacySave();
+
+    final savedPlayer = await saveService.loadPlayer();
     final now = DateTime.now();
 
-    final player = savedPlayer ?? Player(lastActive: now);
+    final player = savedPlayer ??
+        Player(
+          playerName: user.playerName,
+          lastActive: now,
+        );
 
     final updatedPlayer = _idleService.claimOfflineGold(
       player: player,
       currentTime: now,
     );
 
-    await _saveService.savePlayer(updatedPlayer);
+    await saveService.savePlayer(updatedPlayer);
 
     final gameState = GameStateService(
       initialPlayer: updatedPlayer,
-      saveService: _saveService,
+      saveService: saveService,
     );
 
     return GameSession(
@@ -86,57 +120,67 @@ class _GameStartupScreenState extends State<GameStartupScreen> {
     );
   }
 
-  @override
-  void dispose() {
-    super.dispose();
+  Widget _buildLoadingScreen() {
+    return const Scaffold(
+      body: Center(
+        child: CircularProgressIndicator(
+          color: Color(0xFF8B5CF6),
+        ),
+      ),
+    );
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildErrorScreen(
+    String message,
+    VoidCallback onRetry,
+  ) {
+    return Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.error_outline,
+                color: Colors.redAccent,
+                size: 50,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: onRetry,
+                child: const Text('TRY AGAIN'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGame(UserModel user) {
+    _gameFuture ??= _initializeGame(user);
+
     return FutureBuilder<GameSession>(
       future: _gameFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            body: Center(
-              child: CircularProgressIndicator(
-                color: Color(0xFF8B5CF6),
-              ),
-            ),
-          );
+          return _buildLoadingScreen();
         }
 
         if (snapshot.hasError) {
-          return Scaffold(
-            body: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.error_outline,
-                      color: Colors.redAccent,
-                      size: 50,
-                    ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Failed to load game data.',
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 16),
-                    FilledButton(
-                      onPressed: () {
-                        setState(() {
-                          _gameFuture = _initializeGame();
-                        });
-                      },
-                      child: const Text('TRY AGAIN'),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+          return _buildErrorScreen(
+            'Failed to load game data.',
+            () {
+              setState(() {
+                _gameFuture = _initializeGame(user);
+              });
+            },
           );
         }
 
@@ -145,7 +189,46 @@ class _GameStartupScreenState extends State<GameStartupScreen> {
         return HomeScreen(
           gameState: session.gameState,
           offlineGoldEarned: session.offlineGoldEarned,
+          username: user.username,
+          onLogout: () => _handleLogout(session.gameState),
         );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_authenticatedUser != null) {
+      return _buildGame(_authenticatedUser!);
+    }
+
+    return FutureBuilder<UserModel?>(
+      future: _authFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return _buildLoadingScreen();
+        }
+
+        if (snapshot.hasError) {
+          return _buildErrorScreen(
+            'Failed to check login session.',
+            () {
+              setState(() {
+                _authFuture = _authService.getCurrentUser();
+              });
+            },
+          );
+        }
+
+        final user = snapshot.data;
+
+        if (user == null) {
+          return AuthScreen(
+            onAuthenticated: _handleAuthenticated,
+          );
+        }
+
+        return _buildGame(user);
       },
     );
   }

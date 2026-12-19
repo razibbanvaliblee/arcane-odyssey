@@ -10,20 +10,23 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   // UI TEST
-  testWidgets('Arcane Odyssey home screen loads', (
-    WidgetTester tester,
-  ) async {
-    SharedPreferences.setMockInitialValues({});
+testWidgets('Arcane Odyssey authentication screen loads', (
+  WidgetTester tester,
+) async {
+  SharedPreferences.setMockInitialValues({});
 
-    await tester.pumpWidget(const ArcaneOdysseyApp());
+  await tester.pumpWidget(const ArcaneOdysseyApp());
+  await tester.pumpAndSettle();
 
-    // Menunggu proses startup dan pemuatan data selesai.
-    await tester.pumpAndSettle();
-
-    expect(find.text('ARCANE ODYSSEY'), findsOneWidget);
-    expect(find.text('Welcome, Summoner!'), findsOneWidget);
-    expect(find.text('SUMMON'), findsOneWidget);
-  });
+  expect(find.text('ARCANE ODYSSEY'), findsOneWidget);
+  expect(find.text('LOGIN'), findsOneWidget);
+  expect(
+    find.text("Don't have an account? Register"),
+    findsOneWidget,
+  );
+  expect(find.text('Username'), findsOneWidget);
+  expect(find.text('Password'), findsOneWidget);
+});
 
   // DATABASE TEST
   group('Creature Database Tests', () {

@@ -6,10 +6,14 @@ import '../services/game_state_service.dart';
 
 class ProfileScreen extends StatelessWidget {
   final GameStateService gameState;
+  final String username;
+  final Future<void> Function() onLogout;
 
   const ProfileScreen({
     super.key,
     required this.gameState,
+    required this.username,
+    required this.onLogout,
   });
 
   static const Color _background = Color(0xFF171329);
@@ -27,6 +31,43 @@ class ProfileScreen extends StatelessWidget {
     final minute = localDate.minute.toString().padLeft(2, '0');
 
     return '$day/$month/$year • $hour:$minute';
+  }
+
+  Future<void> _confirmLogout(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: _cardColor,
+          title: const Text('Logout'),
+          content: const Text(
+            'Apakah kamu yakin ingin keluar dari akun ini?\n\n'
+            'Progress permainan akan disimpan.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+              child: const Text('CANCEL'),
+            ),
+            FilledButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.redAccent,
+              ),
+              child: const Text('LOGOUT'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed == true) {
+      await onLogout();
+    }
   }
 
   @override
@@ -62,13 +103,14 @@ class ProfileScreen extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // LEFT PANEL: PLAYER IDENTITY
                   Expanded(
                     flex: 4,
                     child: SingleChildScrollView(
                       child: Column(
                         children: [
                           _buildIdentityCard(player.playerName),
+                          const SizedBox(height: 12),
+                          _buildAccountCard(),
                           const SizedBox(height: 12),
                           Row(
                             children: [
@@ -93,14 +135,29 @@ class ProfileScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 12),
                           _buildLastActiveCard(player.lastActive),
+                          const SizedBox(height: 12),
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton.icon(
+                              onPressed: () => _confirmLogout(context),
+                              icon: const Icon(Icons.logout),
+                              label: const Text('LOGOUT'),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: Colors.redAccent,
+                                side: const BorderSide(
+                                  color: Colors.redAccent,
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ),
                   ),
-
                   const SizedBox(width: 16),
-
-                  // RIGHT PANEL: PLAYER STATISTICS
                   Expanded(
                     flex: 6,
                     child: SingleChildScrollView(
@@ -117,7 +174,6 @@ class ProfileScreen extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 12),
-
                           Row(
                             children: [
                               Expanded(
@@ -148,17 +204,13 @@ class ProfileScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-
                           const SizedBox(height: 18),
-
                           _buildCollectionCard(
                             owned: ownedCreatures,
                             total: totalAvailable,
                             progress: collectionProgress,
                           ),
-
                           const SizedBox(height: 18),
-
                           const Text(
                             'SUMMON PROGRESS',
                             style: TextStyle(
@@ -169,7 +221,6 @@ class ProfileScreen extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 12),
-
                           Row(
                             children: [
                               Expanded(
@@ -279,6 +330,55 @@ class ProfileScreen extends StatelessWidget {
             style: TextStyle(
               color: Colors.white60,
               fontSize: 12,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAccountCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: _cardColor,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: _purple.withValues(alpha: 0.3),
+        ),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.account_circle,
+            color: _purple,
+            size: 25,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'ACCOUNT',
+                  style: TextStyle(
+                    color: Colors.white60,
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '@$username',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

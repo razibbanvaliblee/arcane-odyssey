@@ -13,11 +13,15 @@ import 'team_selection_screen.dart';
 class HomeScreen extends StatefulWidget {
   final GameStateService gameState;
   final int offlineGoldEarned;
+  final String username;
+  final Future<void> Function() onLogout;
 
   const HomeScreen({
     super.key,
     required this.gameState,
     required this.offlineGoldEarned,
+    required this.username,
+    required this.onLogout,
   });
 
   @override
@@ -177,6 +181,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     ProfileScreen(
                       gameState: widget.gameState,
+                      username: widget.username,
+                      onLogout: widget.onLogout,
                     ),
                   ],
                 ),
