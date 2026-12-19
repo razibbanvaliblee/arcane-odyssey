@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../data/enemy_data.dart';
@@ -15,11 +14,15 @@ import '../services/auto_battle_service.dart';
 class BattleScreen extends StatefulWidget {
   final List<BattleCreature> playerTeam;
   final GameStateService gameState;
+  final String regionId;
+  final bool isBoss;
 
   const BattleScreen({
     super.key,
     required this.playerTeam,
     required this.gameState,
+    this.regionId = 'forest_outskirts',
+    this.isBoss = false,
   });
 
   @override
@@ -33,6 +36,7 @@ class _BattleScreenState extends State<BattleScreen> {
   String? _rewardError;
 
   bool _rewardClaimStarted = false;
+  bool _regionProgressRecorded = false;
   bool _selectingTarget = false;
   bool _isProcessingAction = false;
 
@@ -1368,16 +1372,36 @@ class _BattleScreenState extends State<BattleScreen> {
     _rewardClaimStarted = true;
 
     try {
-      final reward =
-          await widget.gameState.claimForestOutskirtsReward(
-        battleId: _battleId,
-      );
+      // Catat progres Region hanya satu kali.
+      if (!_regionProgressRecorded) {
+        _regionProgressRecorded = true;
 
-      if (!mounted) return;
+        if (widget.isBoss) {
+          await widget.gameState.recordRegionBossClear(
+            regionId: widget.regionId,
+          );
+        } else {
+          await widget.gameState.recordRegionNormalWin(
+            regionId: widget.regionId,
+          );
+        }
+      }
 
-      setState(() {
-        _battleReward = reward;
-      });
+      // Reward normal Forest Outskirts tetap menggunakan
+      // sistem reward yang sudah ada.
+      if (!widget.isBoss &&
+          widget.regionId == 'forest_outskirts') {
+        final reward =
+            await widget.gameState.claimForestOutskirtsReward(
+          battleId: _battleId,
+        );
+
+        if (!mounted) return;
+
+        setState(() {
+          _battleReward = reward;
+        });
+      }
     } catch (error) {
       if (!mounted) return;
 
@@ -1463,16 +1487,12 @@ class _BattleScreenState extends State<BattleScreen> {
 
         if (actor == null || !actor.isAlive) break;
 
-        // Jeda agar pemain bisa melihat animasi dan
-        // menekan STOP sebelum aksi berikutnya.
         await Future.delayed(
           const Duration(milliseconds: 500),
         );
 
         if (!mounted || _battle.isFinished) break;
 
-        // Cek ulang setelah jeda. Jika STOP ditekan,
-        // giliran pemain tidak akan dijalankan otomatis.
         if (!_isAutoBattle || !_isPlayerTurn) {
           continue;
         }
@@ -1604,7 +1624,6 @@ class _BattleScreenState extends State<BattleScreen> {
               padding: const EdgeInsets.fromLTRB(10, 4, 10, 10),
               child: Column(
                 children: [
-                  // TOP BATTLE HEADER
                   Container(
                     height: 48,
                     padding: const EdgeInsets.symmetric(
@@ -1630,10 +1649,15 @@ class _BattleScreenState extends State<BattleScreen> {
                           size: 25,
                         ),
                         const SizedBox(width: 10),
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'FOREST OUTSKIRTS',
-                            style: TextStyle(
+                            widget.regionId.toUpperCase().replaceAll(
+                                  '_',
+                                  ' ',
+                                ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 14,
                               letterSpacing: 1.2,
@@ -1676,15 +1700,11 @@ class _BattleScreenState extends State<BattleScreen> {
                       ],
                     ),
                   ),
-
                   const SizedBox(height: 10),
-
-                  // THREE MAIN PANELS
                   Expanded(
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        // PLAYER TEAM
                         Expanded(
                           flex: 32,
                           child: Container(
@@ -1705,10 +1725,7 @@ class _BattleScreenState extends State<BattleScreen> {
                             ),
                           ),
                         ),
-
                         const SizedBox(width: 9),
-
-                        // ENEMY TEAM
                         Expanded(
                           flex: 25,
                           child: Container(
@@ -1725,7 +1742,9 @@ class _BattleScreenState extends State<BattleScreen> {
                                 Expanded(
                                   child: SingleChildScrollView(
                                     child: _buildTeamSection(
-                                      title: 'ENEMY TEAM',
+                                      title: widget.isBoss
+                                          ? 'BOSS'
+                                          : 'ENEMY TEAM',
                                       creatures: _battle.enemyTeam,
                                       isEnemy: true,
                                     ),
@@ -1747,10 +1766,7 @@ class _BattleScreenState extends State<BattleScreen> {
                             ),
                           ),
                         ),
-
                         const SizedBox(width: 9),
-
-                        // BATTLE CONTROL PANEL
                         Expanded(
                           flex: 34,
                           child: Container(

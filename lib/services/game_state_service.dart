@@ -4,11 +4,14 @@ import 'package:flutter/foundation.dart';
 import '../models/player_model.dart';
 import '../models/summon_result_model.dart';
 import '../models/shop_package_model.dart';
+import '../models/limited_creature_model.dart';
+import '../data/region_data.dart';
+
 import 'save_service.dart';
 import 'summon_service.dart';
 import 'battle_reward_service.dart';
 import 'shop_service.dart';
-import '../models/limited_creature_model.dart';
+import 'region_progress_service.dart';
 
 class GameStateService extends ChangeNotifier {
   Player _player;
@@ -17,6 +20,7 @@ class GameStateService extends ChangeNotifier {
   final SummonService _summonService;
   final BattleRewardService _battleRewardService;
   final ShopService _shopService;
+  final RegionProgressService _regionProgressService;
 
   final Set<String> _claimedBattleIds = {};
 
@@ -26,12 +30,15 @@ class GameStateService extends ChangeNotifier {
     SummonService? summonService,
     BattleRewardService? battleRewardService,
     ShopService? shopService,
+    RegionProgressService? regionProgressService,
   })  : _player = initialPlayer,
         _saveService = saveService ?? SaveService(),
         _summonService = summonService ?? SummonService(),
         _battleRewardService =
             battleRewardService ?? BattleRewardService(),
-        _shopService = shopService ?? ShopService();
+        _shopService = shopService ?? ShopService(),
+        _regionProgressService =
+            regionProgressService ?? RegionProgressService();
 
   Player get player => _player;
 
@@ -72,19 +79,21 @@ class GameStateService extends ChangeNotifier {
 
     return result;
   }
-/// Membeli Limited Creature dari Arcane Shop.
-Future<void> purchaseLimitedCreature(
-  LimitedCreature limitedCreature,
-) async {
-  _player = _shopService.purchaseLimitedCreature(
-    _player,
-    limitedCreature,
-  );
 
-  notifyListeners();
+  /// Membeli Limited Creature dari Arcane Shop.
+  Future<void> purchaseLimitedCreature(
+    LimitedCreature limitedCreature,
+  ) async {
+    _player = _shopService.purchaseLimitedCreature(
+      _player,
+      limitedCreature,
+    );
 
-  await _saveService.savePlayer(_player);
-}
+    notifyListeners();
+
+    await _saveService.savePlayer(_player);
+  }
+
   /// Mengklaim paket Gold atau Essence dari Arcane Shop.
   /// Klaim dapat dilakukan tanpa batas.
   Future<void> claimShopPackage(
@@ -121,7 +130,72 @@ Future<void> purchaseLimitedCreature(
     return true;
   }
 
-  /// Memberikan reward kemenangan satu kali untuk setiap battle.
+  /// Mencatat kemenangan Normal Battle pada Region tertentu.
+  ///
+  /// Panggil fungsi ini hanya ketika pemain benar-benar menang
+  /// dalam Normal Battle, bukan ketika kalah atau melawan Boss.
+  Future<bool> recordRegionNormalWin({
+    required String regionId,
+  }) async {
+    final region = RegionData.findById(regionId);
+
+    if (region == null) {
+      return false;
+    }
+
+    final updatedPlayer =
+        _regionProgressService.recordNormalWin(
+      player: _player,
+      region: region,
+    );
+
+    if (identical(updatedPlayer, _player)) {
+      return false;
+    }
+
+    _player = updatedPlayer;
+
+    notifyListeners();
+
+    await _saveService.savePlayer(_player);
+
+    return true;
+  }
+
+  /// Mencatat kemenangan Boss pertama kali.
+  ///
+  /// Jika berhasil, Boss ditandai sudah dikalahkan dan
+  /// Region berikutnya akan terbuka.
+  Future<bool> recordRegionBossClear({
+    required String regionId,
+  }) async {
+    final region = RegionData.findById(regionId);
+
+    if (region == null) {
+      return false;
+    }
+
+    final updatedPlayer =
+        _regionProgressService.recordBossClear(
+      player: _player,
+      region: region,
+    );
+
+    if (identical(updatedPlayer, _player)) {
+      return false;
+    }
+
+    _player = updatedPlayer;
+
+    notifyListeners();
+
+    await _saveService.savePlayer(_player);
+
+    return true;
+  }
+
+  /// Mengklaim reward kemenangan Forest Outskirts
+  /// satu kali untuk setiap battle dalam sesi aplikasi.
   Future<BattleReward?> claimForestOutskirtsReward({
     required String battleId,
   }) async {
