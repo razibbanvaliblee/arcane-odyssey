@@ -1,4 +1,3 @@
-
 import '../models/region_model.dart';
 
 class RegionData {
@@ -13,9 +12,23 @@ class RegionData {
       bossId: 'boss_forest_001',
       bossName: 'Ancient Treant',
       nextRegionId: 'ashen_volcano',
-      normalEnemyCount: 10,
+      normalEnemyCount: 6,
       winsRequiredForBoss: 10,
       imagePath: 'assets/images/regions/forest_outskirts.png',
+    ),
+    Region(
+      id: 'ashen_volcano',
+      name: 'Ashen Volcano',
+      description:
+          'A dangerous volcanic wasteland filled with scorching '
+          'magma, ash storms, and powerful fire creatures.',
+      difficulty: 'Medium',
+      bossId: 'boss_volcano_001',
+      bossName: 'Infernal Colossus',
+      nextRegionId: 'frozen_abyss',
+      normalEnemyCount: 10,
+      winsRequiredForBoss: 10,
+      imagePath: 'assets/images/regions/ashen_volcano.png',
     ),
   ];
 

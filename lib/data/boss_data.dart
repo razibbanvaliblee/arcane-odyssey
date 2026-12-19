@@ -1,4 +1,3 @@
-
 import '../models/battle_creature.dart';
 import '../models/battle_skill.dart';
 import '../models/boss_model.dart';
@@ -21,7 +20,6 @@ class BossData {
       speed: 14,
     ),
     phases: [
-      // PHASE 1
       BossPhase(
         phaseNumber: 1,
         name: 'Ancient Guardian',
@@ -48,8 +46,6 @@ class BossData {
           ),
         ],
       ),
-
-      // PHASE 2
       BossPhase(
         phaseNumber: 2,
         name: 'Awakened Forest',
@@ -77,8 +73,6 @@ class BossData {
           ),
         ],
       ),
-
-      // PHASE 3
       BossPhase(
         phaseNumber: 3,
         name: "Nature's Wrath",
@@ -109,17 +103,148 @@ class BossData {
     ],
   );
 
+  static const BossDefinition infernalColossus = BossDefinition(
+    id: 'boss_volcano_001',
+    regionId: 'ashen_volcano',
+    title: 'Infernal Colossus of Ashen Volcano',
+    creature: BattleCreature(
+      id: 'boss_volcano_001',
+      name: 'Infernal Colossus',
+      imagePath: 'assets/images/enemies/infernal_colossus.png',
+      element: 'Fire',
+      rarity: 'Boss',
+      maxHp: 2400,
+      currentHp: 2400,
+      attack: 72,
+      defense: 40,
+      speed: 20,
+    ),
+    phases: [
+      // PHASE 1
+      BossPhase(
+        phaseNumber: 1,
+        name: 'Molten Guardian',
+        description:
+            'The Colossus guards the volcanic core with molten fury.',
+        hpThreshold: 1.0,
+        skills: [
+          BattleSkill(
+            id: 'colossus_magma_strike',
+            name: 'Magma Strike',
+            description:
+                'Slams one target with scorching volcanic force.',
+            type: SkillType.damage,
+            target: SkillTarget.singleEnemy,
+            powerMultiplier: 1.5,
+            cooldown: 1,
+          ),
+          BattleSkill(
+            id: 'colossus_volcanic_burst',
+            name: 'Volcanic Burst',
+            description:
+                'Unleashes an explosion of magma against all enemies.',
+            type: SkillType.damage,
+            target: SkillTarget.allEnemies,
+            powerMultiplier: 0.9,
+            cooldown: 2,
+          ),
+        ],
+      ),
+
+      // PHASE 2
+      BossPhase(
+        phaseNumber: 2,
+        name: 'Awakened Inferno',
+        description:
+            'The Colossus awakens its inner inferno and grows stronger.',
+        hpThreshold: 0.5,
+        attackMultiplier: 1.3,
+        skills: [
+          BattleSkill(
+            id: 'colossus_eruption',
+            name: 'Eruption',
+            description:
+                'Causes a massive eruption beneath all enemies.',
+            type: SkillType.damage,
+            target: SkillTarget.allEnemies,
+            powerMultiplier: 1.2,
+            cooldown: 2,
+          ),
+          BattleSkill(
+            id: 'colossus_infernal_flame',
+            name: 'Infernal Flame',
+            description:
+                'Burning flames weaken the attack of all enemies '
+                'by 20% for 2 turns.',
+            type: SkillType.debuff,
+            target: SkillTarget.allEnemies,
+            affectedStat: SkillStat.attack,
+            statMultiplier: -0.2,
+            effectDuration: 2,
+            cooldown: 3,
+          ),
+        ],
+      ),
+
+      // PHASE 3
+      BossPhase(
+        phaseNumber: 3,
+        name: 'Cataclysmic Wrath',
+        description:
+            'The Colossus unleashes the destructive power '
+            'of the volcanic core.',
+        hpThreshold: 0.2,
+        attackMultiplier: 1.7,
+        skills: [
+          BattleSkill(
+            id: 'colossus_cataclysm',
+            name: 'Cataclysm',
+            description:
+                'Unleashes a devastating volcanic explosion '
+                'against all enemies.',
+            type: SkillType.damage,
+            target: SkillTarget.allEnemies,
+            powerMultiplier: 1.5,
+            cooldown: 2,
+          ),
+          BattleSkill(
+            id: 'colossus_magma_annihilation',
+            name: 'Magma Annihilation',
+            description:
+                'Concentrates immense magma energy into '
+                'one devastating attack.',
+            type: SkillType.damage,
+            target: SkillTarget.singleEnemy,
+            powerMultiplier: 2.0,
+            cooldown: 1,
+          ),
+        ],
+      ),
+    ],
+  );
+
+  static List<BossDefinition> getAll() {
+    return const [
+      ancientTreant,
+      infernalColossus,
+    ];
+  }
+
   static BossDefinition? findById(String id) {
-    if (id == ancientTreant.id) {
-      return ancientTreant;
+    for (final boss in getAll()) {
+      if (boss.id == id) {
+        return boss;
+      }
     }
 
     return null;
   }
 
   static BossDefinition? findByRegion(String regionId) {
-    if (regionId == ancientTreant.regionId) {
-      return ancientTreant;
+    for (final boss in getAll()) {
+      if (boss.regionId == regionId) {
+        return boss;
+      }
     }
 
     return null;

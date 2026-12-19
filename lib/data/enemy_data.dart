@@ -2,6 +2,10 @@
 import '../models/battle_creature.dart';
 
 class EnemyData {
+  // ============================================================
+  // FOREST OUTSKIRTS
+  // ============================================================
+
   static const List<BattleCreature> forestEnemies = [
     BattleCreature(
       id: 'enemy_001',
@@ -77,8 +81,155 @@ class EnemyData {
     ),
   ];
 
+  // ============================================================
+  // ASHEN VOLCANO
+  // ============================================================
+
+  static const List<BattleCreature> ashenVolcanoEnemies = [
+    BattleCreature(
+      id: 'enemy_007',
+      name: 'Cinderling',
+      imagePath: 'assets/images/enemies/cinderling.png',
+      element: 'Fire',
+      rarity: 'Common',
+      maxHp: 150,
+      currentHp: 150,
+      attack: 28,
+      defense: 10,
+      speed: 24,
+    ),
+    BattleCreature(
+      id: 'enemy_008',
+      name: 'Ash Hound',
+      imagePath: 'assets/images/enemies/ash_hound.png',
+      element: 'Fire',
+      rarity: 'Common',
+      maxHp: 175,
+      currentHp: 175,
+      attack: 32,
+      defense: 9,
+      speed: 30,
+    ),
+    BattleCreature(
+      id: 'enemy_009',
+      name: 'Emberwing',
+      imagePath: 'assets/images/enemies/emberwing.png',
+      element: 'Fire',
+      rarity: 'Common',
+      maxHp: 145,
+      currentHp: 145,
+      attack: 35,
+      defense: 8,
+      speed: 34,
+    ),
+    BattleCreature(
+      id: 'enemy_010',
+      name: 'Lava Beetle',
+      imagePath: 'assets/images/enemies/lava_beetle.png',
+      element: 'Fire',
+      rarity: 'Uncommon',
+      maxHp: 240,
+      currentHp: 240,
+      attack: 30,
+      defense: 24,
+      speed: 12,
+    ),
+    BattleCreature(
+      id: 'enemy_011',
+      name: 'Scorchfang',
+      imagePath: 'assets/images/enemies/scorchfang.png',
+      element: 'Fire',
+      rarity: 'Uncommon',
+      maxHp: 220,
+      currentHp: 220,
+      attack: 42,
+      defense: 14,
+      speed: 32,
+    ),
+    BattleCreature(
+      id: 'enemy_012',
+      name: 'Magma Brute',
+      imagePath: 'assets/images/enemies/magma_brute.png',
+      element: 'Fire',
+      rarity: 'Uncommon',
+      maxHp: 290,
+      currentHp: 290,
+      attack: 40,
+      defense: 22,
+      speed: 14,
+    ),
+    BattleCreature(
+      id: 'enemy_013',
+      name: 'Flame Wraith',
+      imagePath: 'assets/images/enemies/flame_wraith.png',
+      element: 'Fire',
+      rarity: 'Rare',
+      maxHp: 310,
+      currentHp: 310,
+      attack: 48,
+      defense: 16,
+      speed: 29,
+    ),
+    BattleCreature(
+      id: 'enemy_014',
+      name: 'Obsidian Golem',
+      imagePath: 'assets/images/enemies/obsidian_golem.png',
+      element: 'Fire',
+      rarity: 'Rare',
+      maxHp: 390,
+      currentHp: 390,
+      attack: 45,
+      defense: 32,
+      speed: 10,
+    ),
+    BattleCreature(
+      id: 'enemy_015',
+      name: 'Pyroclast Drake',
+      imagePath: 'assets/images/enemies/pyroclast_drake.png',
+      element: 'Fire',
+      rarity: 'Rare',
+      maxHp: 360,
+      currentHp: 360,
+      attack: 55,
+      defense: 20,
+      speed: 26,
+    ),
+    BattleCreature(
+      id: 'enemy_016',
+      name: 'Infernal Sentinel',
+      imagePath: 'assets/images/enemies/infernal_sentinel.png',
+      element: 'Fire',
+      rarity: 'Epic',
+      maxHp: 480,
+      currentHp: 480,
+      attack: 62,
+      defense: 28,
+      speed: 22,
+    ),
+  ];
+
+  // ============================================================
+  // REGION HELPERS
+  // ============================================================
+
+  static List<BattleCreature> getEnemiesForRegion(String regionId) {
+    switch (regionId) {
+      case 'forest_outskirts':
+        return forestEnemies;
+
+      case 'ashen_volcano':
+        return ashenVolcanoEnemies;
+
+      default:
+        throw ArgumentError('Region tidak dikenal: $regionId');
+    }
+  }
+
   static BattleCreature? findById(String id) {
-    for (final enemy in forestEnemies) {
+    for (final enemy in [
+      ...forestEnemies,
+      ...ashenVolcanoEnemies,
+    ]) {
       if (enemy.id == id) {
         return enemy;
       }
@@ -87,8 +238,14 @@ class EnemyData {
     return null;
   }
 
-  static List<BattleCreature> getRandomEnemies(int count) {
-    final enemies = List<BattleCreature>.from(forestEnemies);
+  static List<BattleCreature> getRandomEnemies(
+    int count, {
+    String regionId = 'forest_outskirts',
+  }) {
+    final enemies = List<BattleCreature>.from(
+      getEnemiesForRegion(regionId),
+    );
+
     enemies.shuffle();
 
     final selectedCount = count.clamp(1, 3);

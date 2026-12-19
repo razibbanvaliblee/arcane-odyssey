@@ -237,8 +237,12 @@ class GameStateService extends ChangeNotifier {
     }
 
     final reward = isFirstClear
-        ? _battleRewardService.generateBossFirstClearReward()
-        : _battleRewardService.generateBossRepeatReward();
+    ? _battleRewardService.generateBossFirstClearReward(
+        regionId: regionId,
+      )
+    : _battleRewardService.generateBossRepeatReward(
+        regionId: regionId,
+      );
 
     _player = updatedPlayer.copyWith(
       gold: updatedPlayer.gold + reward.gold,
@@ -256,16 +260,23 @@ class GameStateService extends ChangeNotifier {
 
   /// Mengklaim reward kemenangan Forest Outskirts
   /// satu kali untuk setiap battle dalam sesi aplikasi.
-  Future<BattleReward?> claimForestOutskirtsReward({
+    /// Mengklaim reward kemenangan Normal Battle
+  /// berdasarkan Region, satu kali untuk setiap battle.
+  Future<BattleReward?> claimNormalBattleReward({
     required String battleId,
+    required String regionId,
   }) async {
     if (battleId.trim().isEmpty ||
         _claimedBattleIds.contains(battleId)) {
       return null;
     }
 
+    if (RegionData.findById(regionId) == null) {
+      return null;
+    }
+
     final reward =
-        _battleRewardService.generateForestOutskirtsReward();
+        _battleRewardService.generateNormalBattleReward(regionId);
 
     _claimedBattleIds.add(battleId);
 
@@ -279,6 +290,16 @@ class GameStateService extends ChangeNotifier {
     await _saveService.savePlayer(_player);
 
     return reward;
+  }
+
+  /// Backward compatibility untuk klaim reward Forest Outskirts.
+  Future<BattleReward?> claimForestOutskirtsReward({
+    required String battleId,
+  }) {
+    return claimNormalBattleReward(
+      battleId: battleId,
+      regionId: 'forest_outskirts',
+    );
   }
 
   Future<void> saveGame() async {

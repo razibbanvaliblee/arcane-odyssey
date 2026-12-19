@@ -1,4 +1,3 @@
-
 import 'dart:math';
 
 class BattleReward {
@@ -17,7 +16,7 @@ class BattleRewardService {
   BattleRewardService({Random? random})
       : _random = random ?? Random();
 
-  /// Random reward untuk Forest Outskirts.
+  /// Random reward Normal Battle Forest Outskirts.
   BattleReward generateForestOutskirtsReward() {
     return BattleReward(
       gold: 100 + _random.nextInt(51),
@@ -25,19 +24,60 @@ class BattleRewardService {
     );
   }
 
-  /// Reward ketika pertama kali mengalahkan Boss.
-  BattleReward generateBossFirstClearReward() {
-    return const BattleReward(
-      gold: 600,
-      essence: 25,
+  /// Random reward Normal Battle Ashen Volcano.
+  BattleReward generateAshenVolcanoReward() {
+    return BattleReward(
+      gold: 150 + _random.nextInt(51),
+      essence: 3 + _random.nextInt(3),
     );
   }
 
-  /// Random reward ketika mengalahkan Boss yang sudah pernah dikalahkan.
-  BattleReward generateBossRepeatReward() {
-    return BattleReward(
-      gold: 350 + _random.nextInt(101),
-      essence: 10 + _random.nextInt(6),
-    );
+  /// Reward Normal Battle berdasarkan Region.
+  BattleReward generateNormalBattleReward(String regionId) {
+    switch (regionId) {
+      case 'ashen_volcano':
+        return generateAshenVolcanoReward();
+      case 'forest_outskirts':
+      default:
+        return generateForestOutskirtsReward();
+    }
+  }
+
+  /// Reward Boss First Clear berdasarkan Region.
+  BattleReward generateBossFirstClearReward({
+    String regionId = 'forest_outskirts',
+  }) {
+    switch (regionId) {
+      case 'ashen_volcano':
+        return const BattleReward(
+          gold: 1000,
+          essence: 40,
+        );
+      case 'forest_outskirts':
+      default:
+        return const BattleReward(
+          gold: 600,
+          essence: 25,
+        );
+    }
+  }
+
+  /// Reward Boss Repeat berdasarkan Region.
+  BattleReward generateBossRepeatReward({
+    String regionId = 'forest_outskirts',
+  }) {
+    switch (regionId) {
+      case 'ashen_volcano':
+        return BattleReward(
+          gold: 500 + _random.nextInt(201),
+          essence: 15 + _random.nextInt(6),
+        );
+      case 'forest_outskirts':
+      default:
+        return BattleReward(
+          gold: 350 + _random.nextInt(101),
+          essence: 10 + _random.nextInt(6),
+        );
+    }
   }
 }

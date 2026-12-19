@@ -27,6 +27,26 @@ class _RegionSelectionScreenState
   final RegionProgressService _progressService =
       RegionProgressService();
 
+  // Ikon berbeda untuk setiap Region.
+  IconData _getRegionIcon(String regionId) {
+    switch (regionId) {
+      case 'forest_outskirts':
+        return Icons.forest;
+
+      case 'ashen_volcano':
+        return Icons.volcano;
+
+      case 'frozen_abyss':
+        return Icons.ac_unit;
+
+      case 'abyssal_realm':
+        return Icons.dark_mode;
+
+      default:
+        return Icons.public;
+    }
+  }
+
   Future<List<BattleCreature>?> _selectTeam() async {
     return Navigator.push<List<BattleCreature>>(
       context,
@@ -150,7 +170,7 @@ class _RegionSelectionScreenState
                   ),
                   child: Icon(
                     isUnlocked
-                        ? Icons.forest
+                        ? _getRegionIcon(region.id)
                         : Icons.lock,
                     color: isUnlocked
                         ? const Color(0xFF8BE09B)

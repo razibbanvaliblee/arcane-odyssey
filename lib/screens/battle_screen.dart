@@ -59,7 +59,10 @@ class _BattleScreenState extends State<BattleScreen> {
 
     final enemyTeam = widget.isBoss
         ? _getBossEnemyTeam()
-        : EnemyData.getRandomEnemies(2);
+        : EnemyData.getRandomEnemies(
+    2,
+    regionId: widget.regionId,
+  );
 
     _battle = BattleModel(
       playerTeam: List<BattleCreature>.from(widget.playerTeam),
@@ -1409,27 +1412,26 @@ class _BattleScreenState extends State<BattleScreen> {
           });
         }
       } else {
-        if (!_regionProgressRecorded) {
-          _regionProgressRecorded = true;
+  if (!_regionProgressRecorded) {
+    _regionProgressRecorded = true;
 
-          await widget.gameState.recordRegionNormalWin(
-            regionId: widget.regionId,
-          );
-        }
+    await widget.gameState.recordRegionNormalWin(
+      regionId: widget.regionId,
+    );
+  }
 
-        if (widget.regionId == 'forest_outskirts') {
-          final reward =
-              await widget.gameState.claimForestOutskirtsReward(
-            battleId: _battleId,
-          );
+  final reward =
+      await widget.gameState.claimNormalBattleReward(
+    battleId: _battleId,
+    regionId: widget.regionId,
+  );
 
-          if (!mounted) return;
+  if (!mounted) return;
 
-          setState(() {
-            _battleReward = reward;
-          });
-        }
-      }
+  setState(() {
+    _battleReward = reward;
+  });
+}
     } catch (error) {
       if (!mounted) return;
 
