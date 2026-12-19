@@ -718,6 +718,79 @@ class CreatureSkillData {
         essenceCost: 75,
       ),
     ],
+
+    // LIMITED CREATURES
+
+    'limited_001': [
+      BattleSkill(
+        id: 'infernal_emperor_signature',
+        name: "Emperor's Inferno",
+        description: 'Api kekaisaran membakar satu musuh dengan kekuatan dahsyat.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 2.5,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'infernal_emperor_ultimate',
+        name: 'Throne of Hellfire',
+        description: 'Takhta neraka melepaskan badai api ke seluruh musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 2.8,
+        cooldown: 5,
+        essenceCost: 25,
+      ),
+    ],
+
+    'limited_002': [
+      BattleSkill(
+        id: 'celestial_kitsune_signature',
+        name: 'Ninefold Radiance',
+        description: 'Cahaya sembilan ekor memulihkan HP seluruh sekutu.',
+        type: SkillType.heal,
+        target: SkillTarget.allAllies,
+        powerMultiplier: 1.5,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'celestial_kitsune_ultimate',
+        name: 'Celestial Revelation',
+        description: 'Cahaya surgawi meningkatkan Attack seluruh sekutu.',
+        type: SkillType.buff,
+        target: SkillTarget.allAllies,
+        affectedStat: SkillStat.attack,
+        statMultiplier: 0.75,
+        effectDuration: 2,
+        cooldown: 5,
+        essenceCost: 35,
+      ),
+    ],
+
+    'limited_003': [
+      BattleSkill(
+        id: 'void_archangel_signature',
+        name: 'Void Judgment',
+        description: 'Penghakiman kehampaan melemahkan Defense satu musuh.',
+        type: SkillType.debuff,
+        target: SkillTarget.singleEnemy,
+        affectedStat: SkillStat.defense,
+        statMultiplier: -0.6,
+        effectDuration: 2,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'void_archangel_ultimate',
+        name: 'Eternal Oblivion',
+        description: 'Kehampaan abadi menghancurkan seluruh musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 3.2,
+        cooldown: 5,
+        essenceCost: 50,
+      ),
+    ],
+
   };
 
   static List<BattleSkill> getSkillsForCreature(String creatureId) {
@@ -737,4 +810,5 @@ class CreatureSkillData {
   static bool hasSkills(String creatureId) {
     return getSkillsForCreature(creatureId).length == 2;
   }
+  
 }

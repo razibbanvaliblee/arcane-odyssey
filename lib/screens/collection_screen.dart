@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/item_data.dart';
+import '../data/limited_creature_data.dart';
 import '../models/item_model.dart';
 import '../models/rarity_model.dart';
 import '../services/game_state_service.dart';
@@ -25,6 +26,20 @@ class _CollectionScreenState extends State<CollectionScreen> {
   static const Color _panel = Color(0xFF211B38);
   static const Color _accent = Color(0xFFFFD166);
   static const Color _purple = Color(0xFFB388FF);
+
+  // Gabungkan creature reguler dan Limited.
+  List<Creature> get _allCreatures => [
+        ...ItemData.creatures,
+        ...LimitedCreatureData.creatures.map(
+          (item) => item.creature,
+        ),
+      ];
+
+  bool _isLimited(String creatureId) {
+    return LimitedCreatureData.creatures.any(
+      (item) => item.creature.id == creatureId,
+    );
+  }
 
   Color _rarityColor(Rarity rarity) {
     switch (rarity) {
@@ -53,19 +68,20 @@ class _CollectionScreenState extends State<CollectionScreen> {
       listenable: widget.gameState,
       builder: (context, child) {
         final player = widget.gameState.player;
+        final allCreatures = _allCreatures;
 
-        final discoveredCreatures = ItemData.creatures.where(
+        final discoveredCreatures = allCreatures.where(
           (creature) =>
               (player.creatureCollection[creature.id] ?? 0) > 0,
         ).length;
 
-        final totalCreatures = ItemData.creatures.length;
+        final totalCreatures = allCreatures.length;
 
         final progress = totalCreatures == 0
             ? 0.0
             : discoveredCreatures / totalCreatures;
 
-        final filteredCreatures = ItemData.creatures.where((creature) {
+        final filteredCreatures = allCreatures.where((creature) {
           if (_selectedRarity != null &&
               creature.rarity != _selectedRarity) {
             return false;
@@ -96,13 +112,11 @@ class _CollectionScreenState extends State<CollectionScreen> {
                   progress: progress,
                 ),
               ),
-
               const VerticalDivider(
                 width: 1,
                 thickness: 1,
                 color: Colors.white12,
               ),
-
               Expanded(
                 child: _buildCreatureGrid(
                   filteredCreatures,
@@ -148,17 +162,13 @@ class _CollectionScreenState extends State<CollectionScreen> {
               ),
             ],
           ),
-
           const SizedBox(height: 14),
-
           _buildProgressCard(
             discovered: discovered,
             total: total,
             progress: progress,
           ),
-
           const SizedBox(height: 18),
-
           const Text(
             'FILTER BY RARITY',
             style: TextStyle(
@@ -168,9 +178,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
               letterSpacing: 1,
             ),
           ),
-
           const SizedBox(height: 10),
-
           Expanded(
             child: SingleChildScrollView(
               child: Column(
@@ -183,7 +191,6 @@ class _CollectionScreenState extends State<CollectionScreen> {
                       setState(() => _selectedRarity = null);
                     },
                   ),
-
                   ...Rarity.values.map((rarity) {
                     final color = _rarityColor(rarity);
 
@@ -202,9 +209,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
               ),
             ),
           ),
-
           const SizedBox(height: 8),
-
           const Text(
             'Discover every creature across Aetherion.',
             style: TextStyle(
@@ -252,9 +257,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
               letterSpacing: 1,
             ),
           ),
-
           const SizedBox(height: 5),
-
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -278,21 +281,18 @@ class _CollectionScreenState extends State<CollectionScreen> {
               ),
             ],
           ),
-
           const SizedBox(height: 7),
-
           ClipRRect(
             borderRadius: BorderRadius.circular(20),
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 7,
               backgroundColor: Colors.white12,
-              valueColor: const AlwaysStoppedAnimation<Color>(_purple),
+              valueColor:
+                  const AlwaysStoppedAnimation<Color>(_purple),
             ),
           ),
-
           const SizedBox(height: 9),
-
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -327,9 +327,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Material(
-        color: selected
-            ? color.withValues(alpha: 0.16)
-            : _panel,
+        color: selected ? color.withValues(alpha: 0.16) : _panel,
         borderRadius: BorderRadius.circular(9),
         child: InkWell(
           borderRadius: BorderRadius.circular(9),
@@ -370,11 +368,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
                   ),
                 ),
                 if (selected)
-                  Icon(
-                    Icons.check,
-                    size: 14,
-                    color: color,
-                  ),
+                  Icon(Icons.check, size: 14, color: color),
               ],
             ),
           ),
@@ -414,9 +408,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
               ),
             ],
           ),
-
           const SizedBox(height: 10),
-
           Expanded(
             child: creatures.isEmpty
                 ? const Center(
@@ -440,18 +432,20 @@ class _CollectionScreenState extends State<CollectionScreen> {
                     itemCount: creatures.length,
                     itemBuilder: (context, index) {
                       final creature = creatures[index];
-
                       final isDiscovered =
                           (collection[creature.id] ?? 0) > 0;
+                      final isLimited = _isLimited(creature.id);
 
                       return _CollectionCreatureCard(
                         creature: creature,
                         isDiscovered: isDiscovered,
+                        isLimited: isLimited,
                         rarityColor: _rarityColor(creature.rarity),
                         onTap: isDiscovered
                             ? () => _showCreatureDetails(
                                   context,
                                   creature,
+                                  isLimited: isLimited,
                                 )
                             : null,
                       );
@@ -465,8 +459,9 @@ class _CollectionScreenState extends State<CollectionScreen> {
 
   void _showCreatureDetails(
     BuildContext context,
-    Creature creature,
-  ) {
+    Creature creature, {
+    required bool isLimited,
+  }) {
     final rarityColor = _rarityColor(creature.rarity);
 
     showDialog(
@@ -512,9 +507,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
                       ),
                     ),
                   ),
-
                   const SizedBox(width: 20),
-
                   Expanded(
                     flex: 6,
                     child: Column(
@@ -545,32 +538,23 @@ class _CollectionScreenState extends State<CollectionScreen> {
                             ),
                           ],
                         ),
-
                         const SizedBox(height: 7),
-
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 11,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: rarityColor.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: rarityColor),
-                          ),
-                          child: Text(
-                            creature.rarity.displayName.toUpperCase(),
-                            style: TextStyle(
-                              color: rarityColor,
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1,
+                        Wrap(
+                          spacing: 7,
+                          runSpacing: 6,
+                          children: [
+                            _detailBadge(
+                              creature.rarity.displayName.toUpperCase(),
+                              rarityColor,
                             ),
-                          ),
+                            if (isLimited)
+                              _detailBadge(
+                                'LIMITED',
+                                _accent,
+                              ),
+                          ],
                         ),
-
                         const SizedBox(height: 14),
-
                         Expanded(
                           child: SingleChildScrollView(
                             child: Text(
@@ -583,9 +567,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
                             ),
                           ),
                         ),
-
                         const SizedBox(height: 12),
-
                         Row(
                           children: [
                             Expanded(
@@ -616,17 +598,42 @@ class _CollectionScreenState extends State<CollectionScreen> {
       },
     );
   }
+
+  Widget _detailBadge(String label, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 11,
+        vertical: 5,
+      ),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: color,
+          fontSize: 10,
+          fontWeight: FontWeight.bold,
+          letterSpacing: 1,
+        ),
+      ),
+    );
+  }
 }
 
 class _CollectionCreatureCard extends StatelessWidget {
   final Creature creature;
   final bool isDiscovered;
+  final bool isLimited;
   final Color rarityColor;
   final VoidCallback? onTap;
 
   const _CollectionCreatureCard({
     required this.creature,
     required this.isDiscovered,
+    required this.isLimited,
     required this.rarityColor,
     this.onTap,
   });
@@ -691,7 +698,6 @@ class _CollectionCreatureCard extends StatelessWidget {
                         ),
                       ),
                     ),
-
                   if (!isDiscovered)
                     Container(
                       color: Colors.black.withValues(alpha: 0.38),
@@ -703,34 +709,28 @@ class _CollectionCreatureCard extends StatelessWidget {
                         ),
                       ),
                     ),
-
                   Positioned(
                     top: 5,
                     left: 5,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.8),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        isDiscovered ? 'FOUND' : 'UNKNOWN',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 8,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.3,
-                        ),
-                      ),
+                    child: _cardBadge(
+                      isDiscovered ? 'FOUND' : 'UNKNOWN',
+                      Colors.black.withValues(alpha: 0.8),
+                      Colors.white,
                     ),
                   ),
+                  if (isLimited)
+                    Positioned(
+                      top: 5,
+                      right: 5,
+                      child: _cardBadge(
+                        'LIMITED',
+                        const Color(0xFF8B5CF6),
+                        Colors.white,
+                      ),
+                    ),
                 ],
               ),
             ),
-
             Padding(
               padding: const EdgeInsets.fromLTRB(8, 7, 8, 8),
               child: Column(
@@ -747,9 +747,7 @@ class _CollectionCreatureCard extends StatelessWidget {
                       fontSize: 11,
                     ),
                   ),
-
                   const SizedBox(height: 4),
-
                   Text(
                     creature.rarity.displayName,
                     maxLines: 1,
@@ -762,9 +760,7 @@ class _CollectionCreatureCard extends StatelessWidget {
                       fontSize: 10,
                     ),
                   ),
-
                   const SizedBox(height: 5),
-
                   Row(
                     children: [
                       Icon(
@@ -801,6 +797,32 @@ class _CollectionCreatureCard extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _cardBadge(
+    String label,
+    Color background,
+    Color foreground,
+  ) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 6,
+        vertical: 4,
+      ),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: foreground,
+          fontSize: 8,
+          fontWeight: FontWeight.bold,
+          letterSpacing: 0.3,
         ),
       ),
     );

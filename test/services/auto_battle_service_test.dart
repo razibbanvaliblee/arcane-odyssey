@@ -183,15 +183,15 @@ void main() {
         enemyTeam: [enemy],
         statusEffects: [
           const BattleStatusEffect(
-  id: 'existing_buff',
-  targetCreatureId: 'creature_004',
-  sourceCreatureId: 'creature_004',
-  skillName: 'Ancient Stone Shell',
-  type: SkillType.buff,
-  affectedStat: SkillStat.defense,
-  statMultiplier: 0.65,
-  remainingTurns: 2,
-),
+            id: 'existing_buff',
+            targetCreatureId: 'creature_004',
+            sourceCreatureId: 'creature_004',
+            skillName: 'Ancient Stone Shell',
+            type: SkillType.buff,
+            affectedStat: SkillStat.defense,
+            statMultiplier: 0.65,
+            remainingTurns: 2,
+          ),
         ],
       );
 
@@ -202,10 +202,158 @@ void main() {
       );
 
       expect(decision, isNotNull);
-expect(
-  decision!.skill?.id,
-  isNot('pebblet_ultimate'),
-);
+      expect(
+        decision!.skill?.id,
+        isNot('pebblet_ultimate'),
+      );
+    });
+
+    test('Infernal Emperor memilih Signature Skill tanpa Essence', () {
+      const infernalEmperor = BattleCreature(
+        id: 'limited_001',
+        name: 'Infernal Emperor',
+        imagePath: '',
+        element: 'Fire',
+        rarity: 'Legendary',
+        maxHp: 500,
+        currentHp: 500,
+        attack: 150,
+        defense: 50,
+        speed: 30,
+      );
+
+      final battle = BattleModel(
+        playerTeam: [infernalEmperor],
+        enemyTeam: [enemy],
+      );
+
+      final decision = AutoBattleService.chooseAction(
+        battle: battle,
+        actorId: infernalEmperor.id,
+        availableEssence: 0,
+      );
+
+      expect(decision, isNotNull);
+      expect(decision!.type, AutoBattleActionType.skill);
+      expect(decision.skill!.id, 'infernal_emperor_signature');
+    });
+
+    test('Infernal Emperor dapat memilih Ultimate Skill', () {
+      const infernalEmperor = BattleCreature(
+        id: 'limited_001',
+        name: 'Infernal Emperor',
+        imagePath: '',
+        element: 'Fire',
+        rarity: 'Legendary',
+        maxHp: 500,
+        currentHp: 500,
+        attack: 150,
+        defense: 50,
+        speed: 30,
+      );
+
+      const secondEnemy = BattleCreature(
+        id: 'enemy_002',
+        name: 'Ancient Treant',
+        imagePath: '',
+        element: 'Nature',
+        rarity: 'Rare',
+        maxHp: 1000,
+        currentHp: 1000,
+        attack: 50,
+        defense: 20,
+        speed: 20,
+      );
+
+      final battle = BattleModel(
+        playerTeam: [infernalEmperor],
+        enemyTeam: [enemy, secondEnemy],
+      );
+
+      final decision = AutoBattleService.chooseAction(
+        battle: battle,
+        actorId: infernalEmperor.id,
+        availableEssence: 25,
+      );
+
+      expect(decision, isNotNull);
+      expect(decision!.type, AutoBattleActionType.skill);
+      expect(decision.skill!.id, 'infernal_emperor_ultimate');
+      expect(decision.skill!.essenceCost, 25);
+    });
+
+    test('Celestial Kitsune memilih Signature Skill untuk healing', () {
+      const celestialKitsune = BattleCreature(
+        id: 'limited_002',
+        name: 'Celestial Kitsune',
+        imagePath: '',
+        element: 'Light',
+        rarity: 'Mythical',
+        maxHp: 600,
+        currentHp: 50,
+        attack: 150,
+        defense: 50,
+        speed: 30,
+      );
+
+      final battle = BattleModel(
+        playerTeam: [celestialKitsune],
+        enemyTeam: [enemy],
+      );
+
+      final decision = AutoBattleService.chooseAction(
+        battle: battle,
+        actorId: celestialKitsune.id,
+        availableEssence: 0,
+      );
+
+      expect(decision, isNotNull);
+      expect(decision!.type, AutoBattleActionType.skill);
+      expect(decision.skill!.id, 'celestial_kitsune_signature');
+    });
+
+    test('Void Archangel dapat memilih Ultimate Skill', () {
+      const voidArchangel = BattleCreature(
+        id: 'limited_003',
+        name: 'Void Archangel',
+        imagePath: '',
+        element: 'Dark',
+        rarity: 'Divine',
+        maxHp: 800,
+        currentHp: 800,
+        attack: 200,
+        defense: 70,
+        speed: 35,
+      );
+
+      const secondEnemy = BattleCreature(
+        id: 'enemy_002',
+        name: 'Ancient Treant',
+        imagePath: '',
+        element: 'Nature',
+        rarity: 'Rare',
+        maxHp: 1000,
+        currentHp: 1000,
+        attack: 50,
+        defense: 20,
+        speed: 20,
+      );
+
+      final battle = BattleModel(
+        playerTeam: [voidArchangel],
+        enemyTeam: [enemy, secondEnemy],
+      );
+
+      final decision = AutoBattleService.chooseAction(
+        battle: battle,
+        actorId: voidArchangel.id,
+        availableEssence: 50,
+      );
+
+      expect(decision, isNotNull);
+      expect(decision!.type, AutoBattleActionType.skill);
+      expect(decision.skill!.id, 'void_archangel_ultimate');
+      expect(decision.skill!.essenceCost, 50);
     });
 
     test('Memilih target dengan HP paling rendah untuk serangan', () {

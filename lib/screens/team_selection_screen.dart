@@ -6,6 +6,7 @@ import '../models/battle_creature.dart';
 import '../models/item_model.dart';
 import '../models/rarity_model.dart';
 import '../services/game_state_service.dart';
+import '../data/limited_creature_data.dart';
 
 class TeamSelectionScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -67,25 +68,33 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
   }
 
   List<Creature> _getOwnedCreatures() {
-    final collection = widget.gameState.player.creatureCollection;
+  final collection = widget.gameState.player.creatureCollection;
 
-    final creatures = ItemData.creatures
-        .where((creature) => (collection[creature.id] ?? 0) > 0)
-        .toList();
+  // Gabungkan creature reguler dan Limited Creature.
+  final allCreatures = [
+    ...ItemData.creatures,
+    ...LimitedCreatureData.creatures.map(
+      (limited) => limited.creature,
+    ),
+  ];
 
-    creatures.sort((a, b) {
-      final rarityComparison =
-          b.rarity.index.compareTo(a.rarity.index);
+  final creatures = allCreatures
+      .where((creature) => (collection[creature.id] ?? 0) > 0)
+      .toList();
 
-      if (rarityComparison != 0) {
-        return rarityComparison;
-      }
+  creatures.sort((a, b) {
+    final rarityComparison =
+        b.rarity.index.compareTo(a.rarity.index);
 
-      return b.power.compareTo(a.power);
-    });
+    if (rarityComparison != 0) {
+      return rarityComparison;
+    }
 
-    return creatures;
-  }
+    return b.power.compareTo(a.power);
+  });
+
+  return creatures;
+}
 
   void _toggleCreature(Creature creature) {
     setState(() {

@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/item_data.dart';
+import '../data/limited_creature_data.dart';
 import '../models/item_model.dart';
 import '../models/rarity_model.dart';
 import '../services/game_state_service.dart';
@@ -20,6 +21,19 @@ class InventoryScreen extends StatefulWidget {
 
 class _InventoryScreenState extends State<InventoryScreen> {
   Rarity? _selectedRarity;
+
+  List<Creature> get _allCreatures => [
+        ...ItemData.creatures,
+        ...LimitedCreatureData.creatures.map(
+          (item) => item.creature,
+        ),
+      ];
+
+  bool _isLimited(String creatureId) {
+    return LimitedCreatureData.creatures.any(
+      (item) => item.creature.id == creatureId,
+    );
+  }
 
   Color _rarityColor(Rarity rarity) {
     switch (rarity) {
@@ -49,7 +63,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
       builder: (context, child) {
         final player = widget.gameState.player;
 
-        final ownedCreatures = ItemData.creatures
+        final ownedCreatures = _allCreatures
             .where(
               (creature) =>
                   (player.creatureCollection[creature.id] ?? 0) > 0,
@@ -80,8 +94,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 .toList();
 
         return Scaffold(
-  backgroundColor: const Color(0xFF171329),
-  body: SafeArea(
+          backgroundColor: const Color(0xFF171329),
+          body: SafeArea(
             child: Row(
               children: [
                 // LEFT PANEL: STATISTICS AND FILTERS
@@ -232,16 +246,21 @@ class _InventoryScreenState extends State<InventoryScreen> {
                                               creature.id] ??
                                       0;
 
+                                  final isLimited =
+                                      _isLimited(creature.id);
+
                                   return _CreatureInventoryCard(
                                     creature: creature,
                                     count: count,
                                     rarityColor:
                                         _rarityColor(creature.rarity),
+                                    isLimited: isLimited,
                                     onTap: () {
                                       _showCreatureDetails(
                                         context,
                                         creature,
                                         count,
+                                        isLimited,
                                       );
                                     },
                                   );
@@ -331,6 +350,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
     BuildContext context,
     Creature creature,
     int count,
+    bool isLimited,
   ) {
     final rarityColor = _rarityColor(creature.rarity);
 
@@ -384,17 +404,23 @@ class _InventoryScreenState extends State<InventoryScreen> {
                                 creature,
                                 count,
                                 rarityColor,
+                                isLimited,
                               ),
                             ),
                           ],
                         )
                       else ...[
-                        _buildDetailImage(creature, double.infinity, 220),
+                        _buildDetailImage(
+                          creature,
+                          double.infinity,
+                          220,
+                        ),
                         const SizedBox(height: 18),
                         _buildDetailInformation(
                           creature,
                           count,
                           rarityColor,
+                          isLimited,
                         ),
                       ],
                     ],
@@ -440,6 +466,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
     Creature creature,
     int count,
     Color rarityColor,
+    bool isLimited,
   ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -454,6 +481,12 @@ class _InventoryScreenState extends State<InventoryScreen> {
           ),
         ),
         const SizedBox(height: 8),
+
+        if (isLimited) ...[
+          _buildLimitedBadge(),
+          const SizedBox(height: 8),
+        ],
+
         Container(
           padding: const EdgeInsets.symmetric(
             horizontal: 14,
@@ -513,18 +546,45 @@ class _InventoryScreenState extends State<InventoryScreen> {
       ],
     );
   }
+
+  Widget _buildLimitedBadge() {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 10,
+        vertical: 5,
+      ),
+      decoration: BoxDecoration(
+        color: const Color(0xFF9C27B0).withValues(alpha: 0.18),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: const Color(0xFFCE93D8),
+        ),
+      ),
+      child: const Text(
+        'LIMITED',
+        style: TextStyle(
+          color: Color(0xFFE1BEE7),
+          fontSize: 10,
+          fontWeight: FontWeight.bold,
+          letterSpacing: 1,
+        ),
+      ),
+    );
+  }
 }
 
 class _CreatureInventoryCard extends StatelessWidget {
   final Creature creature;
   final int count;
   final Color rarityColor;
+  final bool isLimited;
   final VoidCallback onTap;
 
   const _CreatureInventoryCard({
     required this.creature,
     required this.count,
     required this.rarityColor,
+    required this.isLimited,
     required this.onTap,
   });
 
@@ -564,6 +624,32 @@ class _CreatureInventoryCard extends StatelessWidget {
                       );
                     },
                   ),
+
+                  if (isLimited)
+                    Positioned(
+                      top: 6,
+                      left: 6,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF7B1FA2),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Text(
+                          'LIMITED',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ),
+                    ),
+
                   Positioned(
                     top: 6,
                     right: 6,

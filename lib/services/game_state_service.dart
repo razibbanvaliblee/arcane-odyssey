@@ -1,10 +1,14 @@
+
 import 'package:flutter/foundation.dart';
 
 import '../models/player_model.dart';
 import '../models/summon_result_model.dart';
+import '../models/shop_package_model.dart';
 import 'save_service.dart';
 import 'summon_service.dart';
 import 'battle_reward_service.dart';
+import 'shop_service.dart';
+import '../models/limited_creature_model.dart';
 
 class GameStateService extends ChangeNotifier {
   Player _player;
@@ -12,6 +16,7 @@ class GameStateService extends ChangeNotifier {
   final SaveService _saveService;
   final SummonService _summonService;
   final BattleRewardService _battleRewardService;
+  final ShopService _shopService;
 
   final Set<String> _claimedBattleIds = {};
 
@@ -20,11 +25,13 @@ class GameStateService extends ChangeNotifier {
     SaveService? saveService,
     SummonService? summonService,
     BattleRewardService? battleRewardService,
+    ShopService? shopService,
   })  : _player = initialPlayer,
         _saveService = saveService ?? SaveService(),
         _summonService = summonService ?? SummonService(),
         _battleRewardService =
-            battleRewardService ?? BattleRewardService();
+            battleRewardService ?? BattleRewardService(),
+        _shopService = shopService ?? ShopService();
 
   Player get player => _player;
 
@@ -34,7 +41,6 @@ class GameStateService extends ChangeNotifier {
       return;
     }
 
-    // Pastikan tidak ada ID creature yang duplikat.
     final uniqueIds = creatureIds.toSet();
 
     if (uniqueIds.length != 4) {
@@ -66,6 +72,33 @@ class GameStateService extends ChangeNotifier {
 
     return result;
   }
+/// Membeli Limited Creature dari Arcane Shop.
+Future<void> purchaseLimitedCreature(
+  LimitedCreature limitedCreature,
+) async {
+  _player = _shopService.purchaseLimitedCreature(
+    _player,
+    limitedCreature,
+  );
+
+  notifyListeners();
+
+  await _saveService.savePlayer(_player);
+}
+  /// Mengklaim paket Gold atau Essence dari Arcane Shop.
+  /// Klaim dapat dilakukan tanpa batas.
+  Future<void> claimShopPackage(
+    ShopPackage package,
+  ) async {
+    _player = _shopService.claimPackage(
+      _player,
+      package,
+    );
+
+    notifyListeners();
+
+    await _saveService.savePlayer(_player);
+  }
 
   /// Mengurangi Essence jika saldo pemain mencukupi.
   Future<bool> spendEssence(int amount) async {
@@ -89,7 +122,6 @@ class GameStateService extends ChangeNotifier {
   }
 
   /// Memberikan reward kemenangan satu kali untuk setiap battle.
-  /// Mengembalikan null jika battle sudah pernah diklaim.
   Future<BattleReward?> claimForestOutskirtsReward({
     required String battleId,
   }) async {

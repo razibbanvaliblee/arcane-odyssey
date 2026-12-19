@@ -7,6 +7,7 @@ import 'battle_screen.dart';
 import 'collection_screen.dart';
 import 'inventory_screen.dart';
 import 'profile_screen.dart';
+import 'shop_screen.dart';
 import 'summon_screen.dart';
 import 'team_selection_screen.dart';
 
@@ -82,6 +83,8 @@ class _HomeScreenState extends State<HomeScreen> {
         return 'COLLECTION';
       case 4:
         return 'SUMMONER PROFILE';
+      case 5:
+        return 'ARCANE SHOP';
       default:
         return 'ARCANE ODYSSEY';
     }
@@ -112,7 +115,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 backgroundColor: const Color(0xFF171329),
                 selectedIndex: _selectedIndex,
                 onDestinationSelected: _onItemTapped,
-                labelType: NavigationRailLabelType.all,
+
+                // Hanya menu terpilih yang menampilkan label.
+                // Menghemat ruang vertikal pada layar HP.
+                labelType: NavigationRailLabelType.selected,
+
                 indicatorColor:
                     const Color(0xFF8B5CF6).withValues(alpha: 0.25),
                 selectedIconTheme: const IconThemeData(
@@ -155,6 +162,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     selectedIcon: Icon(Icons.person),
                     label: Text('Profile'),
                   ),
+                  NavigationRailDestination(
+                    icon: Icon(Icons.storefront_outlined),
+                    selectedIcon: Icon(Icons.storefront),
+                    label: Text('Shop'),
+                  ),
                 ],
               ),
               const VerticalDivider(
@@ -164,13 +176,15 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               Expanded(
                 child: IndexedStack(
-                  index: _selectedIndex == 4
-                      ? 3
-                      : _selectedIndex == 3
-                          ? 2
-                          : _selectedIndex == 2
-                              ? 1
-                              : 0,
+                  index: _selectedIndex == 5
+                      ? 4
+                      : _selectedIndex == 4
+                          ? 3
+                          : _selectedIndex == 3
+                              ? 2
+                              : _selectedIndex == 2
+                                  ? 1
+                                  : 0,
                   children: [
                     _buildHomeContent(player),
                     InventoryScreen(
@@ -183,6 +197,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       gameState: widget.gameState,
                       username: widget.username,
                       onLogout: widget.onLogout,
+                    ),
+                    ShopScreen(
+                      gameState: widget.gameState,
                     ),
                   ],
                 ),
@@ -331,8 +348,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               icon: const Icon(Icons.auto_awesome),
                               label: const Text('SUMMON'),
                               style: FilledButton.styleFrom(
-                                backgroundColor:
-                                    const Color(0xFF8B5CF6),
+                                backgroundColor: const Color(0xFF8B5CF6),
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 18,
                                 ),
@@ -346,8 +362,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               icon: const Icon(Icons.shield),
                               label: const Text('BATTLE'),
                               style: FilledButton.styleFrom(
-                                backgroundColor:
-                                    const Color(0xFFB45309),
+                                backgroundColor: const Color(0xFFB45309),
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 18,
                                 ),
