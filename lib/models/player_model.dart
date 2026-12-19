@@ -1,10 +1,7 @@
-
 class Player {
   final String playerName;
-
   final int gold;
   final int essence;
-
   final int totalSummons;
 
   // Sistem pity
@@ -16,6 +13,9 @@ class Player {
 
   // Koleksi creature: ID creature -> jumlah kepemilikan
   final Map<String, int> creatureCollection;
+
+  // ID empat creature yang disimpan sebagai battle lineup.
+  final List<String> savedLineup;
 
   // Waktu terakhir pemain aktif
   final DateTime lastActive;
@@ -29,6 +29,7 @@ class Player {
     this.legendaryPity = 0,
     this.luckLevel = 0,
     this.creatureCollection = const {},
+    this.savedLineup = const [],
     required this.lastActive,
   });
 
@@ -41,6 +42,7 @@ class Player {
     int? legendaryPity,
     int? luckLevel,
     Map<String, int>? creatureCollection,
+    List<String>? savedLineup,
     DateTime? lastActive,
   }) {
     return Player(
@@ -53,6 +55,7 @@ class Player {
       luckLevel: luckLevel ?? this.luckLevel,
       creatureCollection:
           creatureCollection ?? this.creatureCollection,
+      savedLineup: savedLineup ?? this.savedLineup,
       lastActive: lastActive ?? this.lastActive,
     );
   }
@@ -67,6 +70,7 @@ class Player {
       'legendaryPity': legendaryPity,
       'luckLevel': luckLevel,
       'creatureCollection': creatureCollection,
+      'savedLineup': savedLineup,
       'lastActive': lastActive.toIso8601String(),
     };
   }
@@ -83,6 +87,9 @@ class Player {
       creatureCollection: Map<String, int>.from(
         json['creatureCollection'] as Map? ?? {},
       ),
+      savedLineup: (json['savedLineup'] as List<dynamic>? ?? [])
+          .whereType<String>()
+          .toList(),
       lastActive: DateTime.parse(
         json['lastActive'] as String,
       ),

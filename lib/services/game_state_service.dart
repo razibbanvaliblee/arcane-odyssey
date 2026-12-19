@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 
 import '../models/player_model.dart';
@@ -28,6 +27,28 @@ class GameStateService extends ChangeNotifier {
             battleRewardService ?? BattleRewardService();
 
   Player get player => _player;
+
+  /// Menyimpan lineup battle pemain.
+  Future<void> saveLineup(List<String> creatureIds) async {
+    if (creatureIds.length != 4) {
+      return;
+    }
+
+    // Pastikan tidak ada ID creature yang duplikat.
+    final uniqueIds = creatureIds.toSet();
+
+    if (uniqueIds.length != 4) {
+      return;
+    }
+
+    _player = _player.copyWith(
+      savedLineup: List<String>.from(creatureIds),
+    );
+
+    notifyListeners();
+
+    await _saveService.savePlayer(_player);
+  }
 
   Future<SummonResult> summon({
     required int quantity,

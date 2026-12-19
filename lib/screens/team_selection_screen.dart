@@ -25,6 +25,26 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
 
   final List<String> _selectedIds = [];
 
+  @override
+  void initState() {
+    super.initState();
+
+    // Ambil creature yang masih dimiliki pemain.
+    final ownedIds = _getOwnedCreatures()
+        .map((creature) => creature.id)
+        .toSet();
+
+    // Muat lineup yang tersimpan.
+    final savedLineup = widget.gameState.player.savedLineup;
+
+    // Hanya pilih creature yang masih dimiliki.
+    _selectedIds.addAll(
+      savedLineup
+          .where((id) => ownedIds.contains(id))
+          .take(maxTeamSize),
+    );
+  }
+
   Color _rarityColor(Rarity rarity) {
     switch (rarity) {
       case Rarity.common:
@@ -88,16 +108,23 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
     });
   }
 
-  void _confirmTeam(List<Creature> ownedCreatures) {
+    Future<void> _confirmTeam(List<Creature> ownedCreatures) async {
     if (_selectedIds.length != maxTeamSize) return;
 
-    final selectedCreatures = _selectedIds.map((id) {
+    final selectedIds = List<String>.from(_selectedIds);
+
+    final selectedCreatures = selectedIds.map((id) {
       final creature = ownedCreatures.firstWhere(
         (item) => item.id == id,
       );
 
       return BattleCreature.fromCreature(creature);
     }).toList();
+
+    // Simpan lineup sebelum masuk Battle.
+    await widget.gameState.saveLineup(selectedIds);
+
+    if (!mounted) return;
 
     Navigator.pop<List<BattleCreature>>(
       context,
