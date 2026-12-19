@@ -1,15 +1,13 @@
 
 import 'package:flutter/material.dart';
 
-import '../models/battle_creature.dart';
 import '../services/game_state_service.dart';
-import 'battle_screen.dart';
 import 'collection_screen.dart';
 import 'inventory_screen.dart';
 import 'profile_screen.dart';
+import 'region_selection_screen.dart';
 import 'shop_screen.dart';
 import 'summon_screen.dart';
-import 'team_selection_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -50,23 +48,11 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  Future<void> _openTeamSelection() async {
-    final team = await Navigator.push<List<BattleCreature>>(
+  void _openRegionSelection() {
+    Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => TeamSelectionScreen(
-          gameState: widget.gameState,
-        ),
-      ),
-    );
-
-    if (!mounted || team == null) return;
-
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => BattleScreen(
-          playerTeam: team,
+        builder: (context) => RegionSelectionScreen(
           gameState: widget.gameState,
         ),
       ),
@@ -115,11 +101,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 backgroundColor: const Color(0xFF171329),
                 selectedIndex: _selectedIndex,
                 onDestinationSelected: _onItemTapped,
-
-                // Hanya menu terpilih yang menampilkan label.
-                // Menghemat ruang vertikal pada layar HP.
                 labelType: NavigationRailLabelType.selected,
-
                 indicatorColor:
                     const Color(0xFF8B5CF6).withValues(alpha: 0.25),
                 selectedIconTheme: const IconThemeData(
@@ -358,7 +340,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: FilledButton.icon(
-                              onPressed: _openTeamSelection,
+                              onPressed: _openRegionSelection,
                               icon: const Icon(Icons.shield),
                               label: const Text('BATTLE'),
                               style: FilledButton.styleFrom(
