@@ -10,6 +10,9 @@ import '../services/battle_turn_manager.dart';
 import '../services/game_state_service.dart';
 import '../services/battle_reward_service.dart';
 import '../services/auto_battle_service.dart';
+import '../data/boss_data.dart';
+import '../services/boss_ai_service.dart';
+
 
 class BattleScreen extends StatefulWidget {
   final List<BattleCreature> playerTeam;
@@ -30,6 +33,7 @@ class BattleScreen extends StatefulWidget {
 }
 
 class _BattleScreenState extends State<BattleScreen> {
+    final BossAIService _bossAIService = BossAIService();
   late BattleModel _battle;
 
   BattleReward? _battleReward;
@@ -48,13 +52,18 @@ class _BattleScreenState extends State<BattleScreen> {
   late final String _battleId =
       DateTime.now().microsecondsSinceEpoch.toString();
 
+  
   @override
   void initState() {
     super.initState();
 
+    final enemyTeam = widget.isBoss
+        ? _getBossEnemyTeam()
+        : EnemyData.getRandomEnemies(2);
+
     _battle = BattleModel(
       playerTeam: List<BattleCreature>.from(widget.playerTeam),
-      enemyTeam: EnemyData.getRandomEnemies(2),
+      enemyTeam: enemyTeam,
     );
 
     _battle = BattleTurnManager.startBattle(_battle);
@@ -63,6 +72,19 @@ class _BattleScreenState extends State<BattleScreen> {
       _runBattleAutomation();
     });
   }
+
+  List<BattleCreature> _getBossEnemyTeam() {
+    final boss = BossData.findByRegion(widget.regionId);
+
+    if (boss == null) {
+      throw StateError(
+        'Boss untuk Region ${widget.regionId} tidak ditemukan.',
+      );
+    }
+
+    return [boss.creature];
+  }
+
 
   BattleCreature? get _currentActor {
     for (final creature in [
@@ -1363,6 +1385,7 @@ class _BattleScreenState extends State<BattleScreen> {
     await _runBattleAutomation();
   }
 
+  
   Future<void> _processVictoryReward() async {
     if (_battle.status != BattleStatus.victory ||
         _rewardClaimStarted) {
@@ -1372,35 +1395,40 @@ class _BattleScreenState extends State<BattleScreen> {
     _rewardClaimStarted = true;
 
     try {
-      // Catat progres Region hanya satu kali.
-      if (!_regionProgressRecorded) {
-        _regionProgressRecorded = true;
-
-        if (widget.isBoss) {
-          await widget.gameState.recordRegionBossClear(
-            regionId: widget.regionId,
-          );
-        } else {
-          await widget.gameState.recordRegionNormalWin(
-            regionId: widget.regionId,
-          );
-        }
-      }
-
-      // Reward normal Forest Outskirts tetap menggunakan
-      // sistem reward yang sudah ada.
-      if (!widget.isBoss &&
-          widget.regionId == 'forest_outskirts') {
-        final reward =
-            await widget.gameState.claimForestOutskirtsReward(
+      if (widget.isBoss) {
+        final reward = await widget.gameState.claimBossReward(
           battleId: _battleId,
+          regionId: widget.regionId,
         );
 
         if (!mounted) return;
 
-        setState(() {
-          _battleReward = reward;
-        });
+        if (reward != null) {
+          setState(() {
+            _battleReward = reward;
+          });
+        }
+      } else {
+        if (!_regionProgressRecorded) {
+          _regionProgressRecorded = true;
+
+          await widget.gameState.recordRegionNormalWin(
+            regionId: widget.regionId,
+          );
+        }
+
+        if (widget.regionId == 'forest_outskirts') {
+          final reward =
+              await widget.gameState.claimForestOutskirtsReward(
+            battleId: _battleId,
+          );
+
+          if (!mounted) return;
+
+          setState(() {
+            _battleReward = reward;
+          });
+        }
       }
     } catch (error) {
       if (!mounted) return;
@@ -1412,6 +1440,7 @@ class _BattleScreenState extends State<BattleScreen> {
       _showMessage('Failed to save battle rewards.');
     }
   }
+
 
   void _showMessage(String message) {
     if (!mounted) return;
@@ -1435,6 +1464,7 @@ class _BattleScreenState extends State<BattleScreen> {
         // ENEMY TURN
         // --------------------------------------
 
+        
         if (!_isPlayerTurn) {
           await Future.delayed(
             const Duration(milliseconds: 800),
@@ -1446,34 +1476,69 @@ class _BattleScreenState extends State<BattleScreen> {
 
           if (actor == null || !actor.isAlive) break;
 
-          final targets = _battle.livingPlayerTeam;
+          BattleModel updatedBattle = _battle;
 
-          if (targets.isEmpty) break;
+          if (widget.isBoss) {
+            final boss = BossData.findByRegion(
+              widget.regionId,
+            );
 
-          targets.sort(
-            (a, b) => a.currentHp.compareTo(b.currentHp),
-          );
+            if (boss == null) {
+              throw StateError(
+                'Boss tidak ditemukan untuk ${widget.regionId}.',
+              );
+            }
 
-          final target = targets.first;
+            final result = _bossAIService.executeTurn(
+              battle: _battle,
+              boss: boss,
+            );
 
-          final updatedBattle = BattleService.attack(
-            battle: _battle,
-            attackerId: actor.id,
-            defenderId: target.id,
-          );
+            updatedBattle = result.battle;
+
+            if (result.actionName != 'No Action' &&
+                result.actionName != 'No Target') {
+              updatedBattle = updatedBattle.copyWith(
+                battleLogs: [
+                  ...updatedBattle.battleLogs,
+                  '${boss.creature.name} used ${result.actionName} '
+                      '(${result.phase.name})!',
+                ],
+              );
+            }
+          } else {
+            final targets = _battle.livingPlayerTeam;
+
+            if (targets.isEmpty) break;
+
+            targets.sort(
+              (a, b) => a.currentHp.compareTo(b.currentHp),
+            );
+
+            final target = targets.first;
+
+            updatedBattle = BattleService.attack(
+              battle: _battle,
+              attackerId: actor.id,
+              defenderId: target.id,
+            );
+          }
 
           if (identical(updatedBattle, _battle)) break;
 
           if (!mounted) break;
 
           setState(() {
-            _battle = BattleTurnManager.nextTurn(updatedBattle);
+            _battle = BattleTurnManager.nextTurn(
+              updatedBattle,
+            );
           });
 
           await _processVictoryReward();
 
           continue;
         }
+
 
         // --------------------------------------
         // PLAYER TURN - MANUAL MODE

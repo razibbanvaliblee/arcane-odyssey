@@ -130,10 +130,11 @@ class BattleService {
 
   /// Melakukan serangan biasa.
   static BattleModel attack({
-    required BattleModel battle,
-    required String attackerId,
-    required String defenderId,
-  }) {
+  required BattleModel battle,
+  required String attackerId,
+  required String defenderId,
+  double damageMultiplier = 1.0,
+}) {
     if (battle.isFinished) return battle;
 
     final attacker = _findCreature(battle, attackerId);
@@ -144,10 +145,11 @@ class BattleService {
     if (_isSameTeam(battle, attackerId, defenderId)) return battle;
 
     final damage = calculateDamage(
-      attacker: attacker,
-      defender: defender,
-      battle: battle,
-    );
+  attacker: attacker,
+  defender: defender,
+  skillMultiplier: damageMultiplier,
+  battle: battle,
+);
 
     final newDefender = defender.copyWith(
       currentHp: (defender.currentHp - damage).clamp(0, defender.maxHp),

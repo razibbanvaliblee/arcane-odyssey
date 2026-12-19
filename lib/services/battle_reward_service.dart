@@ -24,4 +24,20 @@ class BattleRewardService {
       essence: 2 + _random.nextInt(3),
     );
   }
+
+  /// Reward ketika pertama kali mengalahkan Boss.
+  BattleReward generateBossFirstClearReward() {
+    return const BattleReward(
+      gold: 600,
+      essence: 25,
+    );
+  }
+
+  /// Random reward ketika mengalahkan Boss yang sudah pernah dikalahkan.
+  BattleReward generateBossRepeatReward() {
+    return BattleReward(
+      gold: 350 + _random.nextInt(101),
+      essence: 10 + _random.nextInt(6),
+    );
+  }
 }

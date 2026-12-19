@@ -194,6 +194,66 @@ class GameStateService extends ChangeNotifier {
     return true;
   }
 
+  /// Mengklaim reward kemenangan Boss.
+  ///
+  /// First Clear membuka Region berikutnya dan memberikan
+  /// reward tetap. Repeat Clear memberikan reward random.
+  Future<BattleReward?> claimBossReward({
+    required String battleId,
+    required String regionId,
+  }) async {
+    if (battleId.trim().isEmpty ||
+        _claimedBattleIds.contains(battleId)) {
+      return null;
+    }
+
+    final region = RegionData.findById(regionId);
+
+    if (region == null ||
+        !_regionProgressService.isBossUnlocked(
+          _player,
+          region,
+        )) {
+      return null;
+    }
+
+    final isFirstClear =
+        !_regionProgressService.isBossCleared(
+      _player,
+      region,
+    );
+
+    Player updatedPlayer = _player;
+
+    if (isFirstClear) {
+      updatedPlayer = _regionProgressService.recordBossClear(
+        player: _player,
+        region: region,
+      );
+
+      if (identical(updatedPlayer, _player)) {
+        return null;
+      }
+    }
+
+    final reward = isFirstClear
+        ? _battleRewardService.generateBossFirstClearReward()
+        : _battleRewardService.generateBossRepeatReward();
+
+    _player = updatedPlayer.copyWith(
+      gold: updatedPlayer.gold + reward.gold,
+      essence: updatedPlayer.essence + reward.essence,
+    );
+
+    _claimedBattleIds.add(battleId);
+
+    notifyListeners();
+
+    await _saveService.savePlayer(_player);
+
+    return reward;
+  }
+
   /// Mengklaim reward kemenangan Forest Outskirts
   /// satu kali untuk setiap battle dalam sesi aplikasi.
   Future<BattleReward?> claimForestOutskirtsReward({

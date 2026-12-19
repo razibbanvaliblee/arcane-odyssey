@@ -10,10 +10,12 @@ import '../data/limited_creature_data.dart';
 
 class TeamSelectionScreen extends StatefulWidget {
   final GameStateService gameState;
+  final bool isBoss;
 
   const TeamSelectionScreen({
     super.key,
     required this.gameState,
+    this.isBoss = false,
   });
 
   @override

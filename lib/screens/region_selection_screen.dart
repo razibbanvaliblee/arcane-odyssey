@@ -27,8 +27,8 @@ class _RegionSelectionScreenState
   final RegionProgressService _progressService =
       RegionProgressService();
 
-  Future<void> _startNormalBattle(Region region) async {
-    final team = await Navigator.push<List<BattleCreature>>(
+  Future<List<BattleCreature>?> _selectTeam() async {
+    return Navigator.push<List<BattleCreature>>(
       context,
       MaterialPageRoute(
         builder: (context) => TeamSelectionScreen(
@@ -36,6 +36,10 @@ class _RegionSelectionScreenState
         ),
       ),
     );
+  }
+
+  Future<void> _startNormalBattle(Region region) async {
+    final team = await _selectTeam();
 
     if (!mounted || team == null) return;
 
@@ -46,6 +50,42 @@ class _RegionSelectionScreenState
           playerTeam: team,
           gameState: widget.gameState,
           regionId: region.id,
+        ),
+      ),
+    );
+
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _startBossBattle(Region region) async {
+    final isUnlocked = _progressService.isBossUnlocked(
+      widget.gameState.player,
+      region,
+    );
+
+    if (!isUnlocked) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Win 10 normal battles to unlock this Boss!',
+          ),
+        ),
+      );
+      return;
+    }
+
+    final team = await _selectTeam();
+
+    if (!mounted || team == null) return;
+
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => BattleScreen(
+          playerTeam: team,
+          gameState: widget.gameState,
+          regionId: region.id,
+          isBoss: true,
         ),
       ),
     );
@@ -230,6 +270,8 @@ class _RegionSelectionScreenState
               ],
             ),
             const SizedBox(height: 16),
+
+            // Normal Battle
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
@@ -247,6 +289,31 @@ class _RegionSelectionScreenState
                 ),
               ),
             ),
+
+            // Boss Challenge
+            if (bossUnlocked) ...[
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () => _startBossBattle(region),
+                  icon: const Icon(
+                    Icons.local_fire_department,
+                  ),
+                  label: Text(
+                    bossCleared
+                        ? 'CHALLENGE BOSS AGAIN'
+                        : 'CHALLENGE BOSS',
+                  ),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFFB45309),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                ),
+              ),
+            ],
+
             if (!bossUnlocked && isUnlocked) ...[
               const SizedBox(height: 9),
               const Text(
