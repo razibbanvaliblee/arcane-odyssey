@@ -37,7 +37,6 @@ Future<void> _performSummon(int quantity) async {
 
     if (!mounted) return;
 
-    // Animasi hanya untuk Summon x1.
     if (quantity == 1 && result.creatures.isNotEmpty) {
       await showDialog<void>(
         context: context,
@@ -50,6 +49,22 @@ Future<void> _performSummon(int quantity) async {
             insetPadding: const EdgeInsets.symmetric(horizontal: 20),
             child: SummonAnimation(
               creature: result.creatures.first,
+            ),
+          );
+        },
+      );
+    } else if (quantity == 10 && result.creatures.isNotEmpty) {
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        barrierColor: Colors.black87,
+        builder: (dialogContext) {
+          return Dialog(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            insetPadding: const EdgeInsets.symmetric(horizontal: 12),
+            child: SummonMultiAnimation(
+              creatures: result.creatures,
             ),
           );
         },
