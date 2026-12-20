@@ -13,6 +13,7 @@ import '../services/battle_reward_service.dart';
 import '../services/auto_battle_service.dart';
 import '../data/boss_data.dart';
 import '../services/boss_ai_service.dart';
+import '../widgets/battle_card_animation.dart';
 
 class BattleScreen extends StatefulWidget {
   final List<BattleCreature> playerTeam;
@@ -44,7 +45,7 @@ class _BattleScreenState extends State<BattleScreen> {
   bool _regionProgressRecorded = false;
   bool _selectingTarget = false;
   bool _isProcessingAction = false;
-
+  String? _animatingAttackerId;
   bool _isAutoBattle = false;
   bool _isAutomationRunning = false;
 
@@ -169,11 +170,16 @@ class _BattleScreenState extends State<BattleScreen> {
         isEnemy && _selectingTarget && creature.isAlive;
     final isTargetable = isSkillTarget || isAttackTarget;
 
-    return GestureDetector(
-      onTap: isTargetable
-          ? () => _handleCreatureSelection(creature, isEnemy)
-          : null,
-      child: Container(
+    return BattleCardAnimation(
+  key: ValueKey(creature.id),
+  currentHp: creature.currentHp,
+  isAttacking: creature.id == _animatingAttackerId,
+  isEnemy: isEnemy,
+  child: GestureDetector(
+    onTap: isTargetable
+        ? () => _handleCreatureSelection(creature, isEnemy)
+        : null,
+    child: Container(
         decoration: BoxDecoration(
           color: const Color(0xFF211B38),
           borderRadius: BorderRadius.circular(14),
@@ -293,10 +299,11 @@ class _BattleScreenState extends State<BattleScreen> {
                 ),
             ],
           ),
-        ),
+               ),
       ),
-    );
-  }
+    ),
+  );
+}
 
 
   Widget _imagePlaceholder(bool isEnemy) {
@@ -1299,7 +1306,10 @@ class _BattleScreenState extends State<BattleScreen> {
 
     if (identical(updatedBattle, _battle)) return;
 
-    await _completePlayerAction(updatedBattle);
+    await _completePlayerAction(
+      updatedBattle,
+      attackerId: actor.id,
+    );
   }
 
   Future<void> _executeSkill({
@@ -1365,7 +1375,10 @@ class _BattleScreenState extends State<BattleScreen> {
 
       if (!mounted) return;
 
-      await _completePlayerAction(updatedBattle);
+      await _completePlayerAction(
+        updatedBattle,
+        attackerId: actor.id,
+      );
     } catch (error) {
       _showMessage('Terjadi kesalahan saat menggunakan skill.');
     } finally {
@@ -1404,21 +1417,86 @@ class _BattleScreenState extends State<BattleScreen> {
   // ==========================================
 
   Future<void> _completePlayerAction(
-    BattleModel updatedBattle,
-  ) async {
+    BattleModel updatedBattle, {
+    String? attackerId,
+  }) async {
     if (!mounted) return;
 
     setState(() {
-      _battle = BattleTurnManager.nextTurn(updatedBattle);
+      _isProcessingAction = true;
       _selectingTarget = false;
       _pendingSkill = null;
     });
 
-    await _processVictoryReward();
-    await _runBattleAutomation();
+    try {
+      await _animateAndAdvanceTurn(
+        updatedBattle,
+        attackerId: attackerId,
+      );
+
+      if (!mounted) return;
+
+      await _processVictoryReward();
+      await _runBattleAutomation();
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isProcessingAction = false;
+        });
+      }
+    }
   }
 
-  // ==========================================
+  Future<void> _animateAndAdvanceTurn(
+    BattleModel updatedBattle, {
+    String? attackerId,
+  }) async {
+    if (!mounted) return;
+
+    final previousCreatures = [
+      ..._battle.playerTeam,
+      ..._battle.enemyTeam,
+    ];
+
+    final updatedCreatures = [
+      ...updatedBattle.playerTeam,
+      ...updatedBattle.enemyTeam,
+    ];
+
+    final hasHpChanged = updatedCreatures.any((updated) {
+      final previous = previousCreatures.firstWhere(
+        (creature) => creature.id == updated.id,
+        orElse: () => updated,
+      );
+
+      return previous.currentHp != updated.currentHp;
+    });
+
+    setState(() {
+      _battle = updatedBattle;
+      _animatingAttackerId = attackerId;
+      _selectingTarget = false;
+      _pendingSkill = null;
+    });
+
+    if (hasHpChanged) {
+      await Future.delayed(
+        const Duration(milliseconds: 700),
+      );
+    } else if (attackerId != null) {
+      await Future.delayed(
+        const Duration(milliseconds: 250),
+      );
+    }
+
+    if (!mounted) return;
+
+    setState(() {
+      _battle = BattleTurnManager.nextTurn(_battle);
+      _animatingAttackerId = null;
+    });
+  }
+
   // VICTORY REWARD PROCESSING
   // ==========================================
 
@@ -1594,11 +1672,10 @@ class _BattleScreenState extends State<BattleScreen> {
 
           if (!mounted) break;
 
-          setState(() {
-            _battle = BattleTurnManager.nextTurn(
-              updatedBattle,
-            );
-          });
+          await _animateAndAdvanceTurn(
+            updatedBattle,
+            attackerId: actor.id,
+          );
 
           await _processVictoryReward();
 
@@ -1705,11 +1782,12 @@ class _BattleScreenState extends State<BattleScreen> {
           break;
         }
 
-        setState(() {
-          _battle = BattleTurnManager.nextTurn(updatedBattle);
-          _selectingTarget = false;
-          _pendingSkill = null;
-        });
+        await _animateAndAdvanceTurn(
+          updatedBattle,
+          attackerId: decision.type == AutoBattleActionType.defend
+              ? null
+              : decision.actorId,
+        );
 
         await _processVictoryReward();
       }
