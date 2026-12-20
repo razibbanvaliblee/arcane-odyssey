@@ -14,6 +14,7 @@ import '../services/auto_battle_service.dart';
 import '../data/boss_data.dart';
 import '../services/boss_ai_service.dart';
 import '../widgets/battle_card_animation.dart';
+import '../widgets/skill_effect_animation.dart';
 
 class BattleScreen extends StatefulWidget {
   final List<BattleCreature> playerTeam;
@@ -50,6 +51,9 @@ class _BattleScreenState extends State<BattleScreen> {
   bool _isAutomationRunning = false;
 
   BattleSkill? _pendingSkill;
+
+  final Map<String, _SkillEffectData> _activeSkillEffects = {};
+  int _skillEffectSequence = 0;
 
   late final String _battleId =
       DateTime.now().microsecondsSinceEpoch.toString();
@@ -170,7 +174,14 @@ class _BattleScreenState extends State<BattleScreen> {
         isEnemy && _selectingTarget && creature.isAlive;
     final isTargetable = isSkillTarget || isAttackTarget;
 
-    return BattleCardAnimation(
+    final skillEffect = _activeSkillEffects[creature.id];
+
+    return SkillEffectAnimation(
+      element: skillEffect?.element ?? creature.element,
+      type: skillEffect?.type ?? SkillType.damage,
+      isUltimate: skillEffect?.isUltimate ?? false,
+      trigger: skillEffect?.trigger ?? 0,
+      child: BattleCardAnimation(
   key: ValueKey(creature.id),
   currentHp: creature.currentHp,
   isAttacking: creature.id == _animatingAttackerId,
@@ -301,6 +312,7 @@ class _BattleScreenState extends State<BattleScreen> {
           ),
                ),
       ),
+    ),
     ),
   );
 }
@@ -1378,6 +1390,9 @@ class _BattleScreenState extends State<BattleScreen> {
       await _completePlayerAction(
         updatedBattle,
         attackerId: actor.id,
+        usedSkill: skill,
+        skillTargetId: targetId,
+        skillElement: actor.element,
       );
     } catch (error) {
       _showMessage('Terjadi kesalahan saat menggunakan skill.');
@@ -1419,6 +1434,9 @@ class _BattleScreenState extends State<BattleScreen> {
   Future<void> _completePlayerAction(
     BattleModel updatedBattle, {
     String? attackerId,
+    BattleSkill? usedSkill,
+    String? skillTargetId,
+    String? skillElement,
   }) async {
     if (!mounted) return;
 
@@ -1432,6 +1450,9 @@ class _BattleScreenState extends State<BattleScreen> {
       await _animateAndAdvanceTurn(
         updatedBattle,
         attackerId: attackerId,
+        usedSkill: usedSkill,
+        skillTargetId: skillTargetId,
+        skillElement: skillElement,
       );
 
       if (!mounted) return;
@@ -1450,6 +1471,9 @@ class _BattleScreenState extends State<BattleScreen> {
   Future<void> _animateAndAdvanceTurn(
     BattleModel updatedBattle, {
     String? attackerId,
+    BattleSkill? usedSkill,
+    String? skillTargetId,
+    String? skillElement,
   }) async {
     if (!mounted) return;
 
@@ -1472,20 +1496,83 @@ class _BattleScreenState extends State<BattleScreen> {
       return previous.currentHp != updated.currentHp;
     });
 
+    final nextSkillEffects = <String, _SkillEffectData>{};
+
+    if (usedSkill != null && attackerId != null) {
+      final casterIsPlayer = _battle.playerTeam.any(
+        (creature) => creature.id == attackerId,
+      );
+
+      final caster = [
+        ..._battle.playerTeam,
+        ..._battle.enemyTeam,
+      ].where((creature) => creature.id == attackerId).firstOrNull;
+
+      final playerIds = _battle.playerTeam
+          .map((creature) => creature.id)
+          .toSet();
+
+      final enemyIds = _battle.enemyTeam
+          .map((creature) => creature.id)
+          .toSet();
+
+      final targetIds = <String>{};
+
+      switch (usedSkill.target) {
+        case SkillTarget.singleEnemy:
+        case SkillTarget.singleAlly:
+          if (skillTargetId != null) {
+            targetIds.add(skillTargetId);
+          }
+          break;
+
+        case SkillTarget.allEnemies:
+          targetIds.addAll(
+            casterIsPlayer ? enemyIds : playerIds,
+          );
+          break;
+
+        case SkillTarget.allAllies:
+          targetIds.addAll(
+            casterIsPlayer ? playerIds : enemyIds,
+          );
+          break;
+
+        case SkillTarget.self:
+          targetIds.add(attackerId);
+          break;
+      }
+
+      final element = skillElement ?? caster?.element ?? 'Aether';
+
+      for (final targetId in targetIds) {
+        nextSkillEffects[targetId] = _SkillEffectData(
+          element: element,
+          type: usedSkill.type,
+          isUltimate: usedSkill.essenceCost > 0,
+          trigger: ++_skillEffectSequence,
+        );
+      }
+    }
+
     setState(() {
+      _activeSkillEffects
+        ..clear()
+        ..addAll(nextSkillEffects);
+
       _battle = updatedBattle;
       _animatingAttackerId = attackerId;
       _selectingTarget = false;
       _pendingSkill = null;
     });
 
-    if (hasHpChanged) {
+    final animationDuration = usedSkill == null
+        ? (hasHpChanged ? 700 : attackerId != null ? 250 : 0)
+        : (usedSkill.essenceCost > 0 ? 1550 : 1150);
+
+    if (animationDuration > 0) {
       await Future.delayed(
-        const Duration(milliseconds: 700),
-      );
-    } else if (attackerId != null) {
-      await Future.delayed(
-        const Duration(milliseconds: 250),
+        Duration(milliseconds: animationDuration),
       );
     }
 
@@ -1494,6 +1581,7 @@ class _BattleScreenState extends State<BattleScreen> {
     setState(() {
       _battle = BattleTurnManager.nextTurn(_battle);
       _animatingAttackerId = null;
+      _activeSkillEffects.clear();
     });
   }
 
@@ -1787,6 +1875,13 @@ class _BattleScreenState extends State<BattleScreen> {
           attackerId: decision.type == AutoBattleActionType.defend
               ? null
               : decision.actorId,
+          usedSkill: decision.type == AutoBattleActionType.skill
+              ? decision.skill
+              : null,
+          skillTargetId: decision.targetId,
+          skillElement: decision.type == AutoBattleActionType.skill
+              ? currentActor.element
+              : null,
         );
 
         await _processVictoryReward();
@@ -2034,4 +2129,18 @@ class _BattleScreenState extends State<BattleScreen> {
       ),
     );
   }
+}
+
+class _SkillEffectData {
+  final String element;
+  final SkillType type;
+  final bool isUltimate;
+  final int trigger;
+
+  const _SkillEffectData({
+    required this.element,
+    required this.type,
+    required this.isUltimate,
+    required this.trigger,
+  });
 }
