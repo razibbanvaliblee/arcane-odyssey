@@ -5,6 +5,7 @@ import '../models/summon_result_model.dart';
 import '../models/rarity_model.dart';
 import '../models/item_model.dart';
 import '../services/game_state_service.dart';
+import '../widgets/summon_animation.dart';
 
 class SummonScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -21,42 +22,65 @@ class SummonScreen extends StatefulWidget {
 class _SummonScreenState extends State<SummonScreen> {
   bool _isSummoning = false;
 
-  Future<void> _performSummon(int quantity) async {
-    if (_isSummoning) return;
+  
+Future<void> _performSummon(int quantity) async {
+  if (_isSummoning) return;
 
-    setState(() {
-      _isSummoning = true;
-    });
+  setState(() {
+    _isSummoning = true;
+  });
 
-    try {
-      final result = await widget.gameState.summon(
-        quantity: quantity,
+  try {
+    final result = await widget.gameState.summon(
+      quantity: quantity,
+    );
+
+    if (!mounted) return;
+
+    // Animasi hanya untuk Summon x1.
+    if (quantity == 1 && result.creatures.isNotEmpty) {
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        barrierColor: Colors.black87,
+        builder: (dialogContext) {
+          return Dialog(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            insetPadding: const EdgeInsets.symmetric(horizontal: 20),
+            child: SummonAnimation(
+              creature: result.creatures.first,
+            ),
+          );
+        },
       );
+    }
 
-      if (!mounted) return;
+    if (!mounted) return;
 
-      await _showSummonResults(result);
-    } catch (error) {
-      if (!mounted) return;
+    await _showSummonResults(result);
+  } catch (error) {
+    if (!mounted) return;
 
-      final message = error is StateError
-          ? error.message
-          : 'Something went wrong. Please try again.';
+    final message = error is StateError
+        ? error.message
+        : 'Something went wrong. Please try again.';
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message.toString()),
-          backgroundColor: Colors.redAccent,
-        ),
-      );
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isSummoning = false;
-        });
-      }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message.toString()),
+        backgroundColor: Colors.redAccent,
+      ),
+    );
+  } finally {
+    if (mounted) {
+      setState(() {
+        _isSummoning = false;
+      });
     }
   }
+}
+
 
   Color _rarityColor(Rarity rarity) {
     switch (rarity) {
