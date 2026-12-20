@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../data/item_data.dart';
@@ -10,10 +9,7 @@ import '../services/game_state_service.dart';
 class InventoryScreen extends StatefulWidget {
   final GameStateService gameState;
 
-  const InventoryScreen({
-    super.key,
-    required this.gameState,
-  });
+  const InventoryScreen({super.key, required this.gameState});
 
   @override
   State<InventoryScreen> createState() => _InventoryScreenState();
@@ -22,12 +18,15 @@ class InventoryScreen extends StatefulWidget {
 class _InventoryScreenState extends State<InventoryScreen> {
   Rarity? _selectedRarity;
 
+  static const Color _background = Color(0xFF171329);
+  static const Color _panel = Color(0xFF211B38);
+  static const Color _gold = Color(0xFFFFD166);
+  static const Color _purple = Color(0xFFB388FF);
+
   List<Creature> get _allCreatures => [
-        ...ItemData.creatures,
-        ...LimitedCreatureData.creatures.map(
-          (item) => item.creature,
-        ),
-      ];
+    ...ItemData.creatures,
+    ...LimitedCreatureData.creatures.map((item) => item.creature),
+  ];
 
   bool _isLimited(String creatureId) {
     return LimitedCreatureData.creatures.any(
@@ -63,22 +62,24 @@ class _InventoryScreenState extends State<InventoryScreen> {
       builder: (context, child) {
         final player = widget.gameState.player;
 
-        final ownedCreatures = _allCreatures
-            .where(
-              (creature) =>
-                  (player.creatureCollection[creature.id] ?? 0) > 0,
-            )
-            .toList()
-          ..sort((a, b) {
-            final rarityComparison =
-                b.rarity.index.compareTo(a.rarity.index);
+        final ownedCreatures =
+            _allCreatures
+                .where(
+                  (creature) =>
+                      (player.creatureCollection[creature.id] ?? 0) > 0,
+                )
+                .toList()
+              ..sort((a, b) {
+                final rarityComparison = b.rarity.index.compareTo(
+                  a.rarity.index,
+                );
 
-            if (rarityComparison != 0) {
-              return rarityComparison;
-            }
+                if (rarityComparison != 0) {
+                  return rarityComparison;
+                }
 
-            return b.power.compareTo(a.power);
-          });
+                return b.power.compareTo(a.power);
+              });
 
         final totalOwned = player.creatureCollection.values.fold<int>(
           0,
@@ -88,186 +89,31 @@ class _InventoryScreenState extends State<InventoryScreen> {
         final filteredCreatures = _selectedRarity == null
             ? ownedCreatures
             : ownedCreatures
-                .where(
-                  (creature) => creature.rarity == _selectedRarity,
-                )
-                .toList();
+                  .where((creature) => creature.rarity == _selectedRarity)
+                  .toList();
 
         return Scaffold(
-          backgroundColor: const Color(0xFF171329),
+          backgroundColor: _background,
           body: SafeArea(
             child: Row(
               children: [
-                // LEFT PANEL: STATISTICS AND FILTERS
                 SizedBox(
                   width: 225,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'COLLECTION STATUS',
-                          style: TextStyle(
-                            color: Colors.white70,
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-
-                        _InventoryStatCard(
-                          icon: Icons.pets,
-                          label: 'Total Creatures',
-                          value: totalOwned.toString(),
-                        ),
-                        const SizedBox(height: 8),
-                        _InventoryStatCard(
-                          icon: Icons.collections,
-                          label: 'Unique Creatures',
-                          value: ownedCreatures.length.toString(),
-                        ),
-
-                        const SizedBox(height: 10),
-
-                        const Text(
-                          'FILTER BY RARITY',
-                          style: TextStyle(
-                            color: Colors.white70,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1,
-                            fontSize: 11,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-
-                        Expanded(
-                          child: SingleChildScrollView(
-                            child: Wrap(
-                              spacing: 6,
-                              runSpacing: 6,
-                              children: [
-                                _buildRarityChip(
-                                  label: 'All',
-                                  selected: _selectedRarity == null,
-                                  onTap: () {
-                                    setState(() {
-                                      _selectedRarity = null;
-                                    });
-                                  },
-                                ),
-                                ...Rarity.values.map((rarity) {
-                                  return _buildRarityChip(
-                                    label: rarity.displayName,
-                                    selected: _selectedRarity == rarity,
-                                    color: _rarityColor(rarity),
-                                    onTap: () {
-                                      setState(() {
-                                        _selectedRarity = rarity;
-                                      });
-                                    },
-                                  );
-                                }),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                  child: _buildSidePanel(
+                    totalOwned: totalOwned,
+                    uniqueOwned: ownedCreatures.length,
                   ),
                 ),
-
                 const VerticalDivider(
                   width: 1,
                   thickness: 1,
                   color: Colors.white12,
                 ),
-
-                // RIGHT PANEL: CREATURE GRID
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.grid_view_rounded,
-                              color: Color(0xFFFFD166),
-                              size: 19,
-                            ),
-                            const SizedBox(width: 8),
-                            const Text(
-                              'MY CREATURES',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
-                                letterSpacing: 1,
-                              ),
-                            ),
-                            const Spacer(),
-                            Text(
-                              '${filteredCreatures.length} Creatures',
-                              style: const TextStyle(
-                                color: Colors.white54,
-                                fontSize: 11,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      Expanded(
-                        child: filteredCreatures.isEmpty
-                            ? _buildEmptyState(ownedCreatures.isEmpty)
-                            : GridView.builder(
-                                padding: const EdgeInsets.fromLTRB(
-                                  12,
-                                  4,
-                                  16,
-                                  16,
-                                ),
-                                gridDelegate:
-                                    const SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 4,
-                                  crossAxisSpacing: 10,
-                                  mainAxisSpacing: 10,
-                                  childAspectRatio: 0.88,
-                                ),
-                                itemCount: filteredCreatures.length,
-                                itemBuilder: (context, index) {
-                                  final creature =
-                                      filteredCreatures[index];
-
-                                  final count = player
-                                          .creatureCollection[
-                                              creature.id] ??
-                                      0;
-
-                                  final isLimited =
-                                      _isLimited(creature.id);
-
-                                  return _CreatureInventoryCard(
-                                    creature: creature,
-                                    count: count,
-                                    rarityColor:
-                                        _rarityColor(creature.rarity),
-                                    isLimited: isLimited,
-                                    onTap: () {
-                                      _showCreatureDetails(
-                                        context,
-                                        creature,
-                                        count,
-                                        isLimited,
-                                      );
-                                    },
-                                  );
-                                },
-                              ),
-                      ),
-                    ],
+                  child: _buildCreatureGrid(
+                    filteredCreatures,
+                    ownedCreatures.length,
+                    player.creatureCollection,
                   ),
                 ),
               ],
@@ -278,66 +124,383 @@ class _InventoryScreenState extends State<InventoryScreen> {
     );
   }
 
-  Widget _buildRarityChip({
-    required String label,
-    required bool selected,
-    required VoidCallback onTap,
-    Color? color,
-  }) {
-    final chipColor = color ?? const Color(0xFFFFD166);
+  // ============================================================
+  // SIDE PANEL
+  // ============================================================
 
-    return ChoiceChip(
-      label: Text(
-        label,
-        style: TextStyle(
-          fontSize: 10,
-          fontWeight: FontWeight.bold,
-          color: selected ? chipColor : Colors.white70,
+  Widget _buildSidePanel({required int totalOwned, required int uniqueOwned}) {
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF211936), Color(0xFF19142B)],
         ),
       ),
-      selected: selected,
-      showCheckmark: false,
-      visualDensity: VisualDensity.compact,
-      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 0),
-      selectedColor: chipColor.withValues(alpha: 0.18),
-      backgroundColor: const Color(0xFF211B38),
-      side: BorderSide(
-        color: selected ? chipColor : Colors.white12,
+      padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: _gold.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: _gold.withValues(alpha: 0.4)),
+                ),
+                child: const Icon(
+                  Icons.inventory_2_outlined,
+                  color: _gold,
+                  size: 18,
+                ),
+              ),
+              const SizedBox(width: 9),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'SUMMONER',
+                      style: TextStyle(
+                        color: _gold,
+                        fontSize: 9,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1.3,
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      'INVENTORY',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 18),
+
+          _buildSectionLabel('COLLECTION STATUS'),
+          const SizedBox(height: 9),
+
+          _InventoryStatCard(
+            icon: Icons.pets,
+            label: 'Total Creatures',
+            value: totalOwned.toString(),
+            accentColor: _gold,
+          ),
+          const SizedBox(height: 8),
+          _InventoryStatCard(
+            icon: Icons.auto_awesome,
+            label: 'Unique Creatures',
+            value: uniqueOwned.toString(),
+            accentColor: _purple,
+          ),
+
+          const SizedBox(height: 20),
+
+          Row(
+            children: [
+              const Icon(Icons.filter_list_rounded, color: _gold, size: 15),
+              const SizedBox(width: 6),
+              _buildSectionLabel('FILTER BY RARITY'),
+            ],
+          ),
+
+          const SizedBox(height: 10),
+
+          Expanded(
+            child: Scrollbar(
+              thumbVisibility: true,
+              thickness: 4,
+              radius: const Radius.circular(10),
+              child: ListView(
+                padding: const EdgeInsets.only(right: 6, bottom: 4),
+                physics: const ClampingScrollPhysics(),
+                children: [
+                  _buildRarityFilter(
+                    label: 'All Creatures',
+                    selected: _selectedRarity == null,
+                    color: _gold,
+                    onTap: () {
+                      setState(() => _selectedRarity = null);
+                    },
+                  ),
+                  ...Rarity.values.map((rarity) {
+                    return _buildRarityFilter(
+                      label: rarity.displayName,
+                      selected: _selectedRarity == rarity,
+                      color: _rarityColor(rarity),
+                      onTap: () {
+                        setState(() {
+                          _selectedRarity = rarity;
+                        });
+                      },
+                    );
+                  }),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
-      onSelected: (_) => onTap(),
+    );
+  }
+
+  Widget _buildSectionLabel(String label) {
+    return Text(
+      label,
+      style: const TextStyle(
+        color: Colors.white60,
+        fontSize: 9,
+        fontWeight: FontWeight.bold,
+        letterSpacing: 1.1,
+      ),
+    );
+  }
+
+  Widget _buildRarityFilter({
+    required String label,
+    required bool selected,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Material(
+        color: selected
+            ? color.withValues(alpha: 0.13)
+            : _panel.withValues(alpha: 0.8),
+        borderRadius: BorderRadius.circular(10),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(10),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: selected
+                    ? color.withValues(alpha: 0.8)
+                    : Colors.white.withValues(alpha: 0.06),
+              ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: BoxDecoration(
+                    color: color,
+                    shape: BoxShape.circle,
+                    boxShadow: selected
+                        ? [
+                            BoxShadow(
+                              color: color.withValues(alpha: 0.5),
+                              blurRadius: 7,
+                            ),
+                          ]
+                        : null,
+                  ),
+                ),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      color: selected ? color : Colors.white70,
+                      fontSize: 10,
+                      fontWeight: selected
+                          ? FontWeight.bold
+                          : FontWeight.normal,
+                    ),
+                  ),
+                ),
+                if (selected) Icon(Icons.check_circle, color: color, size: 14),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ============================================================
+  // CREATURE GRID
+  // ============================================================
+
+  Widget _buildCreatureGrid(
+    List<Creature> creatures,
+    int totalUnique,
+    Map<String, int> collection,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 13, 14, 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 33,
+                height: 33,
+                decoration: BoxDecoration(
+                  color: _gold.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: const Icon(
+                  Icons.grid_view_rounded,
+                  color: _gold,
+                  size: 18,
+                ),
+              ),
+              const SizedBox(width: 9),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'MY CREATURES',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      'Your collected companions',
+                      style: TextStyle(color: Colors.white38, fontSize: 9),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 7,
+                ),
+                decoration: BoxDecoration(
+                  color: _panel,
+                  borderRadius: BorderRadius.circular(9),
+                  border: Border.all(color: _gold.withValues(alpha: 0.2)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.pets, color: _gold, size: 13),
+                    const SizedBox(width: 6),
+                    Text(
+                      '${creatures.length} / $totalUnique',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 13),
+
+          Expanded(
+            child: creatures.isEmpty
+                ? _buildEmptyState(totalUnique == 0)
+                : GridView.builder(
+                    padding: const EdgeInsets.only(bottom: 8, right: 2),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 4,
+                          crossAxisSpacing: 11,
+                          mainAxisSpacing: 11,
+                          childAspectRatio: 0.88,
+                        ),
+                    itemCount: creatures.length,
+                    itemBuilder: (context, index) {
+                      final creature = creatures[index];
+
+                      final count = collection[creature.id] ?? 0;
+
+                      final isLimited = _isLimited(creature.id);
+
+                      return _CreatureInventoryCard(
+                        creature: creature,
+                        count: count,
+                        rarityColor: _rarityColor(creature.rarity),
+                        isLimited: isLimited,
+                        onTap: () {
+                          _showCreatureDetails(
+                            context,
+                            creature,
+                            count,
+                            isLimited,
+                          );
+                        },
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
     );
   }
 
   Widget _buildEmptyState(bool inventoryEmpty) {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 320),
+        padding: const EdgeInsets.all(25),
+        decoration: BoxDecoration(
+          color: _panel.withValues(alpha: 0.65),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.search_off,
-              size: 65,
-              color: Colors.white.withValues(alpha: 0.3),
+            Container(
+              width: 75,
+              height: 75,
+              decoration: BoxDecoration(
+                color: _purple.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+                border: Border.all(color: _purple.withValues(alpha: 0.25)),
+              ),
+              child: const Icon(Icons.auto_awesome, size: 35, color: _purple),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             const Text(
-              'No creatures found',
+              'No Creatures Found',
               style: TextStyle(
-                fontSize: 18,
+                color: Colors.white,
+                fontSize: 17,
                 fontWeight: FontWeight.bold,
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Text(
               inventoryEmpty
-                  ? 'Summon creatures to fill your inventory!'
+                  ? 'Your adventure awaits. Summon your first creature and build your collection!'
                   : 'You do not own any '
-                      '${_selectedRarity!.displayName} creatures yet.',
+                        '${_selectedRarity!.displayName} creatures yet.',
               textAlign: TextAlign.center,
               style: const TextStyle(
-                color: Colors.white60,
+                color: Colors.white54,
+                fontSize: 11,
+                height: 1.5,
               ),
             ),
           ],
@@ -345,6 +508,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
       ),
     );
   }
+
+  // ============================================================
+  // CREATURE DETAIL
+  // ============================================================
 
   void _showCreatureDetails(
     BuildContext context,
@@ -357,77 +524,71 @@ class _InventoryScreenState extends State<InventoryScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF171329),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(24),
-        ),
-      ),
-      builder: (context) {
-        return SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final isLandscape =
-                  MediaQuery.of(context).orientation ==
-                      Orientation.landscape;
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) {
+        final isLandscape =
+            MediaQuery.of(sheetContext).orientation == Orientation.landscape;
 
-              return ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight:
-                      MediaQuery.of(context).size.height * 0.88,
-                ),
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(18),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Center(
-                        child: Container(
-                          width: 42,
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: Colors.white30,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
+        return Container(
+          decoration: const BoxDecoration(
+            color: _background,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: SafeArea(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(sheetContext).size.height * 0.88,
+              ),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(18, 12, 18, 22),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 42,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: Colors.white30,
+                        borderRadius: BorderRadius.circular(10),
                       ),
-                      const SizedBox(height: 16),
+                    ),
+                    const SizedBox(height: 16),
 
-                      if (isLandscape)
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            _buildDetailImage(creature, 200, 180),
-                            const SizedBox(width: 22),
-                            Expanded(
-                              child: _buildDetailInformation(
-                                creature,
-                                count,
-                                rarityColor,
-                                isLimited,
-                              ),
+                    if (isLandscape)
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          _buildDetailImage(creature, 210, 185, rarityColor),
+                          const SizedBox(width: 20),
+                          Expanded(
+                            child: _buildDetailInformation(
+                              creature,
+                              count,
+                              rarityColor,
+                              isLimited,
                             ),
-                          ],
-                        )
-                      else ...[
-                        _buildDetailImage(
-                          creature,
-                          double.infinity,
-                          220,
-                        ),
-                        const SizedBox(height: 18),
-                        _buildDetailInformation(
-                          creature,
-                          count,
-                          rarityColor,
-                          isLimited,
-                        ),
-                      ],
+                          ),
+                        ],
+                      )
+                    else ...[
+                      _buildDetailImage(
+                        creature,
+                        double.infinity,
+                        225,
+                        rarityColor,
+                      ),
+                      const SizedBox(height: 18),
+                      _buildDetailInformation(
+                        creature,
+                        count,
+                        rarityColor,
+                        isLimited,
+                      ),
                     ],
-                  ),
+                  ],
                 ),
-              );
-            },
+              ),
+            ),
           ),
         );
       },
@@ -438,26 +599,33 @@ class _InventoryScreenState extends State<InventoryScreen> {
     Creature creature,
     double width,
     double height,
+    Color rarityColor,
   ) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(18),
-      child: Image.asset(
-        creature.imagePath,
-        height: height,
-        width: width,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) {
-          return Container(
-            height: height,
-            width: width,
-            color: const Color(0xFF211B38),
-            child: const Icon(
-              Icons.pets,
-              size: 70,
-              color: Colors.white38,
-            ),
-          );
-        },
+    return Container(
+      height: height,
+      width: width,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(
+          color: rarityColor.withValues(alpha: 0.75),
+          width: 1.5,
+        ),
+        boxShadow: [
+          BoxShadow(color: rarityColor.withValues(alpha: 0.14), blurRadius: 18),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Image.asset(
+          creature.imagePath,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) {
+            return Container(
+              color: _panel,
+              child: const Icon(Icons.pets, size: 70, color: Colors.white38),
+            );
+          },
+        ),
       ),
     );
   }
@@ -475,47 +643,54 @@ class _InventoryScreenState extends State<InventoryScreen> {
         Text(
           creature.name,
           textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
           style: const TextStyle(
-            fontSize: 24,
+            color: Colors.white,
+            fontSize: 23,
             fontWeight: FontWeight.bold,
+            letterSpacing: 0.3,
           ),
         ),
-        const SizedBox(height: 8),
 
-        if (isLimited) ...[
-          _buildLimitedBadge(),
-          const SizedBox(height: 8),
-        ],
+        const SizedBox(height: 10),
+
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 7,
+          runSpacing: 7,
+          children: [
+            _detailBadge(
+              creature.rarity.displayName.toUpperCase(),
+              rarityColor,
+            ),
+            if (isLimited) _detailBadge('LIMITED', _purple),
+          ],
+        ),
+
+        const SizedBox(height: 15),
 
         Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 14,
-            vertical: 6,
-          ),
+          width: double.infinity,
+          padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: rarityColor.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: rarityColor),
+            color: _panel.withValues(alpha: 0.8),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
           ),
           child: Text(
-            creature.rarity.displayName.toUpperCase(),
-            style: TextStyle(
-              color: rarityColor,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 1,
+            creature.description,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Colors.white70,
+              fontSize: 11,
+              height: 1.6,
             ),
           ),
         ),
-        const SizedBox(height: 14),
-        Text(
-          creature.description,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: Colors.white70,
-            height: 1.5,
-          ),
-        ),
-        const SizedBox(height: 18),
+
+        const SizedBox(height: 13),
+
         Row(
           children: [
             Expanded(
@@ -525,7 +700,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 icon: Icons.bolt,
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 8),
             Expanded(
               child: _DetailStat(
                 label: 'POWER',
@@ -533,7 +708,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 icon: Icons.flash_on,
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 8),
             Expanded(
               child: _DetailStat(
                 label: 'OWNED',
@@ -547,24 +722,19 @@ class _InventoryScreenState extends State<InventoryScreen> {
     );
   }
 
-  Widget _buildLimitedBadge() {
+  Widget _detailBadge(String label, Color color) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 5,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFF9C27B0).withValues(alpha: 0.18),
+        color: color.withValues(alpha: 0.13),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: const Color(0xFFCE93D8),
-        ),
+        border: Border.all(color: color.withValues(alpha: 0.8)),
       ),
-      child: const Text(
-        'LIMITED',
+      child: Text(
+        label,
         style: TextStyle(
-          color: Color(0xFFE1BEE7),
-          fontSize: 10,
+          color: color,
+          fontSize: 9,
           fontWeight: FontWeight.bold,
           letterSpacing: 1,
         ),
@@ -572,6 +742,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
     );
   }
 }
+
+// ============================================================
+// INVENTORY CREATURE CARD
+// ============================================================
 
 class _CreatureInventoryCard extends StatelessWidget {
   final Creature creature;
@@ -590,215 +764,304 @@ class _CreatureInventoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      margin: EdgeInsets.zero,
-      color: const Color(0xFF211B38),
-      shape: RoundedRectangleBorder(
+    return Container(
+      decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
-        side: BorderSide(
-          color: rarityColor.withValues(alpha: 0.65),
-          width: 1.2,
-        ),
+        boxShadow: [
+          BoxShadow(
+            color: rarityColor.withValues(alpha: 0.09),
+            blurRadius: 10,
+            spreadRadius: 0,
+          ),
+        ],
       ),
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Image.asset(
-                    creature.imagePath,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return const ColoredBox(
-                        color: Color(0xFF171329),
-                        child: Icon(
-                          Icons.pets,
-                          size: 55,
-                          color: Colors.white38,
-                        ),
-                      );
-                    },
-                  ),
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        margin: EdgeInsets.zero,
+        color: const Color(0xFF211B38),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(
+            color: rarityColor.withValues(alpha: 0.65),
+            width: 1.2,
+          ),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.asset(
+                      creature.imagePath,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return const ColoredBox(
+                          color: Color(0xFF171329),
+                          child: Icon(
+                            Icons.pets,
+                            size: 50,
+                            color: Colors.white38,
+                          ),
+                        );
+                      },
+                    ),
 
-                  if (isLimited)
+                    // Gradient untuk memberi kedalaman pada artwork.
+                    const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.black26,
+                            Colors.transparent,
+                            Colors.black38,
+                          ],
+                          stops: [0, 0.4, 1],
+                        ),
+                      ),
+                    ),
+
+                    if (isLimited)
+                      Positioned(
+                        top: 6,
+                        left: 6,
+                        child: _cardBadge('LIMITED', const Color(0xFF7B2CBF)),
+                      ),
+
                     Positioned(
                       top: 6,
-                      left: 6,
+                      right: 6,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 4,
+                          horizontal: 8,
+                          vertical: 5,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF7B1FA2),
+                          color: Colors.black.withValues(alpha: 0.78),
                           borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.15),
+                          ),
                         ),
-                        child: const Text(
-                          'LIMITED',
-                          style: TextStyle(
+                        child: Text(
+                          'x$count',
+                          style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 9,
+                            fontSize: 10,
                             fontWeight: FontWeight.bold,
-                            letterSpacing: 0.5,
                           ),
                         ),
                       ),
                     ),
 
-                  Positioned(
-                    top: 6,
-                    right: 6,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.78),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        'x$count',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          fontSize: 11,
+                    Positioned(
+                      bottom: 7,
+                      right: 7,
+                      child: Container(
+                        padding: const EdgeInsets.all(5),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.65),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.open_in_full,
+                          color: Colors.white70,
+                          size: 11,
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(9, 7, 9, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    creature.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                    ),
+
+              Container(
+                padding: const EdgeInsets.fromLTRB(9, 8, 9, 9),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFF29203F), Color(0xFF211B38)],
                   ),
-                  const SizedBox(height: 3),
-                  Text(
-                    creature.rarity.displayName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: rarityColor,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 10,
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.bolt,
-                        size: 13,
-                        color: Color(0xFFFFD166),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      creature.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 11,
                       ),
-                      const SizedBox(width: 3),
-                      Expanded(
-                        child: Text(
-                          creature.element,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 10,
+                    ),
+
+                    const SizedBox(height: 4),
+
+                    Row(
+                      children: [
+                        Container(
+                          width: 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: rarityColor,
+                            shape: BoxShape.circle,
                           ),
                         ),
-                      ),
-                      Text(
-                        'PWR ${creature.power}',
-                        style: const TextStyle(
-                          color: Color(0xFFFFD166),
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: Text(
+                            creature.rarity.displayName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: rarityColor,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 9,
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+
+                    const SizedBox(height: 6),
+
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.bolt,
+                          size: 12,
+                          color: Color(0xFFFFD166),
+                        ),
+                        const SizedBox(width: 3),
+                        Expanded(
+                          child: Text(
+                            creature.element,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white60,
+                              fontSize: 9,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          '${creature.power}',
+                          style: const TextStyle(
+                            color: Color(0xFFFFD166),
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _cardBadge(String label, Color background) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+      decoration: BoxDecoration(
+        color: background.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 8,
+          fontWeight: FontWeight.bold,
+          letterSpacing: 0.5,
         ),
       ),
     );
   }
 }
+
+// ============================================================
+// INVENTORY STAT CARD
+// ============================================================
 
 class _InventoryStatCard extends StatelessWidget {
   final IconData icon;
   final String label;
   final String value;
+  final Color accentColor;
 
   const _InventoryStatCard({
     required this.icon,
     required this.label,
     required this.value,
+    required this.accentColor,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: EdgeInsets.zero,
-      color: const Color(0xFF211B38),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 10,
-          vertical: 11,
-        ),
-        child: Row(
-          children: [
-            Icon(
-              icon,
-              color: const Color(0xFFFFD166),
-              size: 24,
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
+      decoration: BoxDecoration(
+        color: const Color(0xFF211B38),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: accentColor.withValues(alpha: 0.2)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: accentColor.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(9),
             ),
-            const SizedBox(width: 9),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    value,
-                    style: const TextStyle(
-                      fontSize: 19,
-                      fontWeight: FontWeight.bold,
-                    ),
+            child: Icon(icon, color: accentColor, size: 19),
+          ),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  value,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 19,
+                    fontWeight: FontWeight.bold,
                   ),
-                  Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white60,
-                      fontSize: 9,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white54, fontSize: 9),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
+
+// ============================================================
+// CREATURE DETAIL STAT
+// ============================================================
 
 class _DetailStat extends StatelessWidget {
   final String label;
@@ -814,29 +1077,24 @@ class _DetailStat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        vertical: 13,
-        horizontal: 6,
-      ),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 5),
       decoration: BoxDecoration(
         color: const Color(0xFF211B38),
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
       ),
       child: Column(
         children: [
-          Icon(
-            icon,
-            color: const Color(0xFFFFD166),
-            size: 22,
-          ),
-          const SizedBox(height: 7),
+          Icon(icon, color: const Color(0xFFFFD166), size: 20),
+          const SizedBox(height: 6),
           Text(
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
+              color: Colors.white,
               fontWeight: FontWeight.bold,
-              fontSize: 13,
+              fontSize: 12,
             ),
           ),
           const SizedBox(height: 4),
@@ -844,7 +1102,8 @@ class _DetailStat extends StatelessWidget {
             label,
             style: const TextStyle(
               color: Colors.white54,
-              fontSize: 9,
+              fontSize: 8,
+              letterSpacing: 0.5,
             ),
           ),
         ],
