@@ -5,6 +5,7 @@ import '../data/limited_creature_data.dart';
 import '../models/item_model.dart';
 import '../models/rarity_model.dart';
 import '../services/game_state_service.dart';
+import '../data/limited_event_data.dart';
 
 class CollectionScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -24,15 +25,19 @@ class _CollectionScreenState extends State<CollectionScreen> {
   static const Color _purple = Color(0xFFB388FF);
 
   List<Creature> get _allCreatures => [
-    ...ItemData.creatures,
-    ...LimitedCreatureData.creatures.map((item) => item.creature),
-  ];
+  ...ItemData.creatures,
+  ...LimitedCreatureData.creatures.map((item) => item.creature),
+  ...LimitedEventData.ancientGodsCreatures,
+];
 
   bool _isLimited(String creatureId) {
-    return LimitedCreatureData.creatures.any(
-      (item) => item.creature.id == creatureId,
-    );
-  }
+  return LimitedCreatureData.creatures.any(
+        (item) => item.creature.id == creatureId,
+      ) ||
+      LimitedEventData.ancientGodsCreatures.any(
+        (creature) => creature.id == creatureId,
+      );
+}
 
   Color _rarityColor(Rarity rarity) {
     switch (rarity) {

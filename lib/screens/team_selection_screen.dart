@@ -7,6 +7,7 @@ import '../models/item_model.dart';
 import '../models/rarity_model.dart';
 import '../services/game_state_service.dart';
 import '../data/limited_creature_data.dart';
+import '../data/limited_event_data.dart';
 
 class TeamSelectionScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -72,12 +73,13 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
   List<Creature> _getOwnedCreatures() {
   final collection = widget.gameState.player.creatureCollection;
 
-  // Gabungkan creature reguler dan Limited Creature.
+  // Gabungkan creature reguler, Limited Shop, dan Ancient Gods Event.
   final allCreatures = [
     ...ItemData.creatures,
     ...LimitedCreatureData.creatures.map(
       (limited) => limited.creature,
     ),
+    ...LimitedEventData.ancientGodsCreatures,
   ];
 
   final creatures = allCreatures
@@ -85,8 +87,7 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
       .toList();
 
   creatures.sort((a, b) {
-    final rarityComparison =
-        b.rarity.index.compareTo(a.rarity.index);
+    final rarityComparison = b.rarity.index.compareTo(a.rarity.index);
 
     if (rarityComparison != 0) {
       return rarityComparison;

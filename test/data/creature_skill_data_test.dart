@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:arcane_odyssey/data/creature_skill_data.dart';
 import 'package:arcane_odyssey/data/item_data.dart';
 import 'package:arcane_odyssey/models/battle_skill.dart';
+import 'package:arcane_odyssey/data/limited_event_data.dart';
 
 void main() {
   group('Creature Skill Database Tests', () {
@@ -38,8 +39,8 @@ void main() {
           .map((skill) => skill.id)
           .toList();
 
-      expect(allSkillIds.length, 66);
-      expect(allSkillIds.toSet().length, 66);
+      expect(allSkillIds.length, 72);
+      expect(allSkillIds.toSet().length, 72);
     });
 
     test('Signature Skill tidak membutuhkan Essence', () {
@@ -47,7 +48,30 @@ void main() {
         expect(skills.first.essenceCost, 0);
       }
     });
+test('Semua Ancient Gods memiliki tepat dua skill', () {
+  for (final creature in LimitedEventData.ancientGodsCreatures) {
+    final skills =
+        CreatureSkillData.getSkillsForCreature(creature.id);
 
+    expect(
+      skills.length,
+      2,
+      reason: '${creature.name} harus memiliki dua skill.',
+    );
+
+    expect(
+      skills.first.essenceCost,
+      0,
+      reason: 'Signature ${creature.name} tidak boleh memakai Essence.',
+    );
+
+    expect(
+      skills.last.essenceCost,
+      75,
+      reason: 'Ultimate ${creature.name} harus memakai 75 Essence.',
+    );
+  }
+});
     test('Ultimate Skill memiliki biaya Essence sesuai rarity', () {
       final expectedCosts = {
         'common': 5,

@@ -16,6 +16,11 @@ class Player {
   final List<String> unlockedRegions;
   final List<String> clearedBosses;
 
+  // Limited Event progression.
+  final int eventTickets;
+  final Map<String, int> eventTokens;
+  final Map<String, int> eventSummons;
+
   Player({
     this.playerName = 'Summoner',
     this.gold = 1000,
@@ -30,6 +35,9 @@ class Player {
     this.regionWins = const {},
     this.unlockedRegions = const ['forest_outskirts'],
     this.clearedBosses = const [],
+    this.eventTickets = 0,
+    this.eventTokens = const {},
+    this.eventSummons = const {},
   });
 
   Player copyWith({
@@ -46,6 +54,9 @@ class Player {
     Map<String, int>? regionWins,
     List<String>? unlockedRegions,
     List<String>? clearedBosses,
+    int? eventTickets,
+    Map<String, int>? eventTokens,
+    Map<String, int>? eventSummons,
   }) {
     return Player(
       playerName: playerName ?? this.playerName,
@@ -62,6 +73,9 @@ class Player {
       regionWins: regionWins ?? this.regionWins,
       unlockedRegions: unlockedRegions ?? this.unlockedRegions,
       clearedBosses: clearedBosses ?? this.clearedBosses,
+      eventTickets: eventTickets ?? this.eventTickets,
+      eventTokens: eventTokens ?? this.eventTokens,
+      eventSummons: eventSummons ?? this.eventSummons,
     );
   }
 
@@ -80,6 +94,9 @@ class Player {
       'regionWins': regionWins,
       'unlockedRegions': unlockedRegions,
       'clearedBosses': clearedBosses,
+      'eventTickets': eventTickets,
+      'eventTokens': eventTokens,
+      'eventSummons': eventSummons,
     };
   }
 
@@ -111,6 +128,20 @@ class Player {
       ),
       clearedBosses: List<String>.from(
         json['clearedBosses'] ?? [],
+      ),
+      eventTickets: (json['eventTickets'] as num?)?.toInt() ?? 0,
+      eventTokens: _parseIntMap(json['eventTokens']),
+      eventSummons: _parseIntMap(json['eventSummons']),
+    );
+  }
+
+  static Map<String, int> _parseIntMap(dynamic value) {
+    if (value is! Map) return const {};
+
+    return value.map(
+      (key, amount) => MapEntry(
+        key.toString(),
+        (amount as num).toInt(),
       ),
     );
   }

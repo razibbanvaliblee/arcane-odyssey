@@ -107,5 +107,79 @@ void main() {
 
       expect(loadedPlayer, isNull);
     });
+
+    test('Event tickets, tokens, dan summon berhasil disimpan dan dimuat', () async {
+      final player = Player(
+        lastActive: DateTime(2026, 12, 20),
+        eventTickets: 15,
+        eventTokens: const {
+          'ancient_gods_01': 120,
+          'future_event_01': 35,
+        },
+        eventSummons: const {
+          'ancient_gods_01': 80,
+          'future_event_01': 20,
+        },
+      );
+
+      await saveService.savePlayer(player);
+
+      final loadedPlayer = await saveService.loadPlayer();
+
+      expect(loadedPlayer, isNotNull);
+      expect(loadedPlayer!.eventTickets, 15);
+      expect(loadedPlayer.eventTokens, {
+        'ancient_gods_01': 120,
+        'future_event_01': 35,
+      });
+      expect(loadedPlayer.eventSummons, {
+        'ancient_gods_01': 80,
+        'future_event_01': 20,
+      });
+    });
+
+    test('Save lama tanpa data Limited Event tetap kompatibel', () async {
+      final preferences = await SharedPreferences.getInstance();
+
+      await preferences.setString(
+        'arcane_odyssey_player',
+        '{"playerName":"Old Summoner","gold":1500,"essence":50,'
+        '"totalSummons":10,"epicPity":5,"legendaryPity":20,'
+        '"luckLevel":1,"creatureCollection":{},'
+        '"savedLineup":[],"lastActive":"2026-12-17T00:00:00.000",'
+        '"regionWins":{},"unlockedRegions":["forest_outskirts"],'
+        '"clearedBosses":[]}',
+      );
+
+      final loadedPlayer = await saveService.loadPlayer();
+
+      expect(loadedPlayer, isNotNull);
+      expect(loadedPlayer!.playerName, 'Old Summoner');
+      expect(loadedPlayer.eventTickets, 0);
+      expect(loadedPlayer.eventTokens, isEmpty);
+      expect(loadedPlayer.eventSummons, isEmpty);
+    });
+
+    test('Data Limited Event tidak tercampur antar event', () async {
+      final player = Player(
+        lastActive: DateTime(2026, 12, 20),
+        eventTokens: const {
+          'ancient_gods_01': 200,
+          'future_event_01': 50,
+        },
+      );
+
+      await saveService.savePlayer(player);
+
+      final loadedPlayer = await saveService.loadPlayer();
+
+      expect(loadedPlayer, isNotNull);
+      expect(loadedPlayer!.eventTokens['ancient_gods_01'], 200);
+      expect(loadedPlayer.eventTokens['future_event_01'], 50);
+      expect(
+        loadedPlayer.eventTokens.containsKey('unknown_event'),
+        isFalse,
+      );
+    });
   });
 }

@@ -791,6 +791,83 @@ class CreatureSkillData {
       ),
     ],
 
+
+    // ANCIENT GODS — LIMITED EVENT
+
+    'ancient_gods_001': [
+      BattleSkill(
+        id: 'aurelthar_signature',
+        name: 'Sovereign Judgment',
+        description:
+            'Cahaya penghakiman primordial menghantam satu musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 3.0,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'aurelthar_ultimate',
+        name: 'Genesis of Eternity',
+        description:
+            'Kekuatan penciptaan menyerang seluruh musuh dan memperkuat Defense sekutu.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 3.2,
+        cooldown: 5,
+        essenceCost: 75,
+      ),
+    ],
+
+    'ancient_gods_002': [
+      BattleSkill(
+        id: 'ignivar_signature',
+        name: 'Ashen Rebirth',
+        description:
+            'Api abadi memulihkan HP Ignivar.',
+        type: SkillType.heal,
+        target: SkillTarget.self,
+        powerMultiplier: 2.0,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'ignivar_ultimate',
+        name: 'Eternal Inferno',
+        description:
+            'Badai api primordial membakar seluruh musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 3.5,
+        cooldown: 5,
+        essenceCost: 75,
+      ),
+    ],
+
+    'ancient_gods_003': [
+      BattleSkill(
+        id: 'thalassyr_signature',
+        name: 'Abyssal Current',
+        description:
+            'Arus samudra terdalam menyerang dan melemahkan Attack musuh.',
+        type: SkillType.debuff,
+        target: SkillTarget.singleEnemy,
+        affectedStat: SkillStat.attack,
+        statMultiplier: -0.45,
+        effectDuration: 2,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'thalassyr_ultimate',
+        name: 'Memory of the Deep',
+        description:
+            'Ingatan samudra memulihkan HP dan memperkuat Defense seluruh sekutu.',
+        type: SkillType.heal,
+        target: SkillTarget.allAllies,
+        powerMultiplier: 1.5,
+        cooldown: 5,
+        essenceCost: 75,
+      ),
+    ],
+
   };
 
   static List<BattleSkill> getSkillsForCreature(String creatureId) {

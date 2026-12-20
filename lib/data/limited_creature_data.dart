@@ -5,7 +5,7 @@ import '../models/rarity_model.dart';
 
 class LimitedCreatureData {
   static const List<LimitedCreature> creatures = [
-    // LIMITED LEGENDARY
+    // LIMITED SHOP — LEGENDARY
     LimitedCreature(
       creature: Creature(
         id: 'limited_001',
@@ -15,14 +15,13 @@ class LimitedCreatureData {
         rarity: Rarity.legendary,
         element: 'Fire',
         power: 850,
-        imagePath:
-            'assets/images/creatures/infernal_emperor.png',
+        imagePath: 'assets/images/creatures/infernal_emperor.png',
       ),
       currency: ShopCurrency.gold,
       price: 25000,
     ),
 
-    // LIMITED MYTHICAL
+    // LIMITED SHOP — MYTHICAL
     LimitedCreature(
       creature: Creature(
         id: 'limited_002',
@@ -32,14 +31,13 @@ class LimitedCreatureData {
         rarity: Rarity.mythical,
         element: 'Light',
         power: 2200,
-        imagePath:
-            'assets/images/creatures/celestial_kitsune.png',
+        imagePath: 'assets/images/creatures/celestial_kitsune.png',
       ),
       currency: ShopCurrency.gold,
       price: 50000,
     ),
 
-    // LIMITED DIVINE
+    // LIMITED SHOP — DIVINE
     LimitedCreature(
       creature: Creature(
         id: 'limited_003',
@@ -49,8 +47,7 @@ class LimitedCreatureData {
         rarity: Rarity.divine,
         element: 'Dark',
         power: 6000,
-        imagePath:
-            'assets/images/creatures/void_archangel.png',
+        imagePath: 'assets/images/creatures/void_archangel.png',
       ),
       currency: ShopCurrency.gold,
       price: 100000,

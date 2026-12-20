@@ -1,8 +1,11 @@
+
 import 'package:flutter/material.dart';
 
+import '../data/limited_event_data.dart';
 import '../services/game_state_service.dart';
 import 'collection_screen.dart';
 import 'inventory_screen.dart';
+import 'limited_event_screen.dart';
 import 'profile_screen.dart';
 import 'region_selection_screen.dart';
 import 'shop_screen.dart';
@@ -29,12 +32,30 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
 
+  // ==========================================
+  // NAVIGATION
+  // ==========================================
+
+  void _openLimitedEvent() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => LimitedEventScreen(
+          gameState: widget.gameState,
+          event: LimitedEventData.ancientGodsEvent,
+        ),
+      ),
+    );
+  }
+
   void _onItemTapped(int index) {
     if (index == 1) {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => SummonScreen(gameState: widget.gameState),
+          builder: (context) => SummonScreen(
+            gameState: widget.gameState,
+          ),
         ),
       );
       return;
@@ -49,8 +70,9 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) =>
-            RegionSelectionScreen(gameState: widget.gameState),
+        builder: (context) => RegionSelectionScreen(
+          gameState: widget.gameState,
+        ),
       ),
     );
   }
@@ -71,6 +93,10 @@ class _HomeScreenState extends State<HomeScreen> {
         return 'ARCANE ODYSSEY';
     }
   }
+
+  // ==========================================
+  // MAIN BUILD
+  // ==========================================
 
   @override
   Widget build(BuildContext context) {
@@ -98,11 +124,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 selectedIndex: _selectedIndex,
                 onDestinationSelected: _onItemTapped,
                 labelType: NavigationRailLabelType.selected,
-                indicatorColor: const Color(0xFF8B5CF6).withValues(alpha: 0.25),
+                indicatorColor:
+                    const Color(0xFF8B5CF6).withValues(alpha: 0.25),
                 selectedIconTheme: const IconThemeData(
                   color: Color(0xFFB794F6),
                 ),
-                unselectedIconTheme: const IconThemeData(color: Colors.white70),
+                unselectedIconTheme: const IconThemeData(
+                  color: Colors.white70,
+                ),
                 selectedLabelTextStyle: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
@@ -154,22 +183,28 @@ class _HomeScreenState extends State<HomeScreen> {
                   index: _selectedIndex == 5
                       ? 4
                       : _selectedIndex == 4
-                      ? 3
-                      : _selectedIndex == 3
-                      ? 2
-                      : _selectedIndex == 2
-                      ? 1
-                      : 0,
+                          ? 3
+                          : _selectedIndex == 3
+                              ? 2
+                              : _selectedIndex == 2
+                                  ? 1
+                                  : 0,
                   children: [
                     _buildHomeContent(player),
-                    InventoryScreen(gameState: widget.gameState),
-                    CollectionScreen(gameState: widget.gameState),
+                    InventoryScreen(
+                      gameState: widget.gameState,
+                    ),
+                    CollectionScreen(
+                      gameState: widget.gameState,
+                    ),
                     ProfileScreen(
                       gameState: widget.gameState,
                       username: widget.username,
                       onLogout: widget.onLogout,
                     ),
-                    ShopScreen(gameState: widget.gameState),
+                    ShopScreen(
+                      gameState: widget.gameState,
+                    ),
                   ],
                 ),
               ),
@@ -179,6 +214,10 @@ class _HomeScreenState extends State<HomeScreen> {
       },
     );
   }
+
+  // ==========================================
+  // HOME CONTENT
+  // ==========================================
 
   Widget _buildHomeContent(dynamic player) {
     return SafeArea(
@@ -191,7 +230,12 @@ class _HomeScreenState extends State<HomeScreen> {
               Expanded(
                 flex: 5,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 24, 12, 24),
+                  padding: const EdgeInsets.fromLTRB(
+                    24,
+                    24,
+                    12,
+                    24,
+                  ),
                   child: SingleChildScrollView(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -269,6 +313,10 @@ class _HomeScreenState extends State<HomeScreen> {
                             fontSize: 13,
                           ),
                         ),
+
+                        // LIMITED EVENT BANNER
+                        const SizedBox(height: 20),
+                        _buildLimitedEventBanner(),
                       ],
                     ),
                   ),
@@ -279,12 +327,18 @@ class _HomeScreenState extends State<HomeScreen> {
               Expanded(
                 flex: 5,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 24, 24, 24),
+                  padding: const EdgeInsets.fromLTRB(
+                    12,
+                    24,
+                    24,
+                    24,
+                  ),
                   child: Column(
                     children: [
-                      Expanded(child: _buildHeroSection()),
+                      Expanded(
+                        child: _buildHeroSection(),
+                      ),
                       const SizedBox(height: 18),
-
                       Row(
                         children: [
                           Expanded(
@@ -326,6 +380,139 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // ==========================================
+  // LIMITED EVENT BANNER
+  // ==========================================
+
+  Widget _buildLimitedEventBanner() {
+    final event = LimitedEventData.ancientGodsEvent;
+    final now = DateTime.now().toUtc();
+    final isActive = event.isActive(now);
+    final isUpcoming = now.isBefore(event.startAt.toUtc());
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: _openLimitedEvent,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          height: 112,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: const Color(0xFFD6AD58).withValues(alpha: 0.55),
+            ),
+            gradient: const LinearGradient(
+              colors: [
+                Color(0xFF49316C),
+                Color(0xFF211735),
+                Color(0xFF151126),
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+          child: Stack(
+            children: [
+              Positioned(
+                right: -8,
+                top: -12,
+                bottom: -12,
+                width: 135,
+                child: Image.asset(
+                  LimitedEventData.aurelthar.imagePath,
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) {
+                    return const Icon(
+                      Icons.auto_awesome,
+                      color: Color(0xFFFFD166),
+                      size: 55,
+                    );
+                  },
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  14,
+                  12,
+                  110,
+                  12,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.auto_awesome,
+                          color: Color(0xFFFFD166),
+                          size: 13,
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          isActive
+                              ? 'LIMITED EVENT'
+                              : isUpcoming
+                                  ? 'COMING SOON'
+                                  : 'EVENT ENDED',
+                          style: const TextStyle(
+                            color: Color(0xFFFFD166),
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.3,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    const Text(
+                      'ANCIENT GODS',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 17,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      isActive
+                          ? 'Summon the Primordial Beings'
+                          : 'Explore the Primordial Covenant',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 10,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Positioned(
+                right: 12,
+                bottom: 9,
+                child: Icon(
+                  Icons.arrow_forward_rounded,
+                  color: Color(0xFFFFD166),
+                  size: 19,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ==========================================
+  // HERO SECTION
+  // ==========================================
+
   Widget _buildHeroSection() {
     return Container(
       width: double.infinity,
@@ -337,7 +524,11 @@ class _HomeScreenState extends State<HomeScreen> {
           width: 1.2,
         ),
         gradient: const LinearGradient(
-          colors: [Color(0xFF39205F), Color(0xFF211735), Color(0xFF100D20)],
+          colors: [
+            Color(0xFF39205F),
+            Color(0xFF211735),
+            Color(0xFF100D20),
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -453,7 +644,11 @@ class _HomeScreenState extends State<HomeScreen> {
             left: 20,
             child: Row(
               children: [
-                Icon(Icons.auto_awesome, color: Color(0xFFFFD166), size: 15),
+                Icon(
+                  Icons.auto_awesome,
+                  color: Color(0xFFFFD166),
+                  size: 15,
+                ),
                 SizedBox(width: 7),
                 Text(
                   'ARCANE ODYSSEY',
@@ -471,6 +666,10 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+
+  // ==========================================
+  // ACTION BUTTON
+  // ==========================================
 
   Widget _buildActionButton({
     required String label,
@@ -498,12 +697,18 @@ class _HomeScreenState extends State<HomeScreen> {
           shadowColor: color.withValues(alpha: 0.4),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
-            side: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
+            side: BorderSide(
+              color: Colors.white.withValues(alpha: 0.2),
+            ),
           ),
         ),
       ),
     );
   }
+
+  // ==========================================
+  // CURRENCY CARD
+  // ==========================================
 
   Widget _buildCurrencyCard(dynamic player) {
     return Container(
@@ -542,6 +747,10 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // ==========================================
+  // OFFLINE REWARD
+  // ==========================================
+
   Widget _buildOfflineReward() {
     return Card(
       color: const Color(0xFF263D32),
@@ -549,7 +758,11 @@ class _HomeScreenState extends State<HomeScreen> {
         padding: const EdgeInsets.all(14),
         child: Row(
           children: [
-            const Icon(Icons.card_giftcard, color: Color(0xFFFFD166), size: 28),
+            const Icon(
+              Icons.card_giftcard,
+              color: Color(0xFFFFD166),
+              size: 28,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
@@ -568,6 +781,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
+// ==========================================
+// CURRENCY INFO WIDGET
+// ==========================================
+
 class _CurrencyInfo extends StatelessWidget {
   final IconData icon;
   final String name;
@@ -583,7 +800,11 @@ class _CurrencyInfo extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, color: const Color(0xFFFFD166), size: 27),
+        Icon(
+          icon,
+          color: const Color(0xFFFFD166),
+          size: 27,
+        ),
         const SizedBox(width: 9),
         Expanded(
           child: Column(

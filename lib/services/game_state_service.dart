@@ -5,10 +5,13 @@ import '../models/player_model.dart';
 import '../models/summon_result_model.dart';
 import '../models/shop_package_model.dart';
 import '../models/limited_creature_model.dart';
+import '../models/limited_event_model.dart';
+import '../models/limited_summon_result_model.dart';
 import '../data/region_data.dart';
 
 import 'save_service.dart';
 import 'summon_service.dart';
+import 'limited_summon_service.dart';
 import 'battle_reward_service.dart';
 import 'shop_service.dart';
 import 'region_progress_service.dart';
@@ -18,6 +21,7 @@ class GameStateService extends ChangeNotifier {
 
   final SaveService _saveService;
   final SummonService _summonService;
+  final LimitedSummonService _limitedSummonService;
   final BattleRewardService _battleRewardService;
   final ShopService _shopService;
   final RegionProgressService _regionProgressService;
@@ -29,12 +33,15 @@ class GameStateService extends ChangeNotifier {
     required Player initialPlayer,
     SaveService? saveService,
     SummonService? summonService,
+    LimitedSummonService? limitedSummonService,
     BattleRewardService? battleRewardService,
     ShopService? shopService,
     RegionProgressService? regionProgressService,
   })  : _player = initialPlayer,
         _saveService = saveService ?? SaveService(),
         _summonService = summonService ?? SummonService(),
+        _limitedSummonService =
+            limitedSummonService ?? LimitedSummonService(),
         _battleRewardService =
             battleRewardService ?? BattleRewardService(),
         _shopService = shopService ?? ShopService(),
@@ -59,6 +66,7 @@ class GameStateService extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Menjalankan Normal Summon x1 atau x10.
   Future<SummonResult> summon({
     required int quantity,
   }) async {
@@ -73,6 +81,60 @@ class GameStateService extends ChangeNotifier {
     notifyListeners();
 
     return result;
+  }
+
+  /// Membeli Special Event Summon Ticket menggunakan Gold.
+  Future<void> purchaseEventTickets(
+    LimitedEvent event, {
+    required int quantity,
+  }) async {
+    final updatedPlayer = _limitedSummonService.purchaseTickets(
+      _player,
+      event,
+      quantity: quantity,
+    );
+
+    await _saveService.savePlayer(updatedPlayer);
+
+    _player = updatedPlayer;
+    notifyListeners();
+  }
+
+  /// Menjalankan Limited Summon x1 atau x10.
+  Future<LimitedSummonResult> limitedSummon(
+    LimitedEvent event, {
+    required int quantity,
+  }) async {
+    final result = _limitedSummonService.summon(
+      _player,
+      event,
+      quantity: quantity,
+    );
+
+    await _saveService.savePlayer(result.updatedPlayer);
+
+    _player = result.updatedPlayer;
+    notifyListeners();
+
+    return result;
+  }
+
+
+  /// Menukar Event Token dengan creature dari Exchange Shop.
+  Future<void> exchangeEventReward(
+    LimitedEvent event,
+    String creatureId,
+  ) async {
+    final updatedPlayer = _limitedSummonService.exchangeReward(
+      _player,
+      event,
+      creatureId,
+    );
+
+    await _saveService.savePlayer(updatedPlayer);
+
+    _player = updatedPlayer;
+    notifyListeners();
   }
 
   /// Membeli Limited Creature dari Arcane Shop.
@@ -302,6 +364,7 @@ class GameStateService extends ChangeNotifier {
     );
   }
 
+  /// Menyimpan seluruh data permainan.
   Future<void> saveGame() async {
     await _saveService.savePlayer(_player);
   }
