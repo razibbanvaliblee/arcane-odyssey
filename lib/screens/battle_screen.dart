@@ -1370,21 +1370,26 @@ class _BattleScreenState extends State<BattleScreen> {
     if (!mounted) return;
 
     // Battle SFX untuk serangan biasa.
-    if (attackerId != null && usedSkill == null) {
-      final isPlayerAttack = _battle.playerTeam.any(
-        (creature) => creature.id == attackerId,
-      );
+if (attackerId != null && usedSkill == null) {
+  final isPlayerAttack = _battle.playerTeam.any(
+    (creature) => creature.id == attackerId,
+  );
 
-      final isEnemyAttack = _battle.enemyTeam.any(
-        (creature) => creature.id == attackerId,
-      );
+  final isEnemyAttack = _battle.enemyTeam.any(
+    (creature) => creature.id == attackerId,
+  );
 
-      if (isPlayerAttack) {
-        unawaited(widget.audioService.playSfx('audio/sfx/attack.mp3'));
-      } else if (isEnemyAttack) {
-        unawaited(widget.audioService.playSfx('audio/sfx/enemy_attack.mp3'));
-      }
-    }
+  if (isPlayerAttack) {
+    unawaited(widget.audioService.playSfx('audio/sfx/attack.mp3'));
+  } else if (isEnemyAttack) {
+    unawaited(widget.audioService.playSfx('audio/sfx/enemy_attack.mp3'));
+  }
+}
+
+// Battle SFX untuk penggunaan skill (Signature dan Ultimate).
+if (usedSkill != null) {
+  unawaited(widget.audioService.playSfx('audio/sfx/skill.mp3'));
+}
 
     final previousCreatures = [..._battle.playerTeam, ..._battle.enemyTeam];
     final updatedCreatures = [
