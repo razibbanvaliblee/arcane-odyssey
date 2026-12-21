@@ -6,13 +6,16 @@ import '../models/rarity_model.dart';
 import '../models/item_model.dart';
 import '../services/game_state_service.dart';
 import '../widgets/summon_animation.dart';
+import '../services/audio_service.dart';
 
 class SummonScreen extends StatefulWidget {
   final GameStateService gameState;
+  final AudioService audioService;
 
   const SummonScreen({
     super.key,
     required this.gameState,
+    required this.audioService,
   });
 
   @override
@@ -21,6 +24,27 @@ class SummonScreen extends StatefulWidget {
 
 class _SummonScreenState extends State<SummonScreen> {
   bool _isSummoning = false;
+    Future<void> _playRaritySfx(List<Creature> creatures) async {
+    if (creatures.isEmpty) return;
+
+    final rarities = creatures.map((creature) => creature.rarity);
+
+    if (rarities.any((rarity) =>
+        rarity == Rarity.legendary ||
+        rarity == Rarity.mythical ||
+        rarity == Rarity.divine ||
+        rarity == Rarity.celestial)) {
+      await widget.audioService.playSfx(
+        'audio/sfx/summon_legendary.mp3',
+      );
+    } else if (rarities.any((rarity) =>
+        rarity == Rarity.rare ||
+        rarity == Rarity.epic)) {
+      await widget.audioService.playSfx(
+        'audio/sfx/summon_rare.mp3',
+      );
+    }
+  }
 
   
 Future<void> _performSummon(int quantity) async {
@@ -31,9 +55,21 @@ Future<void> _performSummon(int quantity) async {
   });
 
   try {
+    // SFX ketika summon dimulai.
+    await widget.audioService.playSfx(
+      quantity == 1
+          ? 'audio/sfx/summon_single.mp3'
+          : 'audio/sfx/summon_multi.mp3',
+    );
+
     final result = await widget.gameState.summon(
       quantity: quantity,
     );
+
+    if (!mounted) return;
+
+    // SFX berdasarkan rarity tertinggi yang diperoleh.
+    await _playRaritySfx(result.creatures);
 
     if (!mounted) return;
 

@@ -101,8 +101,9 @@ class _HomeScreenState extends State<HomeScreen>
         context,
         MaterialPageRoute(
           builder: (context) => SummonScreen(
-            gameState: widget.gameState,
-          ),
+  gameState: widget.gameState,
+  audioService: _audioService,
+),
         ),
       );
       return;
@@ -399,8 +400,9 @@ class _HomeScreenState extends State<HomeScreen>
                                   context,
                                   MaterialPageRoute(
                                     builder: (context) => SummonScreen(
-                                      gameState: widget.gameState,
-                                    ),
+  gameState: widget.gameState,
+  audioService: _audioService,
+),
                                   ),
                                 );
                               },
