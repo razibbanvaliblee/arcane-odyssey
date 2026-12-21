@@ -5,17 +5,20 @@ import '../data/item_data.dart';
 import '../data/limited_creature_data.dart';
 import '../data/limited_event_data.dart';
 import '../services/game_state_service.dart';
+import '../services/audio_service.dart';
 
 class ProfileScreen extends StatelessWidget {
   final GameStateService gameState;
   final String username;
   final Future<void> Function() onLogout;
+  final AudioService audioService;
 
   const ProfileScreen({
     super.key,
     required this.gameState,
     required this.username,
     required this.onLogout,
+    required this.audioService,
   });
 
   static const Color _background = Color(0xFF171329);
@@ -278,7 +281,12 @@ class ProfileScreen extends StatelessWidget {
                               ),
                             ],
                           ),
+const SizedBox(height: 20),
 
+_buildSectionTitle('AUDIO SETTINGS'),
+const SizedBox(height: 10),
+
+_buildAudioSettings(),
                           const SizedBox(height: 20),
                         ],
                       ),
@@ -405,7 +413,145 @@ class ProfileScreen extends StatelessWidget {
       ),
     );
   }
+Widget _buildAudioSettings() {
+  return ListenableBuilder(
+    listenable: audioService,
+    builder: (context, child) {
+      return _panel(
+        padding: const EdgeInsets.all(16),
+        borderColor: _purple.withValues(alpha: 0.35),
+        child: Column(
+          children: [
+            _buildAudioToggle(
+              icon: Icons.music_note,
+              title: 'Background Music',
+              subtitle: 'Play music during your adventure',
+              value: audioService.bgmEnabled,
+              onChanged: audioService.setBgmEnabled,
+            ),
 
+            const SizedBox(height: 12),
+
+            _buildVolumeSlider(
+              title: 'Music Volume',
+              value: audioService.bgmVolume,
+              enabled: audioService.bgmEnabled,
+              onChanged: audioService.setBgmVolume,
+            ),
+
+            const Divider(
+              color: Colors.white12,
+              height: 28,
+            ),
+
+            _buildAudioToggle(
+              icon: Icons.volume_up,
+              title: 'Sound Effects',
+              subtitle: 'Play sounds during game actions',
+              value: audioService.sfxEnabled,
+              onChanged: audioService.setSfxEnabled,
+            ),
+
+            const SizedBox(height: 12),
+
+            _buildVolumeSlider(
+              title: 'Sound Effects Volume',
+              value: audioService.sfxVolume,
+              enabled: audioService.sfxEnabled,
+              onChanged: audioService.setSfxVolume,
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+Widget _buildAudioToggle({
+  required IconData icon,
+  required String title,
+  required String subtitle,
+  required bool value,
+  required ValueChanged<bool> onChanged,
+}) {
+  return Row(
+    children: [
+      Icon(icon, color: _gold, size: 25),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 13,
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              subtitle,
+              style: const TextStyle(
+                color: Colors.white54,
+                fontSize: 10,
+              ),
+            ),
+          ],
+        ),
+      ),
+      Switch(
+        value: value,
+        activeThumbColor: _gold,
+        onChanged: onChanged,
+      ),
+    ],
+  );
+}
+
+Widget _buildVolumeSlider({
+  required String title,
+  required double value,
+  required bool enabled,
+  required ValueChanged<double> onChanged,
+}) {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            title,
+            style: TextStyle(
+              color: enabled ? Colors.white70 : Colors.white30,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          Text(
+            '${(value * 100).round()}%',
+            style: TextStyle(
+              color: enabled ? _gold : Colors.white30,
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+      Slider(
+        value: value,
+        min: 0,
+        max: 1,
+        divisions: 20,
+        activeColor: _purple,
+        inactiveColor: Colors.white12,
+        onChanged: enabled ? onChanged : null,
+      ),
+    ],
+  );
+}
   Widget _buildAccountCard() {
     return _panel(
       padding: const EdgeInsets.all(14),

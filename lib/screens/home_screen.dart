@@ -10,6 +10,10 @@ import 'profile_screen.dart';
 import 'region_selection_screen.dart';
 import 'shop_screen.dart';
 import 'summon_screen.dart';
+import 'dart:async';
+
+
+import '../services/audio_service.dart';
 
 class HomeScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -29,8 +33,51 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen>
+    with WidgetsBindingObserver {
   int _selectedIndex = 0;
+
+  final AudioService _audioService = AudioService();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _initializeAudio();
+  }
+
+  Future<void> _initializeAudio() async {
+    try {
+      await _audioService.initialize();
+
+      if (!mounted) {
+        await _audioService.dispose();
+        return;
+      }
+
+      await _audioService.playBgm();
+    } catch (e) {
+      debugPrint('Audio initialization failed: $e');
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _audioService.resumeBgm();
+    } else if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      _audioService.pauseBgm();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    unawaited(_audioService.dispose());
+    super.dispose();
+  }
 
   // ==========================================
   // NAVIGATION
@@ -198,10 +245,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       gameState: widget.gameState,
                     ),
                     ProfileScreen(
-                      gameState: widget.gameState,
-                      username: widget.username,
-                      onLogout: widget.onLogout,
-                    ),
+  gameState: widget.gameState,
+  username: widget.username,
+  onLogout: widget.onLogout,
+  audioService: _audioService,
+),
                     ShopScreen(
                       gameState: widget.gameState,
                     ),
