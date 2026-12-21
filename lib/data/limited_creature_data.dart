@@ -2,6 +2,7 @@
 import '../models/item_model.dart';
 import '../models/limited_creature_model.dart';
 import '../models/rarity_model.dart';
+import '../models/creature_role.dart';
 
 class LimitedCreatureData {
   static const List<LimitedCreature> creatures = [
@@ -16,6 +17,7 @@ class LimitedCreatureData {
         element: 'Fire',
         power: 850,
         imagePath: 'assets/images/creatures/infernal_emperor.png',
+primaryRole: CreatureRole.dps,
       ),
       currency: ShopCurrency.gold,
       price: 25000,
@@ -32,6 +34,8 @@ class LimitedCreatureData {
         element: 'Light',
         power: 2200,
         imagePath: 'assets/images/creatures/celestial_kitsune.png',
+primaryRole: CreatureRole.healer,
+secondaryRole: CreatureRole.support,
       ),
       currency: ShopCurrency.gold,
       price: 50000,
@@ -47,7 +51,9 @@ class LimitedCreatureData {
         rarity: Rarity.divine,
         element: 'Dark',
         power: 6000,
-        imagePath: 'assets/images/creatures/void_archangel.png',
+       imagePath: 'assets/images/creatures/void_archangel.png',
+primaryRole: CreatureRole.support,
+secondaryRole: CreatureRole.dps,
       ),
       currency: ShopCurrency.gold,
       price: 100000,

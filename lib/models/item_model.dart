@@ -1,5 +1,6 @@
 
 import 'rarity_model.dart';
+import 'creature_role.dart';
 
 class Creature {
   final String id;
@@ -13,6 +14,10 @@ class Creature {
   // Jumlah creature yang dimiliki pemain.
   final int ownedCount;
 
+  // Hybrid Combat Roles.
+  final CreatureRole? primaryRole;
+  final CreatureRole? secondaryRole;
+
   const Creature({
     required this.id,
     required this.name,
@@ -22,9 +27,11 @@ class Creature {
     required this.power,
     required this.imagePath,
     this.ownedCount = 0,
+    this.primaryRole,
+    this.secondaryRole,
   });
 
-  // Membuat salinan creature dengan jumlah kepemilikan baru.
+  // Membuat salinan creature dengan data yang diperbarui.
   Creature copyWith({
     String? id,
     String? name,
@@ -34,6 +41,8 @@ class Creature {
     int? power,
     String? imagePath,
     int? ownedCount,
+    CreatureRole? primaryRole,
+    CreatureRole? secondaryRole,
   }) {
     return Creature(
       id: id ?? this.id,
@@ -44,6 +53,8 @@ class Creature {
       power: power ?? this.power,
       imagePath: imagePath ?? this.imagePath,
       ownedCount: ownedCount ?? this.ownedCount,
+      primaryRole: primaryRole ?? this.primaryRole,
+      secondaryRole: secondaryRole ?? this.secondaryRole,
     );
   }
 
@@ -58,6 +69,8 @@ class Creature {
       'power': power,
       'imagePath': imagePath,
       'ownedCount': ownedCount,
+      'primaryRole': primaryRole?.name,
+      'secondaryRole': secondaryRole?.name,
     };
   }
 
@@ -74,6 +87,18 @@ class Creature {
       power: json['power'] as int,
       imagePath: json['imagePath'] as String,
       ownedCount: json['ownedCount'] as int? ?? 0,
+      primaryRole: _roleFromJson(json['primaryRole'] as String?),
+      secondaryRole: _roleFromJson(json['secondaryRole'] as String?),
     );
   }
+}
+
+CreatureRole? _roleFromJson(String? value) {
+  if (value == null) return null;
+
+  for (final role in CreatureRole.values) {
+    if (role.name == value) return role;
+  }
+
+  return null;
 }

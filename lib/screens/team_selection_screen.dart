@@ -8,6 +8,8 @@ import '../models/rarity_model.dart';
 import '../services/game_state_service.dart';
 import '../data/limited_creature_data.dart';
 import '../data/limited_event_data.dart';
+import '../widgets/creature_role_icons.dart';
+
 
 class TeamSelectionScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -349,6 +351,14 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
                 ),
               ],
             ),
+            Positioned(
+  top: 6,
+  left: 6,
+  child: CreatureRoleIcons(
+    primaryRole: creature.primaryRole,
+    secondaryRole: creature.secondaryRole,
+  ),
+),
             if (selected)
               Positioned(
                 top: 6,

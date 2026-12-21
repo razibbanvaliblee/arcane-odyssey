@@ -2,6 +2,7 @@
 import '../models/item_model.dart';
 import '../models/limited_event_model.dart';
 import '../models/rarity_model.dart';
+import '../models/creature_role.dart';
 
 class LimitedEventData {
   static const String ancientGodsId = 'ancient_gods_01';
@@ -15,6 +16,7 @@ class LimitedEventData {
     startAt: ancientGodsStartAt,
   );
 
+  
   static const Creature aurelthar = Creature(
     id: 'ancient_gods_001',
     name: 'Aurelthar',
@@ -24,6 +26,7 @@ class LimitedEventData {
     element: 'Light',
     power: 20000,
     imagePath: 'assets/images/creatures/aurelthar.png',
+    primaryRole: CreatureRole.dps,
   );
 
   static const Creature ignivar = Creature(
@@ -35,6 +38,8 @@ class LimitedEventData {
     element: 'Fire',
     power: 8000,
     imagePath: 'assets/images/creatures/ignivar.png',
+    primaryRole: CreatureRole.healer,
+    secondaryRole: CreatureRole.dps,
   );
 
   static const Creature thalassyr = Creature(
@@ -46,7 +51,10 @@ class LimitedEventData {
     element: 'Water',
     power: 3000,
     imagePath: 'assets/images/creatures/thalassyr.png',
+    primaryRole: CreatureRole.support,
+    secondaryRole: CreatureRole.healer,
   );
+
 
   static const List<Creature> ancientGodsCreatures = [
     aurelthar,

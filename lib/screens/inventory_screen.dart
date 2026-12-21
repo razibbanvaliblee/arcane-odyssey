@@ -6,6 +6,8 @@ import '../models/item_model.dart';
 import '../models/rarity_model.dart';
 import '../services/game_state_service.dart';
 import '../data/limited_event_data.dart';
+import '../widgets/creature_role_icons.dart';
+
 
 class InventoryScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -661,17 +663,21 @@ class _InventoryScreenState extends State<InventoryScreen> {
         const SizedBox(height: 10),
 
         Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 7,
-          runSpacing: 7,
-          children: [
-            _detailBadge(
-              creature.rarity.displayName.toUpperCase(),
-              rarityColor,
-            ),
-            if (isLimited) _detailBadge('LIMITED', _purple),
-          ],
-        ),
+  alignment: WrapAlignment.center,
+  spacing: 7,
+  runSpacing: 7,
+  children: [
+    _detailBadge(
+      creature.rarity.displayName.toUpperCase(),
+      rarityColor,
+    ),
+    if (isLimited) _detailBadge('LIMITED', _purple),
+    CreatureRoleIcons(
+      primaryRole: creature.primaryRole,
+      secondaryRole: creature.secondaryRole,
+    ),
+  ],
+),
 
         const SizedBox(height: 15),
 
@@ -832,11 +838,20 @@ class _CreatureInventoryCard extends StatelessWidget {
                     ),
 
                     if (isLimited)
-                      Positioned(
-                        top: 6,
-                        left: 6,
-                        child: _cardBadge('LIMITED', const Color(0xFF7B2CBF)),
-                      ),
+  Positioned(
+    top: 6,
+    left: 6,
+    child: _cardBadge('LIMITED', const Color(0xFF7B2CBF)),
+  ),
+
+Positioned(
+  bottom: 7,
+  left: 7,
+  child: CreatureRoleIcons(
+    primaryRole: creature.primaryRole,
+    secondaryRole: creature.secondaryRole,
+  ),
+),
 
                     Positioned(
                       top: 6,

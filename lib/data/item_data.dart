@@ -1,6 +1,7 @@
 
 import '../models/item_model.dart';
 import '../models/rarity_model.dart';
+import '../models/creature_role.dart';
 
 class ItemData {
   static const List<Creature> creatures = [
@@ -219,6 +220,7 @@ class ItemData {
       imagePath: 'assets/images/creatures/solar_griffin.png',
     ),
 
+    
     // LEGENDARY (3)
     Creature(
       id: 'creature_024',
@@ -228,6 +230,7 @@ class ItemData {
       element: 'Water',
       power: 550,
       imagePath: 'assets/images/creatures/abyssal_wyrm.png',
+      primaryRole: CreatureRole.dps,
     ),
     Creature(
       id: 'creature_025',
@@ -237,6 +240,7 @@ class ItemData {
       element: 'Lightning',
       power: 620,
       imagePath: 'assets/images/creatures/thunder_sovereign.png',
+      primaryRole: CreatureRole.dps,
     ),
     Creature(
       id: 'creature_026',
@@ -246,6 +250,8 @@ class ItemData {
       element: 'Fire',
       power: 700,
       imagePath: 'assets/images/creatures/eternal_phoenix.png',
+      primaryRole: CreatureRole.healer,
+      secondaryRole: CreatureRole.dps,
     ),
 
     // MYTHICAL (2)
@@ -257,6 +263,8 @@ class ItemData {
       element: 'Nature',
       power: 1500,
       imagePath: 'assets/images/creatures/worldroot_titan.png',
+      primaryRole: CreatureRole.support,
+      secondaryRole: CreatureRole.healer,
     ),
     Creature(
       id: 'creature_028',
@@ -266,6 +274,7 @@ class ItemData {
       element: 'Cosmic',
       power: 1800,
       imagePath: 'assets/images/creatures/astral_leviathan.png',
+      primaryRole: CreatureRole.dps,
     ),
 
     // DIVINE (1)
@@ -277,6 +286,8 @@ class ItemData {
       element: 'Holy',
       power: 5000,
       imagePath: 'assets/images/creatures/seraphiel.png',
+      primaryRole: CreatureRole.dps,
+      secondaryRole: CreatureRole.support,
     ),
 
     // CELESTIAL (1)
@@ -288,6 +299,9 @@ class ItemData {
       element: 'Aether',
       power: 15000,
       imagePath: 'assets/images/creatures/aetherion.png',
+      primaryRole: CreatureRole.support,
+      secondaryRole: CreatureRole.dps,
     ),
+
   ];
 }

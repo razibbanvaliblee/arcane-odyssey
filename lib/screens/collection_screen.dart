@@ -6,6 +6,8 @@ import '../models/item_model.dart';
 import '../models/rarity_model.dart';
 import '../services/game_state_service.dart';
 import '../data/limited_event_data.dart';
+import '../widgets/creature_role_icons.dart';
+
 
 class CollectionScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -636,16 +638,20 @@ class _CollectionScreenState extends State<CollectionScreen> {
                         ),
                         const SizedBox(height: 7),
                         Wrap(
-                          spacing: 7,
-                          runSpacing: 6,
-                          children: [
-                            _detailBadge(
-                              creature.rarity.displayName.toUpperCase(),
-                              rarityColor,
-                            ),
-                            if (isLimited) _detailBadge('LIMITED', _accent),
-                          ],
-                        ),
+  spacing: 7,
+  runSpacing: 6,
+  children: [
+    _detailBadge(
+      creature.rarity.displayName.toUpperCase(),
+      rarityColor,
+    ),
+    if (isLimited) _detailBadge('LIMITED', _accent),
+    CreatureRoleIcons(
+      primaryRole: creature.primaryRole,
+      secondaryRole: creature.secondaryRole,
+    ),
+  ],
+),
                         const SizedBox(height: 14),
                         Expanded(
                           child: SingleChildScrollView(
@@ -848,6 +854,15 @@ class _CollectionCreatureCard extends StatelessWidget {
                           Colors.white,
                         ),
                       ),
+                      if (isDiscovered)
+  Positioned(
+    bottom: 7,
+    left: 7,
+    child: CreatureRoleIcons(
+      primaryRole: creature.primaryRole,
+      secondaryRole: creature.secondaryRole,
+    ),
+  ),
                     if (isDiscovered)
                       Positioned(
                         bottom: 7,
