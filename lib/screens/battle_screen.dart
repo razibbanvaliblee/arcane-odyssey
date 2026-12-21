@@ -49,6 +49,7 @@ class _BattleScreenState extends State<BattleScreen> {
 
   bool _rewardClaimStarted = false;
   bool _victorySfxPlayed = false;
+  bool _defeatSfxPlayed = false;
   bool _regionProgressRecorded = false;
   bool _selectingTarget = false;
   bool _isProcessingAction = false;
@@ -1500,11 +1501,22 @@ if (hasHpRestored) {
 
     if (!mounted) return;
 
-    setState(() {
+        setState(() {
       _battle = BattleTurnManager.nextTurn(_battle);
       _animatingAttackerId = null;
       _activeSkillEffects.clear();
     });
+
+    _playDefeatSfxIfNeeded();
+  }
+
+  void _playDefeatSfxIfNeeded() {
+    if (_battle.status != BattleStatus.defeat || _defeatSfxPlayed) {
+      return;
+    }
+
+    _defeatSfxPlayed = true;
+    unawaited(widget.audioService.playSfx('audio/sfx/defeat.mp3'));
   }
 
   // VICTORY REWARD PROCESSING
