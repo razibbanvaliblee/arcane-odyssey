@@ -1875,15 +1875,15 @@ if (hasHpRestored) {
                 child: Column(
                   children: [
                     SizedBox(
-                      height: screenHeight * (widget.isBoss ? 0.46 : 0.36),
-                      child: _buildTeamSection(
-                        title: 'ENEMY TEAM',
-                        creatures: _battle.enemyTeam,
-                        isEnemy: true,
-                      ),
-                    ),
+  height: screenHeight * (widget.isBoss ? 0.40 : 0.34),
+  child: _buildTeamSection(
+    title: 'ENEMY TEAM',
+    creatures: _battle.enemyTeam,
+    isEnemy: true,
+  ),
+),
 
-                    const SizedBox(height: 18),
+const SizedBox(height: 8),
 
                     const Text(
                       'VS',
@@ -1897,15 +1897,15 @@ if (hasHpRestored) {
                     const SizedBox(height: 8),
 
                     SizedBox(
-                      height: screenHeight * 0.40,
-                      child: _buildTeamSection(
-                        title: 'YOUR TEAM',
-                        creatures: _battle.playerTeam,
-                        isEnemy: false,
-                      ),
-                    ),
+  height: screenHeight * 0.48,
+  child: _buildTeamSection(
+    title: 'YOUR TEAM',
+    creatures: _battle.playerTeam,
+    isEnemy: false,
+  ),
+),
 
-                    const SizedBox(height: 14),
+const SizedBox(height: 10),
 
                     _buildTurnOrder(),
 
