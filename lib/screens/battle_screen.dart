@@ -1406,6 +1406,21 @@ if (usedSkill != null) {
       return previous.currentHp != updated.currentHp;
     });
 
+// Battle SFX untuk skill Heal yang benar-benar memulihkan HP.
+final hasHpRestored = usedSkill?.type == SkillType.heal &&
+    updatedCreatures.any((updated) {
+      final previous = previousCreatures.firstWhere(
+        (creature) => creature.id == updated.id,
+        orElse: () => updated,
+      );
+
+      return updated.currentHp > previous.currentHp;
+    });
+
+if (hasHpRestored) {
+  unawaited(widget.audioService.playSfx('audio/sfx/heal.mp3'));
+}
+
     final nextSkillEffects = <String, _SkillEffectData>{};
 
     if (usedSkill != null && attackerId != null) {
