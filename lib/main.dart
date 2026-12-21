@@ -10,6 +10,7 @@ import 'services/auth_service.dart';
 import 'services/game_state_service.dart';
 import 'services/idle_service.dart';
 import 'services/save_service.dart';
+import 'utils/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,15 +31,7 @@ class ArcaneOdysseyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Arcane Odyssey',
-      theme: ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF0D0B18),
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF8B5CF6),
-          brightness: Brightness.dark,
-        ),
-      ),
+      theme: AppTheme.dark,
       home: const GameStartupScreen(),
     );
   }
