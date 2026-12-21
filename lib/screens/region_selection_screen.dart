@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../data/region_data.dart';
@@ -8,24 +7,24 @@ import '../services/game_state_service.dart';
 import '../services/region_progress_service.dart';
 import 'battle_screen.dart';
 import 'team_selection_screen.dart';
+import '../services/audio_service.dart';
 
 class RegionSelectionScreen extends StatefulWidget {
   final GameStateService gameState;
+  final AudioService audioService;
 
   const RegionSelectionScreen({
     super.key,
     required this.gameState,
+    required this.audioService,
   });
 
   @override
-  State<RegionSelectionScreen> createState() =>
-      _RegionSelectionScreenState();
+  State<RegionSelectionScreen> createState() => _RegionSelectionScreenState();
 }
 
-class _RegionSelectionScreenState
-    extends State<RegionSelectionScreen> {
-  final RegionProgressService _progressService =
-      RegionProgressService();
+class _RegionSelectionScreenState extends State<RegionSelectionScreen> {
+  final RegionProgressService _progressService = RegionProgressService();
 
   // Ikon berbeda untuk setiap Region.
   IconData _getRegionIcon(String regionId) {
@@ -51,9 +50,7 @@ class _RegionSelectionScreenState
     return Navigator.push<List<BattleCreature>>(
       context,
       MaterialPageRoute(
-        builder: (context) => TeamSelectionScreen(
-          gameState: widget.gameState,
-        ),
+        builder: (context) => TeamSelectionScreen(gameState: widget.gameState),
       ),
     );
   }
@@ -69,6 +66,7 @@ class _RegionSelectionScreenState
         builder: (context) => BattleScreen(
           playerTeam: team,
           gameState: widget.gameState,
+          audioService: widget.audioService,
           regionId: region.id,
         ),
       ),
@@ -86,9 +84,7 @@ class _RegionSelectionScreenState
     if (!isUnlocked) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Win 10 normal battles to unlock this Boss!',
-          ),
+          content: Text('Win 10 normal battles to unlock this Boss!'),
         ),
       );
       return;
@@ -104,6 +100,7 @@ class _RegionSelectionScreenState
         builder: (context) => BattleScreen(
           playerTeam: team,
           gameState: widget.gameState,
+          audioService: widget.audioService,
           regionId: region.id,
           isBoss: true,
         ),
@@ -114,20 +111,15 @@ class _RegionSelectionScreenState
   }
 
   Widget _buildRegionCard(Region region, dynamic player) {
-    final isUnlocked =
-        _progressService.isRegionUnlocked(player, region.id);
+    final isUnlocked = _progressService.isRegionUnlocked(player, region.id);
 
-    final wins =
-        _progressService.getNormalWins(player, region.id);
+    final wins = _progressService.getNormalWins(player, region.id);
 
-    final bossUnlocked =
-        _progressService.isBossUnlocked(player, region);
+    final bossUnlocked = _progressService.isBossUnlocked(player, region);
 
-    final bossCleared =
-        _progressService.isBossCleared(player, region);
+    final bossCleared = _progressService.isBossCleared(player, region);
 
-    final progress =
-        (wins / region.winsRequiredForBoss).clamp(0.0, 1.0);
+    final progress = (wins / region.winsRequiredForBoss).clamp(0.0, 1.0);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 20),
@@ -135,15 +127,8 @@ class _RegionSelectionScreenState
         borderRadius: BorderRadius.circular(20),
         gradient: LinearGradient(
           colors: isUnlocked
-              ? const [
-                  Color(0xFF382653),
-                  Color(0xFF211735),
-                  Color(0xFF171329),
-                ]
-              : const [
-                  Color(0xFF292631),
-                  Color(0xFF1B1922),
-                ],
+              ? const [Color(0xFF382653), Color(0xFF211735), Color(0xFF171329)]
+              : const [Color(0xFF292631), Color(0xFF1B1922)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -164,14 +149,11 @@ class _RegionSelectionScreenState
                   width: 58,
                   height: 58,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF8B5CF6)
-                        .withValues(alpha: 0.18),
+                    color: const Color(0xFF8B5CF6).withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Icon(
-                    isUnlocked
-                        ? _getRegionIcon(region.id)
-                        : Icons.lock,
+                    isUnlocked ? _getRegionIcon(region.id) : Icons.lock,
                     color: isUnlocked
                         ? const Color(0xFF8BE09B)
                         : Colors.white38,
@@ -204,9 +186,7 @@ class _RegionSelectionScreenState
                 ),
                 Icon(
                   isUnlocked ? Icons.lock_open : Icons.lock,
-                  color: isUnlocked
-                      ? const Color(0xFF8BE09B)
-                      : Colors.white38,
+                  color: isUnlocked ? const Color(0xFF8BE09B) : Colors.white38,
                 ),
               ],
             ),
@@ -235,22 +215,20 @@ class _RegionSelectionScreenState
               children: [
                 Text(
                   '$wins / ${region.winsRequiredForBoss} Wins',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 Text(
                   bossCleared
                       ? 'BOSS DEFEATED'
                       : bossUnlocked
-                          ? 'BOSS UNLOCKED'
-                          : 'BOSS LOCKED',
+                      ? 'BOSS UNLOCKED'
+                      : 'BOSS LOCKED',
                   style: TextStyle(
                     color: bossCleared
                         ? const Color(0xFF8BE09B)
                         : bossUnlocked
-                            ? const Color(0xFFFFD166)
-                            : Colors.white54,
+                        ? const Color(0xFFFFD166)
+                        : Colors.white54,
                     fontWeight: FontWeight.bold,
                     fontSize: 10,
                   ),
@@ -264,9 +242,7 @@ class _RegionSelectionScreenState
                 value: progress,
                 minHeight: 9,
                 backgroundColor: Colors.white12,
-                valueColor: const AlwaysStoppedAnimation(
-                  Color(0xFF8B5CF6),
-                ),
+                valueColor: const AlwaysStoppedAnimation(Color(0xFF8B5CF6)),
               ),
             ),
             const SizedBox(height: 16),
@@ -281,10 +257,7 @@ class _RegionSelectionScreenState
                 Expanded(
                   child: Text(
                     'Boss: ${region.bossName}',
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 12,
-                    ),
+                    style: const TextStyle(color: Colors.white70, fontSize: 12),
                   ),
                 ),
               ],
@@ -295,13 +268,9 @@ class _RegionSelectionScreenState
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                onPressed: isUnlocked
-                    ? () => _startNormalBattle(region)
-                    : null,
+                onPressed: isUnlocked ? () => _startNormalBattle(region) : null,
                 icon: const Icon(Icons.shield),
-                label: Text(
-                  isUnlocked ? 'NORMAL BATTLE' : 'REGION LOCKED',
-                ),
+                label: Text(isUnlocked ? 'NORMAL BATTLE' : 'REGION LOCKED'),
                 style: FilledButton.styleFrom(
                   backgroundColor: const Color(0xFF8B5CF6),
                   disabledBackgroundColor: Colors.white12,
@@ -317,13 +286,9 @@ class _RegionSelectionScreenState
                 width: double.infinity,
                 child: FilledButton.icon(
                   onPressed: () => _startBossBattle(region),
-                  icon: const Icon(
-                    Icons.local_fire_department,
-                  ),
+                  icon: const Icon(Icons.local_fire_department),
                   label: Text(
-                    bossCleared
-                        ? 'CHALLENGE BOSS AGAIN'
-                        : 'CHALLENGE BOSS',
+                    bossCleared ? 'CHALLENGE BOSS AGAIN' : 'CHALLENGE BOSS',
                   ),
                   style: FilledButton.styleFrom(
                     backgroundColor: const Color(0xFFB45309),
@@ -338,10 +303,7 @@ class _RegionSelectionScreenState
               const SizedBox(height: 9),
               const Text(
                 'Win 10 normal battles to challenge this Boss.',
-                style: TextStyle(
-                  color: Colors.white54,
-                  fontSize: 11,
-                ),
+                style: TextStyle(color: Colors.white54, fontSize: 11),
               ),
             ],
           ],
@@ -357,10 +319,7 @@ class _RegionSelectionScreenState
       appBar: AppBar(
         title: const Text(
           'BATTLE REGIONS',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            letterSpacing: 2,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 2),
         ),
         centerTitle: true,
         backgroundColor: const Color(0xFF171329),
@@ -387,14 +346,10 @@ class _RegionSelectionScreenState
               const Text(
                 'Choose your destination, defeat enemies, '
                 'and challenge powerful regional Bosses.',
-                style: TextStyle(
-                  color: Colors.white70,
-                  height: 1.5,
-                ),
+                style: TextStyle(color: Colors.white70, height: 1.5),
               ),
               const SizedBox(height: 24),
-              for (final region in regions)
-                _buildRegionCard(region, player),
+              for (final region in regions) _buildRegionCard(region, player),
             ],
           );
         },

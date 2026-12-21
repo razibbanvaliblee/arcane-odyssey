@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../data/limited_event_data.dart';
@@ -10,8 +9,8 @@ import 'profile_screen.dart';
 import 'region_selection_screen.dart';
 import 'shop_screen.dart';
 import 'summon_screen.dart';
-import 'dart:async';
 
+import 'dart:async';
 
 import '../services/audio_service.dart';
 
@@ -33,8 +32,7 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen>
-    with WidgetsBindingObserver {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   int _selectedIndex = 0;
 
   final AudioService _audioService = AudioService();
@@ -101,9 +99,9 @@ class _HomeScreenState extends State<HomeScreen>
         context,
         MaterialPageRoute(
           builder: (context) => SummonScreen(
-  gameState: widget.gameState,
-  audioService: _audioService,
-),
+            gameState: widget.gameState,
+            audioService: _audioService,
+          ),
         ),
       );
       return;
@@ -120,6 +118,7 @@ class _HomeScreenState extends State<HomeScreen>
       MaterialPageRoute(
         builder: (context) => RegionSelectionScreen(
           gameState: widget.gameState,
+          audioService: _audioService,
         ),
       ),
     );
@@ -172,14 +171,11 @@ class _HomeScreenState extends State<HomeScreen>
                 selectedIndex: _selectedIndex,
                 onDestinationSelected: _onItemTapped,
                 labelType: NavigationRailLabelType.selected,
-                indicatorColor:
-                    const Color(0xFF8B5CF6).withValues(alpha: 0.25),
+                indicatorColor: const Color(0xFF8B5CF6).withValues(alpha: 0.25),
                 selectedIconTheme: const IconThemeData(
                   color: Color(0xFFB794F6),
                 ),
-                unselectedIconTheme: const IconThemeData(
-                  color: Colors.white70,
-                ),
+                unselectedIconTheme: const IconThemeData(color: Colors.white70),
                 selectedLabelTextStyle: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
@@ -231,29 +227,23 @@ class _HomeScreenState extends State<HomeScreen>
                   index: _selectedIndex == 5
                       ? 4
                       : _selectedIndex == 4
-                          ? 3
-                          : _selectedIndex == 3
-                              ? 2
-                              : _selectedIndex == 2
-                                  ? 1
-                                  : 0,
+                      ? 3
+                      : _selectedIndex == 3
+                      ? 2
+                      : _selectedIndex == 2
+                      ? 1
+                      : 0,
                   children: [
                     _buildHomeContent(player),
-                    InventoryScreen(
-                      gameState: widget.gameState,
-                    ),
-                    CollectionScreen(
-                      gameState: widget.gameState,
-                    ),
+                    InventoryScreen(gameState: widget.gameState),
+                    CollectionScreen(gameState: widget.gameState),
                     ProfileScreen(
-  gameState: widget.gameState,
-  username: widget.username,
-  onLogout: widget.onLogout,
-  audioService: _audioService,
-),
-                    ShopScreen(
                       gameState: widget.gameState,
+                      username: widget.username,
+                      onLogout: widget.onLogout,
+                      audioService: _audioService,
                     ),
+                    ShopScreen(gameState: widget.gameState),
                   ],
                 ),
               ),
@@ -279,12 +269,7 @@ class _HomeScreenState extends State<HomeScreen>
               Expanded(
                 flex: 5,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    24,
-                    24,
-                    12,
-                    24,
-                  ),
+                  padding: const EdgeInsets.fromLTRB(24, 24, 12, 24),
                   child: SingleChildScrollView(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -376,17 +361,10 @@ class _HomeScreenState extends State<HomeScreen>
               Expanded(
                 flex: 5,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    12,
-                    24,
-                    24,
-                    24,
-                  ),
+                  padding: const EdgeInsets.fromLTRB(12, 24, 24, 24),
                   child: Column(
                     children: [
-                      Expanded(
-                        child: _buildHeroSection(),
-                      ),
+                      Expanded(child: _buildHeroSection()),
                       const SizedBox(height: 18),
                       Row(
                         children: [
@@ -400,9 +378,9 @@ class _HomeScreenState extends State<HomeScreen>
                                   context,
                                   MaterialPageRoute(
                                     builder: (context) => SummonScreen(
-  gameState: widget.gameState,
-  audioService: _audioService,
-),
+                                      gameState: widget.gameState,
+                                      audioService: _audioService,
+                                    ),
                                   ),
                                 );
                               },
@@ -454,11 +432,7 @@ class _HomeScreenState extends State<HomeScreen>
               color: const Color(0xFFD6AD58).withValues(alpha: 0.55),
             ),
             gradient: const LinearGradient(
-              colors: [
-                Color(0xFF49316C),
-                Color(0xFF211735),
-                Color(0xFF151126),
-              ],
+              colors: [Color(0xFF49316C), Color(0xFF211735), Color(0xFF151126)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -483,12 +457,7 @@ class _HomeScreenState extends State<HomeScreen>
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  14,
-                  12,
-                  110,
-                  12,
-                ),
+                padding: const EdgeInsets.fromLTRB(14, 12, 110, 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -505,8 +474,8 @@ class _HomeScreenState extends State<HomeScreen>
                           isActive
                               ? 'LIMITED EVENT'
                               : isUpcoming
-                                  ? 'COMING SOON'
-                                  : 'EVENT ENDED',
+                              ? 'COMING SOON'
+                              : 'EVENT ENDED',
                           style: const TextStyle(
                             color: Color(0xFFFFD166),
                             fontSize: 9,
@@ -574,11 +543,7 @@ class _HomeScreenState extends State<HomeScreen>
           width: 1.2,
         ),
         gradient: const LinearGradient(
-          colors: [
-            Color(0xFF39205F),
-            Color(0xFF211735),
-            Color(0xFF100D20),
-          ],
+          colors: [Color(0xFF39205F), Color(0xFF211735), Color(0xFF100D20)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -694,11 +659,7 @@ class _HomeScreenState extends State<HomeScreen>
             left: 20,
             child: Row(
               children: [
-                Icon(
-                  Icons.auto_awesome,
-                  color: Color(0xFFFFD166),
-                  size: 15,
-                ),
+                Icon(Icons.auto_awesome, color: Color(0xFFFFD166), size: 15),
                 SizedBox(width: 7),
                 Text(
                   'ARCANE ODYSSEY',
@@ -747,9 +708,7 @@ class _HomeScreenState extends State<HomeScreen>
           shadowColor: color.withValues(alpha: 0.4),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
-            side: BorderSide(
-              color: Colors.white.withValues(alpha: 0.2),
-            ),
+            side: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
           ),
         ),
       ),
@@ -808,11 +767,7 @@ class _HomeScreenState extends State<HomeScreen>
         padding: const EdgeInsets.all(14),
         child: Row(
           children: [
-            const Icon(
-              Icons.card_giftcard,
-              color: Color(0xFFFFD166),
-              size: 28,
-            ),
+            const Icon(Icons.card_giftcard, color: Color(0xFFFFD166), size: 28),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
@@ -850,11 +805,7 @@ class _CurrencyInfo extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(
-          icon,
-          color: const Color(0xFFFFD166),
-          size: 27,
-        ),
+        Icon(icon, color: const Color(0xFFFFD166), size: 27),
         const SizedBox(width: 9),
         Expanded(
           child: Column(

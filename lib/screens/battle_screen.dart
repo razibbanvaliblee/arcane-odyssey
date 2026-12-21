@@ -1,5 +1,8 @@
+import 'dart:async';
 
 import 'package:flutter/material.dart';
+
+import '../services/audio_service.dart';
 
 import '../data/enemy_data.dart';
 import '../data/creature_skill_data.dart';
@@ -19,6 +22,7 @@ import '../widgets/skill_effect_animation.dart';
 class BattleScreen extends StatefulWidget {
   final List<BattleCreature> playerTeam;
   final GameStateService gameState;
+  final AudioService audioService;
   final String regionId;
   final bool isBoss;
 
@@ -26,6 +30,7 @@ class BattleScreen extends StatefulWidget {
     super.key,
     required this.playerTeam,
     required this.gameState,
+    required this.audioService,
     this.regionId = 'forest_outskirts',
     this.isBoss = false,
   });
@@ -55,8 +60,8 @@ class _BattleScreenState extends State<BattleScreen> {
   final Map<String, _SkillEffectData> _activeSkillEffects = {};
   int _skillEffectSequence = 0;
 
-  late final String _battleId =
-      DateTime.now().microsecondsSinceEpoch.toString();
+  late final String _battleId = DateTime.now().microsecondsSinceEpoch
+      .toString();
 
   @override
   void initState() {
@@ -64,10 +69,7 @@ class _BattleScreenState extends State<BattleScreen> {
 
     final enemyTeam = widget.isBoss
         ? _getBossEnemyTeam()
-        : EnemyData.getRandomEnemies(
-            2,
-            regionId: widget.regionId,
-          );
+        : EnemyData.getRandomEnemies(2, regionId: widget.regionId);
 
     _battle = BattleModel(
       playerTeam: List<BattleCreature>.from(widget.playerTeam),
@@ -85,19 +87,14 @@ class _BattleScreenState extends State<BattleScreen> {
     final boss = BossData.findByRegion(widget.regionId);
 
     if (boss == null) {
-      throw StateError(
-        'Boss untuk Region ${widget.regionId} tidak ditemukan.',
-      );
+      throw StateError('Boss untuk Region ${widget.regionId} tidak ditemukan.');
     }
 
     return [boss.creature];
   }
 
   BattleCreature? get _currentActor {
-    for (final creature in [
-      ..._battle.playerTeam,
-      ..._battle.enemyTeam,
-    ]) {
+    for (final creature in [..._battle.playerTeam, ..._battle.enemyTeam]) {
       if (creature.id == _battle.currentActorId) {
         return creature;
       }
@@ -110,9 +107,7 @@ class _BattleScreenState extends State<BattleScreen> {
     final actor = _currentActor;
     if (actor == null) return false;
 
-    return _battle.playerTeam.any(
-      (creature) => creature.id == actor.id,
-    );
+    return _battle.playerTeam.any((creature) => creature.id == actor.id);
   }
 
   Color _elementColor(String element) {
@@ -142,10 +137,7 @@ class _BattleScreenState extends State<BattleScreen> {
   // CREATURE CARD
   // ==========================================
 
-  bool _isSkillTargetable(
-    BattleCreature creature,
-    bool isEnemy,
-  ) {
+  bool _isSkillTargetable(BattleCreature creature, bool isEnemy) {
     final skill = _pendingSkill;
 
     if (skill == null || !creature.isAlive) return false;
@@ -160,158 +152,152 @@ class _BattleScreenState extends State<BattleScreen> {
     }
   }
 
-  
- 
-Widget _buildCreatureCard(
-  BattleCreature creature, {
-  required bool isEnemy,
-}) {
-  final hpPercentage = creature.hpPercentage;
-  final elementColor = _elementColor(creature.element);
-  final isCurrentActor = creature.id == _battle.currentActorId;
+  Widget _buildCreatureCard(BattleCreature creature, {required bool isEnemy}) {
+    final hpPercentage = creature.hpPercentage;
+    final elementColor = _elementColor(creature.element);
+    final isCurrentActor = creature.id == _battle.currentActorId;
 
-  final isSkillTarget = _isSkillTargetable(creature, isEnemy);
-  final isAttackTarget =
-      isEnemy && _selectingTarget && creature.isAlive;
-  final isTargetable = isSkillTarget || isAttackTarget;
+    final isSkillTarget = _isSkillTargetable(creature, isEnemy);
+    final isAttackTarget = isEnemy && _selectingTarget && creature.isAlive;
+    final isTargetable = isSkillTarget || isAttackTarget;
 
-  final skillEffect = _activeSkillEffects[creature.id];
+    final skillEffect = _activeSkillEffects[creature.id];
 
-  return SkillEffectAnimation(
-    element: skillEffect?.element ?? creature.element,
-    type: skillEffect?.type ?? SkillType.damage,
-    isUltimate: skillEffect?.isUltimate ?? false,
-    trigger: skillEffect?.trigger ?? 0,
-    child: BattleCardAnimation(
-      key: ValueKey(creature.id),
-      currentHp: creature.currentHp,
-      isAttacking: creature.id == _animatingAttackerId,
-      isEnemy: isEnemy,
-      child: GestureDetector(
-        onTap: isTargetable
-            ? () => _handleCreatureSelection(creature, isEnemy)
-            : null,
-        child: Container(
-          decoration: BoxDecoration(
-            color: const Color(0xFF211B38),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: isTargetable
-                  ? const Color(0xFFFFD166)
-                  : isCurrentActor
-                      ? const Color(0xFFFFD166)
-                      : isEnemy
-                          ? const Color(0xFFB94A55)
-                          : elementColor.withValues(alpha: 0.7),
-              width: isCurrentActor || isTargetable ? 2.5 : 1.3,
+    return SkillEffectAnimation(
+      element: skillEffect?.element ?? creature.element,
+      type: skillEffect?.type ?? SkillType.damage,
+      isUltimate: skillEffect?.isUltimate ?? false,
+      trigger: skillEffect?.trigger ?? 0,
+      child: BattleCardAnimation(
+        key: ValueKey(creature.id),
+        currentHp: creature.currentHp,
+        isAttacking: creature.id == _animatingAttackerId,
+        isEnemy: isEnemy,
+        child: GestureDetector(
+          onTap: isTargetable
+              ? () => _handleCreatureSelection(creature, isEnemy)
+              : null,
+          child: Container(
+            decoration: BoxDecoration(
+              color: const Color(0xFF211B38),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: isTargetable
+                    ? const Color(0xFFFFD166)
+                    : isCurrentActor
+                    ? const Color(0xFFFFD166)
+                    : isEnemy
+                    ? const Color(0xFFB94A55)
+                    : elementColor.withValues(alpha: 0.7),
+                width: isCurrentActor || isTargetable ? 2.5 : 1.3,
+              ),
             ),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // MAIN ARTWORK
-                Expanded(
-                  child: Container(
-                    width: double.infinity,
-                    color: const Color(0xFF100D1C),
-                    child: creature.imagePath.isNotEmpty
-                        ? Image.asset(
-                            creature.imagePath,
-                            fit: BoxFit.contain,
-                            errorBuilder: (context, error, stackTrace) {
-                              return _imagePlaceholder(isEnemy);
-                            },
-                          )
-                        : _imagePlaceholder(isEnemy),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // MAIN ARTWORK
+                  Expanded(
+                    child: Container(
+                      width: double.infinity,
+                      color: const Color(0xFF100D1C),
+                      child: creature.imagePath.isNotEmpty
+                          ? Image.asset(
+                              creature.imagePath,
+                              fit: BoxFit.contain,
+                              errorBuilder: (context, error, stackTrace) {
+                                return _imagePlaceholder(isEnemy);
+                              },
+                            )
+                          : _imagePlaceholder(isEnemy),
+                    ),
                   ),
-                ),
 
-                // COMPACT NAME AND HP SECTION
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 5,
-                    vertical: 5,
-                  ),
-                  color: const Color(0xFF171226),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        creature.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 10,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: LinearProgressIndicator(
-                          value: hpPercentage.clamp(0.0, 1.0),
-                          minHeight: 4,
-                          backgroundColor: Colors.white12,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            hpPercentage > 0.5
-                                ? const Color(0xFF66BB6A)
-                                : hpPercentage > 0.2
-                                    ? const Color(0xFFFFA726)
-                                    : const Color(0xFFEF5350),
-                          ),
-                        ),
-                      ),
-
-                      if (isCurrentActor || isTargetable || !creature.isAlive)
-                        const SizedBox(height: 3),
-
-                      if (isCurrentActor)
-                        const Text(
-                          'CURRENT TURN',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: Color(0xFFFFD166),
-                            fontWeight: FontWeight.bold,
-                            fontSize: 8,
-                          ),
-                        ),
-
-                      if (isTargetable)
+                  // COMPACT NAME AND HP SECTION
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: 5,
+                    ),
+                    color: const Color(0xFF171226),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
                         Text(
-                          isSkillTarget ? 'TAP TO SELECT' : 'TAP TO ATTACK',
+                          creature.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                            color: Color(0xFFFFD166),
+                            color: Colors.white,
                             fontWeight: FontWeight.bold,
-                            fontSize: 8,
+                            fontSize: 10,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: LinearProgressIndicator(
+                            value: hpPercentage.clamp(0.0, 1.0),
+                            minHeight: 4,
+                            backgroundColor: Colors.white12,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              hpPercentage > 0.5
+                                  ? const Color(0xFF66BB6A)
+                                  : hpPercentage > 0.2
+                                  ? const Color(0xFFFFA726)
+                                  : const Color(0xFFEF5350),
+                            ),
                           ),
                         ),
 
-                      if (!creature.isAlive)
-                        const Text(
-                          'DEFEATED',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: Colors.redAccent,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 8,
+                        if (isCurrentActor || isTargetable || !creature.isAlive)
+                          const SizedBox(height: 3),
+
+                        if (isCurrentActor)
+                          const Text(
+                            'CURRENT TURN',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Color(0xFFFFD166),
+                              fontWeight: FontWeight.bold,
+                              fontSize: 8,
+                            ),
                           ),
-                        ),
-                    ],
+
+                        if (isTargetable)
+                          Text(
+                            isSkillTarget ? 'TAP TO SELECT' : 'TAP TO ATTACK',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Color(0xFFFFD166),
+                              fontWeight: FontWeight.bold,
+                              fontSize: 8,
+                            ),
+                          ),
+
+                        if (!creature.isAlive)
+                          const Text(
+                            'DEFEATED',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Colors.redAccent,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 8,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   Widget _imagePlaceholder(bool isEnemy) {
     return Container(
@@ -330,88 +316,72 @@ Widget _buildCreatureCard(
   // TEAM SECTION
   // ==========================================
 
-  
-  
-Widget _buildTeamSection({
-  required String title,
-  required List<BattleCreature> creatures,
-  required bool isEnemy,
-}) {
-  final aliveCount = creatures.where((c) => c.isAlive).length;
+  Widget _buildTeamSection({
+    required String title,
+    required List<BattleCreature> creatures,
+    required bool isEnemy,
+  }) {
+    final aliveCount = creatures.where((c) => c.isAlive).length;
 
-  return Container(
-    padding: EdgeInsets.symmetric(
-      horizontal: isEnemy ? 10 : 7,
-      vertical: 7,
-    ),
-    decoration: BoxDecoration(
-      color: const Color(0xFF1D1830),
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(
-        color: isEnemy
-            ? const Color(0xFF71343F)
-            : const Color(0xFF493477),
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: isEnemy ? 10 : 7, vertical: 7),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1D1830),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isEnemy ? const Color(0xFF71343F) : const Color(0xFF493477),
+        ),
       ),
-    ),
-    child: Column(
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                title,
-                style: TextStyle(
-                  color: isEnemy
-                      ? const Color(0xFFFF8A80)
-                      : const Color(0xFFB39DDB),
-                  fontWeight: FontWeight.bold,
-                  fontSize: 11,
-                  letterSpacing: 1,
-                ),
-              ),
-            ),
-            Text(
-              '$aliveCount/${creatures.length} ALIVE',
-              style: const TextStyle(
-                color: Colors.white54,
-                fontSize: 9,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 5),
-        Expanded(
-          child: creatures.length == 1 && isEnemy
-              ? Center(
-                  child: SizedBox(
-                   width: 330,
-                    child: _buildCreatureCard(
-                      creatures.first,
-                      isEnemy: true,
-                    ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    color: isEnemy
+                        ? const Color(0xFFFF8A80)
+                        : const Color(0xFFB39DDB),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 11,
+                    letterSpacing: 1,
                   ),
-                )
-              : Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: creatures.map((creature) {
-                    return Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: isEnemy ? 6 : 3,
-                        ),
-                        child: _buildCreatureCard(
-                          creature,
-                          isEnemy: isEnemy,
-                        ),
-                      ),
-                    );
-                  }).toList(),
                 ),
-        ),
-      ],
-    ),
-  );
-}
+              ),
+              Text(
+                '$aliveCount/${creatures.length} ALIVE',
+                style: const TextStyle(color: Colors.white54, fontSize: 9),
+              ),
+            ],
+          ),
+          const SizedBox(height: 5),
+          Expanded(
+            child: creatures.length == 1 && isEnemy
+                ? Center(
+                    child: SizedBox(
+                      width: 330,
+                      child: _buildCreatureCard(creatures.first, isEnemy: true),
+                    ),
+                  )
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: creatures.map((creature) {
+                      return Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: isEnemy ? 6 : 3,
+                          ),
+                          child: _buildCreatureCard(creature, isEnemy: isEnemy),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
 
   // ==========================================
   // TURN ORDER
@@ -449,8 +419,7 @@ Widget _buildTeamSection({
                 (item) => item.id == creature.id,
               );
 
-              final isCurrent =
-                  creature.id == _battle.currentActorId;
+              final isCurrent = creature.id == _battle.currentActorId;
 
               return Container(
                 padding: const EdgeInsets.symmetric(
@@ -461,8 +430,8 @@ Widget _buildTeamSection({
                   color: isCurrent
                       ? const Color(0xFF806021)
                       : isPlayer
-                          ? const Color(0xFF493477)
-                          : const Color(0xFF71343F),
+                      ? const Color(0xFF493477)
+                      : const Color(0xFF71343F),
                   borderRadius: BorderRadius.circular(20),
                   border: isCurrent
                       ? Border.all(color: const Color(0xFFFFD166))
@@ -487,10 +456,7 @@ Widget _buildTeamSection({
   // SKILL SELECTION
   // ==========================================
 
-  String? _getValidationTarget(
-    BattleSkill skill,
-    BattleCreature actor,
-  ) {
+  String? _getValidationTarget(BattleSkill skill, BattleCreature actor) {
     switch (skill.target) {
       case SkillTarget.singleEnemy:
         return _battle.livingEnemyTeam.firstOrNull?.id;
@@ -533,8 +499,7 @@ Widget _buildTeamSection({
       return;
     }
 
-    final skills =
-        CreatureSkillData.getSkillsForCreature(actor.id);
+    final skills = CreatureSkillData.getSkillsForCreature(actor.id);
 
     final availableEssence = widget.gameState.player.essence;
 
@@ -543,9 +508,7 @@ Widget _buildTeamSection({
       backgroundColor: const Color(0xFF211B38),
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(22),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
       builder: (sheetContext) {
         return SafeArea(
@@ -578,10 +541,7 @@ Widget _buildTeamSection({
                 Text(
                   '$availableEssence Essence Available',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white60,
-                    fontSize: 12,
-                  ),
+                  style: const TextStyle(color: Colors.white60, fontSize: 12),
                 ),
                 const SizedBox(height: 18),
                 if (skills.isEmpty)
@@ -627,14 +587,9 @@ Widget _buildTeamSection({
         ? actor.ultimateCooldown
         : actor.signatureCooldown;
 
-    final enoughEssence =
-        availableEssence >= skill.essenceCost;
+    final enoughEssence = availableEssence >= skill.essenceCost;
 
-    final canUse = _canSelectSkill(
-      skill,
-      actor,
-      availableEssence,
-    );
+    final canUse = _canSelectSkill(skill, actor, availableEssence);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -642,20 +597,13 @@ Widget _buildTeamSection({
         color: const Color(0xFF302747),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: canUse
-              ? const Color(0xFFFFD166)
-              : Colors.white12,
+          color: canUse ? const Color(0xFFFFD166) : Colors.white12,
         ),
       ),
       child: ListTile(
         enabled: canUse,
-        onTap: canUse
-            ? () => _selectSkill(skill, sheetContext)
-            : null,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 8,
-        ),
+        onTap: canUse ? () => _selectSkill(skill, sheetContext) : null,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         title: Text(
           skill.name,
           style: const TextStyle(
@@ -670,10 +618,7 @@ Widget _buildTeamSection({
             children: [
               Text(
                 skill.description,
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 12,
-                ),
+                style: const TextStyle(color: Colors.white70, fontSize: 12),
               ),
               const SizedBox(height: 8),
               Text(
@@ -681,9 +626,7 @@ Widget _buildTeamSection({
                 ' • ${skill.essenceCost} Essence'
                 ' • Cooldown: $cooldown',
                 style: TextStyle(
-                  color: canUse
-                      ? const Color(0xFFFFD166)
-                      : Colors.white38,
+                  color: canUse ? const Color(0xFFFFD166) : Colors.white38,
                   fontSize: 10,
                   fontWeight: FontWeight.bold,
                 ),
@@ -693,10 +636,7 @@ Widget _buildTeamSection({
                   padding: EdgeInsets.only(top: 4),
                   child: Text(
                     'Essence tidak mencukupi',
-                    style: TextStyle(
-                      color: Colors.redAccent,
-                      fontSize: 11,
-                    ),
+                    style: TextStyle(color: Colors.redAccent, fontSize: 11),
                   ),
                 ),
               if (cooldown > 0)
@@ -704,10 +644,7 @@ Widget _buildTeamSection({
                   padding: EdgeInsets.only(top: 4),
                   child: Text(
                     'Skill sedang cooldown',
-                    style: TextStyle(
-                      color: Colors.orangeAccent,
-                      fontSize: 11,
-                    ),
+                    style: TextStyle(color: Colors.orangeAccent, fontSize: 11),
                   ),
                 ),
             ],
@@ -715,9 +652,7 @@ Widget _buildTeamSection({
         ),
         trailing: Icon(
           canUse ? Icons.check_circle : Icons.lock_clock,
-          color: canUse
-              ? const Color(0xFFFFD166)
-              : Colors.white30,
+          color: canUse ? const Color(0xFFFFD166) : Colors.white30,
         ),
       ),
     );
@@ -758,10 +693,7 @@ Widget _buildTeamSection({
       return;
     }
 
-    await _executeSkill(
-      skill: skill,
-      targetId: actor.id,
-    );
+    await _executeSkill(skill: skill, targetId: actor.id);
   }
 
   // ==========================================
@@ -769,25 +701,22 @@ Widget _buildTeamSection({
   // ==========================================
 
   Widget _buildAutoBattleControl() {
-  if (_battle.isFinished) {
-    return const SizedBox.shrink();
-  }
+    if (_battle.isFinished) {
+      return const SizedBox.shrink();
+    }
 
-  return IconButton(
-    tooltip: _isAutoBattle ? 'Stop Auto Battle' : 'Start Auto Battle',
-    onPressed: _isProcessingAction ? null : _toggleAutoBattle,
-    icon: Icon(
-      _isAutoBattle ? Icons.stop_circle : Icons.play_circle,
-      color: _isAutoBattle ? Colors.redAccent : Colors.greenAccent,
-      size: 28,
-    ),
-    padding: EdgeInsets.zero,
-    constraints: const BoxConstraints(
-      minWidth: 36,
-      minHeight: 36,
-    ),
-  );
-}
+    return IconButton(
+      tooltip: _isAutoBattle ? 'Stop Auto Battle' : 'Start Auto Battle',
+      onPressed: _isProcessingAction ? null : _toggleAutoBattle,
+      icon: Icon(
+        _isAutoBattle ? Icons.stop_circle : Icons.play_circle,
+        color: _isAutoBattle ? Colors.redAccent : Colors.greenAccent,
+        size: 28,
+      ),
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+    );
+  }
 
   Future<void> _toggleAutoBattle() async {
     if (_battle.isFinished || _isProcessingAction) return;
@@ -857,8 +786,8 @@ Widget _buildTeamSection({
             selectingSkill
                 ? 'SELECT SKILL TARGET'
                 : _selectingTarget
-                    ? 'SELECT YOUR TARGET'
-                    : '${_currentActor!.name.toUpperCase()} - YOUR TURN',
+                ? 'SELECT YOUR TARGET'
+                : '${_currentActor!.name.toUpperCase()} - YOUR TURN',
             style: const TextStyle(
               color: Color(0xFFFFD166),
               fontWeight: FontWeight.bold,
@@ -872,11 +801,7 @@ Widget _buildTeamSection({
               padding: EdgeInsets.symmetric(vertical: 12),
               child: Column(
                 children: [
-                  Icon(
-                    Icons.auto_awesome,
-                    color: Color(0xFFFFD166),
-                    size: 30,
-                  ),
+                  Icon(Icons.auto_awesome, color: Color(0xFFFFD166), size: 30),
                   SizedBox(height: 8),
                   Text(
                     'AUTO BATTLE ACTIVE',
@@ -891,10 +816,7 @@ Widget _buildTeamSection({
                   Text(
                     'Your creatures are fighting automatically.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Colors.white60,
-                      fontSize: 10,
-                    ),
+                    style: TextStyle(color: Colors.white60, fontSize: 10),
                   ),
                 ],
               ),
@@ -995,10 +917,7 @@ Widget _buildTeamSection({
             const SizedBox(height: 5),
             Text(
               label,
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 10,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 10),
             ),
           ],
         ),
@@ -1016,14 +935,10 @@ Widget _buildTeamSection({
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: victory
-            ? const Color(0xFF285B43)
-            : const Color(0xFF71343F),
+        color: victory ? const Color(0xFF285B43) : const Color(0xFF71343F),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: victory
-              ? const Color(0xFF66BB6A)
-              : const Color(0xFFEF5350),
+          color: victory ? const Color(0xFF66BB6A) : const Color(0xFFEF5350),
         ),
       ),
       child: Column(
@@ -1071,9 +986,7 @@ Widget _buildTeamSection({
               decoration: BoxDecoration(
                 color: const Color(0xFF171329),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: const Color(0xFFFFD166),
-                ),
+                border: Border.all(color: const Color(0xFFFFD166)),
               ),
               child: Column(
                 children: [
@@ -1128,10 +1041,7 @@ Widget _buildTeamSection({
                             onPressed: _rewardClaimStarted
                                 ? null
                                 : _processVictoryReward,
-                            icon: const Icon(
-                              Icons.refresh,
-                              size: 17,
-                            ),
+                            icon: const Icon(Icons.refresh, size: 17),
                             label: const Text(
                               'RETRY REWARD',
                               style: TextStyle(
@@ -1140,11 +1050,9 @@ Widget _buildTeamSection({
                               ),
                             ),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor:
-                                  const Color(0xFFB7791F),
+                              backgroundColor: const Color(0xFFB7791F),
                               foregroundColor: Colors.white,
-                              disabledBackgroundColor:
-                                  Colors.white10,
+                              disabledBackgroundColor: Colors.white10,
                             ),
                           ),
                         ),
@@ -1167,10 +1075,7 @@ Widget _buildTeamSection({
               icon: const Icon(Icons.home, size: 17),
               label: const Text(
                 'BACK TO HOME',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 11,
-                ),
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF493477),
@@ -1193,10 +1098,7 @@ Widget _buildTeamSection({
     required Color color,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        vertical: 10,
-        horizontal: 5,
-      ),
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 5),
       decoration: BoxDecoration(
         color: const Color(0xFF302747),
         borderRadius: BorderRadius.circular(10),
@@ -1257,20 +1159,14 @@ Widget _buildTeamSection({
           if (logs.isEmpty)
             const Text(
               'The battle has begun...',
-              style: TextStyle(
-                color: Colors.white54,
-                fontSize: 11,
-              ),
+              style: TextStyle(color: Colors.white54, fontSize: 11),
             ),
           ...logs.map(
             (log) => Padding(
               padding: const EdgeInsets.only(bottom: 5),
               child: Text(
                 '• $log',
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 11,
-                ),
+                style: const TextStyle(color: Colors.white70, fontSize: 11),
               ),
             ),
           ),
@@ -1287,19 +1183,14 @@ Widget _buildTeamSection({
     BattleCreature target,
     bool isEnemy,
   ) async {
-    if (_isProcessingAction ||
-        _isAutoBattle ||
-        !_isPlayerTurn) {
+    if (_isProcessingAction || _isAutoBattle || !_isPlayerTurn) {
       return;
     }
 
     if (_pendingSkill != null) {
       if (!_isSkillTargetable(target, isEnemy)) return;
 
-      await _executeSkill(
-        skill: _pendingSkill!,
-        targetId: target.id,
-      );
+      await _executeSkill(skill: _pendingSkill!, targetId: target.id);
       return;
     }
 
@@ -1328,19 +1219,14 @@ Widget _buildTeamSection({
 
     if (identical(updatedBattle, _battle)) return;
 
-    await _completePlayerAction(
-      updatedBattle,
-      attackerId: actor.id,
-    );
+    await _completePlayerAction(updatedBattle, attackerId: actor.id);
   }
 
   Future<void> _executeSkill({
     required BattleSkill skill,
     required String targetId,
   }) async {
-    if (!_isPlayerTurn ||
-        _isProcessingAction ||
-        _isAutoBattle) {
+    if (!_isPlayerTurn || _isProcessingAction || _isAutoBattle) {
       return;
     }
 
@@ -1385,9 +1271,7 @@ Widget _buildTeamSection({
       }
 
       if (skill.essenceCost > 0) {
-        final spent = await widget.gameState.spendEssence(
-          skill.essenceCost,
-        );
+        final spent = await widget.gameState.spendEssence(skill.essenceCost);
 
         if (!spent) {
           _showMessage('Essence tidak mencukupi.');
@@ -1418,9 +1302,7 @@ Widget _buildTeamSection({
   }
 
   Future<void> _defend() async {
-    if (!_isPlayerTurn ||
-        _isProcessingAction ||
-        _isAutoBattle) {
+    if (!_isPlayerTurn || _isProcessingAction || _isAutoBattle) {
       return;
     }
 
@@ -1487,11 +1369,24 @@ Widget _buildTeamSection({
   }) async {
     if (!mounted) return;
 
-    final previousCreatures = [
-      ..._battle.playerTeam,
-      ..._battle.enemyTeam,
-    ];
+    // Battle SFX untuk serangan biasa.
+    if (attackerId != null && usedSkill == null) {
+      final isPlayerAttack = _battle.playerTeam.any(
+        (creature) => creature.id == attackerId,
+      );
 
+      final isEnemyAttack = _battle.enemyTeam.any(
+        (creature) => creature.id == attackerId,
+      );
+
+      if (isPlayerAttack) {
+        unawaited(widget.audioService.playSfx('audio/sfx/attack.mp3'));
+      } else if (isEnemyAttack) {
+        unawaited(widget.audioService.playSfx('audio/sfx/enemy_attack.mp3'));
+      }
+    }
+
+    final previousCreatures = [..._battle.playerTeam, ..._battle.enemyTeam];
     final updatedCreatures = [
       ...updatedBattle.playerTeam,
       ...updatedBattle.enemyTeam,
@@ -1522,9 +1417,7 @@ Widget _buildTeamSection({
           .map((creature) => creature.id)
           .toSet();
 
-      final enemyIds = _battle.enemyTeam
-          .map((creature) => creature.id)
-          .toSet();
+      final enemyIds = _battle.enemyTeam.map((creature) => creature.id).toSet();
 
       final targetIds = <String>{};
 
@@ -1537,15 +1430,11 @@ Widget _buildTeamSection({
           break;
 
         case SkillTarget.allEnemies:
-          targetIds.addAll(
-            casterIsPlayer ? enemyIds : playerIds,
-          );
+          targetIds.addAll(casterIsPlayer ? enemyIds : playerIds);
           break;
 
         case SkillTarget.allAllies:
-          targetIds.addAll(
-            casterIsPlayer ? playerIds : enemyIds,
-          );
+          targetIds.addAll(casterIsPlayer ? playerIds : enemyIds);
           break;
 
         case SkillTarget.self:
@@ -1577,13 +1466,15 @@ Widget _buildTeamSection({
     });
 
     final animationDuration = usedSkill == null
-        ? (hasHpChanged ? 700 : attackerId != null ? 250 : 0)
+        ? (hasHpChanged
+              ? 700
+              : attackerId != null
+              ? 250
+              : 0)
         : (usedSkill.essenceCost > 0 ? 1550 : 1150);
 
     if (animationDuration > 0) {
-      await Future.delayed(
-        Duration(milliseconds: animationDuration),
-      );
+      await Future.delayed(Duration(milliseconds: animationDuration));
     }
 
     if (!mounted) return;
@@ -1633,8 +1524,7 @@ Widget _buildTeamSection({
           claimSucceeded = true;
         } else {
           setState(() {
-            _rewardError =
-                'Reward could not be claimed. Please try again.';
+            _rewardError = 'Reward could not be claimed. Please try again.';
           });
         }
       } else {
@@ -1647,8 +1537,7 @@ Widget _buildTeamSection({
           _regionProgressRecorded = true;
         }
 
-        final reward =
-            await widget.gameState.claimNormalBattleReward(
+        final reward = await widget.gameState.claimNormalBattleReward(
           battleId: _battleId,
           regionId: widget.regionId,
         );
@@ -1664,8 +1553,7 @@ Widget _buildTeamSection({
           claimSucceeded = true;
         } else {
           setState(() {
-            _rewardError =
-                'Reward could not be claimed. Please try again.';
+            _rewardError = 'Reward could not be claimed. Please try again.';
           });
         }
       }
@@ -1689,10 +1577,7 @@ Widget _buildTeamSection({
     if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        duration: const Duration(seconds: 2),
-      ),
+      SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
     );
   }
 
@@ -1708,9 +1593,7 @@ Widget _buildTeamSection({
         // --------------------------------------
 
         if (!_isPlayerTurn) {
-          await Future.delayed(
-            const Duration(milliseconds: 800),
-          );
+          await Future.delayed(const Duration(milliseconds: 800));
 
           if (!mounted || _battle.isFinished) break;
 
@@ -1721,9 +1604,7 @@ Widget _buildTeamSection({
           BattleModel updatedBattle = _battle;
 
           if (widget.isBoss) {
-            final boss = BossData.findByRegion(
-              widget.regionId,
-            );
+            final boss = BossData.findByRegion(widget.regionId);
 
             if (boss == null) {
               throw StateError(
@@ -1753,9 +1634,7 @@ Widget _buildTeamSection({
 
             if (targets.isEmpty) break;
 
-            targets.sort(
-              (a, b) => a.currentHp.compareTo(b.currentHp),
-            );
+            targets.sort((a, b) => a.currentHp.compareTo(b.currentHp));
 
             final target = targets.first;
 
@@ -1770,10 +1649,7 @@ Widget _buildTeamSection({
 
           if (!mounted) break;
 
-          await _animateAndAdvanceTurn(
-            updatedBattle,
-            attackerId: actor.id,
-          );
+          await _animateAndAdvanceTurn(updatedBattle, attackerId: actor.id);
 
           await _processVictoryReward();
 
@@ -1792,9 +1668,7 @@ Widget _buildTeamSection({
 
         if (actor == null || !actor.isAlive) break;
 
-        await Future.delayed(
-          const Duration(milliseconds: 500),
-        );
+        await Future.delayed(const Duration(milliseconds: 500));
 
         if (!mounted || _battle.isFinished) break;
 
@@ -1808,8 +1682,7 @@ Widget _buildTeamSection({
           break;
         }
 
-        final availableEssence =
-            widget.gameState.player.essence;
+        final availableEssence = widget.gameState.player.essence;
 
         final decision = AutoBattleService.chooseAction(
           battle: _battle,
@@ -1913,112 +1786,110 @@ Widget _buildTeamSection({
   // BUILD
   // ==========================================
 
- @override
-Widget build(BuildContext context) {
-  final screenHeight = MediaQuery.sizeOf(context).height;
+  @override
+  Widget build(BuildContext context) {
+    final screenHeight = MediaQuery.sizeOf(context).height;
 
-  return Scaffold(
-    backgroundColor: const Color(0xFF100D1B),
-    body: SafeArea(
-      child: Column(
-        children: [
-          // HEADER
-          SizedBox(
-            height: 42,
-            child: Row(
-              children: [
-                IconButton(
-                  icon: const Icon(
-                    Icons.arrow_back,
-                    color: Colors.white,
-                  ),
-                  onPressed: () => Navigator.pop(context),
-                ),
-                _buildAutoBattleControl(),
-                const Spacer(),
-                Text(
-                  'ROUND ${_battle.turnNumber}',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Text(
-                  'ESSENCE ${widget.gameState.player.essence}',
-                  style: const TextStyle(
-                    color: Colors.deepPurpleAccent,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(width: 12),
-              ],
-            ),
-          ),
-
-          // ARENA + BATTLE CONTROLS
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 10,
-                vertical: 6,
-              ),
-              child: Column(
+    return Scaffold(
+      backgroundColor: const Color(0xFF100D1B),
+      body: SafeArea(
+        child: Column(
+          children: [
+            // HEADER
+            SizedBox(
+              height: 42,
+              child: Row(
                 children: [
-                  SizedBox(
-  height: screenHeight * (widget.isBoss ? 0.46 : 0.36),
-  child: _buildTeamSection(
-    title: 'ENEMY TEAM',
-    creatures: _battle.enemyTeam,
-    isEnemy: true,
-  ),
-),
-
-                  const SizedBox(height: 18),
-
-                  const Text(
-  'VS',
-  style: TextStyle(
-    color: Colors.amber,
-    fontSize: 13,
-    fontWeight: FontWeight.bold,
-  ),
-),
-
-                  const SizedBox(height: 8),
-
-                  SizedBox(
-  height: screenHeight * 0.40,
-  child: _buildTeamSection(
-    title: 'YOUR TEAM',
-    creatures: _battle.playerTeam,
-    isEnemy: false,
-  ),
-),
-
-                  const SizedBox(height: 14),
-
-                  _buildTurnOrder(),
-
-                  const SizedBox(height: 12),
-
-                  _buildActionMenu(),
-
-                  const SizedBox(height: 12),
-
-                  _buildBattleLogs(),
-
-                  const SizedBox(height: 20),
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                  _buildAutoBattleControl(),
+                  const Spacer(),
+                  Text(
+                    'ROUND ${_battle.turnNumber}',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Text(
+                    'ESSENCE ${widget.gameState.player.essence}',
+                    style: const TextStyle(
+                      color: Colors.deepPurpleAccent,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
                 ],
               ),
             ),
-          ),
-        ],
+
+            // ARENA + BATTLE CONTROLS
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                child: Column(
+                  children: [
+                    SizedBox(
+                      height: screenHeight * (widget.isBoss ? 0.46 : 0.36),
+                      child: _buildTeamSection(
+                        title: 'ENEMY TEAM',
+                        creatures: _battle.enemyTeam,
+                        isEnemy: true,
+                      ),
+                    ),
+
+                    const SizedBox(height: 18),
+
+                    const Text(
+                      'VS',
+                      style: TextStyle(
+                        color: Colors.amber,
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    SizedBox(
+                      height: screenHeight * 0.40,
+                      child: _buildTeamSection(
+                        title: 'YOUR TEAM',
+                        creatures: _battle.playerTeam,
+                        isEnemy: false,
+                      ),
+                    ),
+
+                    const SizedBox(height: 14),
+
+                    _buildTurnOrder(),
+
+                    const SizedBox(height: 12),
+
+                    _buildActionMenu(),
+
+                    const SizedBox(height: 12),
+
+                    _buildBattleLogs(),
+
+                    const SizedBox(height: 20),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
-}
+
 class _SkillEffectData {
   final String element;
   final SkillType type;
