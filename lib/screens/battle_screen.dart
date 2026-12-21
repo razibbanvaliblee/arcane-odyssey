@@ -48,6 +48,7 @@ class _BattleScreenState extends State<BattleScreen> {
   String? _rewardError;
 
   bool _rewardClaimStarted = false;
+  bool _victorySfxPlayed = false;
   bool _regionProgressRecorded = false;
   bool _selectingTarget = false;
   bool _isProcessingAction = false;
@@ -1517,6 +1518,12 @@ if (hasHpRestored) {
     }
 
     _rewardClaimStarted = true;
+
+    // Victory SFX hanya diputar sekali untuk setiap BattleScreen.
+    if (!_victorySfxPlayed) {
+      _victorySfxPlayed = true;
+    unawaited(widget.audioService.playSfx('audio/sfx/victory.mp3'));
+    }
 
     if (mounted) {
       setState(() {
