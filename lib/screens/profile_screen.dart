@@ -2,6 +2,8 @@
 import 'package:flutter/material.dart';
 
 import '../data/item_data.dart';
+import '../data/limited_creature_data.dart';
+import '../data/limited_event_data.dart';
 import '../services/game_state_service.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -20,6 +22,9 @@ class ProfileScreen extends StatelessWidget {
   static const Color _cardColor = Color(0xFF211B38);
   static const Color _purple = Color(0xFF8B5CF6);
   static const Color _gold = Color(0xFFFFD166);
+  static const Color _green = Color(0xFF66BB6A);
+  static const Color _blue = Color(0xFF42A5F5);
+  static const Color _orange = Color(0xFFFFA726);
 
   String _formatDate(DateTime date) {
     final localDate = date.toLocal();
@@ -39,22 +44,22 @@ class ProfileScreen extends StatelessWidget {
       builder: (dialogContext) {
         return AlertDialog(
           backgroundColor: _cardColor,
-          title: const Text('Logout'),
+          title: const Text(
+            'Logout',
+            style: TextStyle(color: Colors.white),
+          ),
           content: const Text(
             'Apakah kamu yakin ingin keluar dari akun ini?\n\n'
             'Progress permainan akan disimpan.',
+            style: TextStyle(color: Colors.white70),
           ),
           actions: [
             TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext, false);
-              },
+              onPressed: () => Navigator.pop(dialogContext, false),
               child: const Text('CANCEL'),
             ),
             FilledButton(
-              onPressed: () {
-                Navigator.pop(dialogContext, true);
-              },
+              onPressed: () => Navigator.pop(dialogContext, true),
               style: FilledButton.styleFrom(
                 backgroundColor: Colors.redAccent,
               ),
@@ -77,7 +82,13 @@ class ProfileScreen extends StatelessWidget {
       builder: (context, child) {
         final player = gameState.player;
 
-        final ownedCreatures = ItemData.creatures
+        final allCreatures = [
+          ...ItemData.creatures,
+          ...LimitedCreatureData.creatures.map((item) => item.creature),
+          ...LimitedEventData.ancientGodsCreatures,
+        ];
+
+        final ownedCreatures = allCreatures
             .where(
               (creature) =>
                   (player.creatureCollection[creature.id] ?? 0) > 0,
@@ -89,11 +100,21 @@ class ProfileScreen extends StatelessWidget {
           (total, count) => total + count,
         );
 
-        final totalAvailable = ItemData.creatures.length;
+        final totalAvailable = allCreatures.length;
 
         final collectionProgress = totalAvailable == 0
             ? 0.0
             : (ownedCreatures / totalAvailable).clamp(0.0, 1.0);
+
+        final totalRegionWins = player.regionWins.values.fold<int>(
+          0,
+          (total, wins) => total + wins,
+        );
+
+        final totalEventSummons = player.eventSummons.values.fold<int>(
+          0,
+          (total, summons) => total + summons,
+        );
 
         return Scaffold(
           backgroundColor: _background,
@@ -103,8 +124,9 @@ class ProfileScreen extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  // LEFT PANEL: SUMMONER IDENTITY
                   Expanded(
-                    flex: 4,
+                    flex: 3,
                     child: SingleChildScrollView(
                       child: Column(
                         children: [
@@ -136,92 +158,100 @@ class ProfileScreen extends StatelessWidget {
                           const SizedBox(height: 12),
                           _buildLastActiveCard(player.lastActive),
                           const SizedBox(height: 12),
-                          SizedBox(
-                            width: double.infinity,
-                            child: OutlinedButton.icon(
-                              onPressed: () => _confirmLogout(context),
-                              icon: const Icon(Icons.logout),
-                              label: const Text('LOGOUT'),
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: Colors.redAccent,
-                                side: const BorderSide(
-                                  color: Colors.redAccent,
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 14,
-                                ),
-                              ),
-                            ),
-                          ),
+                          _buildLogoutButton(context),
                         ],
                       ),
                     ),
                   ),
-                  const SizedBox(width: 16),
+
+                  const SizedBox(width: 18),
+
+                  // RIGHT PANEL: SCROLLABLE STATISTICS
                   Expanded(
-                    flex: 6,
+                    flex: 7,
                     child: SingleChildScrollView(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'SUMMONER STATISTICS',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1.5,
-                              color: _gold,
-                            ),
+                          _buildSectionHeader(
+                            'SUMMONER DASHBOARD',
+                            'Your journey through the world of Aetherion',
+                            Icons.dashboard,
                           ),
-                          const SizedBox(height: 12),
-                          Row(
+                          const SizedBox(height: 16),
+
+                          _buildSectionTitle('ADVENTURE STATISTICS'),
+                          const SizedBox(height: 10),
+
+                          GridView.count(
+                            crossAxisCount: 3,
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            crossAxisSpacing: 10,
+                            mainAxisSpacing: 10,
+                            childAspectRatio: 2.1,
                             children: [
-                              Expanded(
-                                child: _buildStatCard(
-                                  icon: Icons.auto_awesome,
-                                  label: 'Total Summons',
-                                  value: player.totalSummons,
-                                  color: _purple,
-                                ),
+                              _buildStatCard(
+                                icon: Icons.auto_awesome,
+                                label: 'Total Summons',
+                                value: player.totalSummons,
+                                color: _purple,
                               ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: _buildStatCard(
-                                  icon: Icons.pets,
-                                  label: 'Total Creatures',
-                                  value: totalOwned,
-                                  color: _gold,
-                                ),
+                              _buildStatCard(
+                                icon: Icons.pets,
+                                label: 'Total Creatures',
+                                value: totalOwned,
+                                color: _gold,
                               ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: _buildStatCard(
-                                  icon: Icons.collections,
-                                  label: 'Unique Creatures',
-                                  value: ownedCreatures,
-                                  color: const Color(0xFF66BB6A),
-                                ),
+                              _buildStatCard(
+                                icon: Icons.collections,
+                                label: 'Unique Creatures',
+                                value: ownedCreatures,
+                                color: _green,
+                              ),
+                              _buildStatCard(
+                                icon: Icons.flag,
+                                label: 'Region Wins',
+                                value: totalRegionWins,
+                                color: _blue,
+                              ),
+                              _buildStatCard(
+                                icon: Icons.lock_open,
+                                label: 'Regions Unlocked',
+                                value: player.unlockedRegions.length,
+                                color: _green,
+                              ),
+                              _buildStatCard(
+                                icon: Icons.workspace_premium,
+                                label: 'Bosses Defeated',
+                                value: player.clearedBosses.length,
+                                color: _orange,
                               ),
                             ],
                           ),
-                          const SizedBox(height: 18),
+
+                          const SizedBox(height: 10),
+
+                          _buildEventSummonCard(totalEventSummons),
+
+                          const SizedBox(height: 20),
+
+                          _buildSectionTitle('CREATURE COLLECTION'),
+                          const SizedBox(height: 10),
+
                           _buildCollectionCard(
                             owned: ownedCreatures,
                             total: totalAvailable,
                             progress: collectionProgress,
                           ),
-                          const SizedBox(height: 18),
-                          const Text(
-                            'SUMMON PROGRESS',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1.5,
-                              color: _gold,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
+
+                          const SizedBox(height: 20),
+
+                          _buildSectionTitle('SUMMON PROGRESS'),
+                          const SizedBox(height: 10),
+
                           Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Expanded(
                                 child: _buildProgressCard(
@@ -232,22 +262,24 @@ class ProfileScreen extends StatelessWidget {
                                   color: const Color(0xFFAB47BC),
                                 ),
                               ),
-                              const SizedBox(width: 12),
+                              const SizedBox(width: 10),
                               Expanded(
                                 child: _buildProgressCard(
                                   icon: Icons.workspace_premium,
                                   title: 'Legendary Pity',
                                   value: player.legendaryPity,
                                   maximum: 500,
-                                  color: const Color(0xFFFFA726),
+                                  color: _orange,
                                 ),
                               ),
-                              const SizedBox(width: 12),
+                              const SizedBox(width: 10),
                               Expanded(
                                 child: _buildLuckCard(player.luckLevel),
                               ),
                             ],
                           ),
+
+                          const SizedBox(height: 20),
                         ],
                       ),
                     ),
@@ -266,53 +298,66 @@ class ProfileScreen extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(
         horizontal: 16,
-        vertical: 22,
+        vertical: 24,
       ),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         gradient: const LinearGradient(
           colors: [
-            Color(0xFF452477),
-            Color(0xFF211735),
+            Color(0xFF58318C),
+            Color(0xFF302047),
             Color(0xFF211B38),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         border: Border.all(
-          color: _purple.withValues(alpha: 0.55),
+          color: _purple.withValues(alpha: 0.6),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: _purple.withValues(alpha: 0.12),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: Column(
         children: [
           Container(
-            width: 82,
-            height: 82,
+            width: 90,
+            height: 90,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: _purple.withValues(alpha: 0.2),
+              color: _purple.withValues(alpha: 0.25),
               border: Border.all(
                 color: _gold,
-                width: 2,
+                width: 2.5,
               ),
+              boxShadow: [
+                BoxShadow(
+                  color: _gold.withValues(alpha: 0.15),
+                  blurRadius: 18,
+                ),
+              ],
             ),
             child: const Icon(
               Icons.person,
-              size: 48,
+              size: 52,
               color: _gold,
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           const Text(
             'SUMMONER',
             style: TextStyle(
-              color: Colors.white60,
+              color: _gold,
               fontSize: 11,
               letterSpacing: 3,
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text(
             playerName,
             textAlign: TextAlign.center,
@@ -321,6 +366,7 @@ class ProfileScreen extends StatelessWidget {
             style: const TextStyle(
               fontSize: 23,
               fontWeight: FontWeight.bold,
+              color: Colors.white,
             ),
           ),
           const SizedBox(height: 8),
@@ -332,30 +378,45 @@ class ProfileScreen extends StatelessWidget {
               fontSize: 12,
             ),
           ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 6,
+            ),
+            decoration: BoxDecoration(
+              color: _gold.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: _gold.withValues(alpha: 0.4),
+              ),
+            ),
+            child: const Text(
+              '✦  ETERNAL SUMMONER  ✦',
+              style: TextStyle(
+                color: _gold,
+                fontSize: 9,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 1,
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
 
   Widget _buildAccountCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: _cardColor,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: _purple.withValues(alpha: 0.3),
-        ),
-      ),
+    return _panel(
+      padding: const EdgeInsets.all(14),
       child: Row(
         children: [
           const Icon(
             Icons.account_circle,
             color: _purple,
-            size: 25,
+            size: 28,
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -363,12 +424,13 @@ class ProfileScreen extends StatelessWidget {
                 const Text(
                   'ACCOUNT',
                   style: TextStyle(
-                    color: Colors.white60,
+                    color: Colors.white54,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
+                    letterSpacing: 1,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 5),
                 Text(
                   '@$username',
                   maxLines: 1,
@@ -376,6 +438,7 @@ class ProfileScreen extends StatelessWidget {
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
+                    color: Colors.white,
                   ),
                 ),
               ],
@@ -394,7 +457,7 @@ class ProfileScreen extends StatelessWidget {
   }) {
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: 10,
+        horizontal: 8,
         vertical: 14,
       ),
       decoration: BoxDecoration(
@@ -406,13 +469,13 @@ class ProfileScreen extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Icon(icon, color: color, size: 25),
-          const SizedBox(height: 7),
+          Icon(icon, color: color, size: 24),
+          const SizedBox(height: 8),
           Text(
             label,
             style: const TextStyle(
-              color: Colors.white60,
-              fontSize: 10,
+              color: Colors.white54,
+              fontSize: 9,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -422,8 +485,9 @@ class ProfileScreen extends StatelessWidget {
             child: Text(
               value.toString(),
               style: const TextStyle(
-                fontSize: 18,
+                fontSize: 17,
                 fontWeight: FontWeight.bold,
+                color: Colors.white,
               ),
             ),
           ),
@@ -433,41 +497,143 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Widget _buildLastActiveCard(DateTime lastActive) {
-    return Container(
-      width: double.infinity,
+    return _panel(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: _cardColor,
-        borderRadius: BorderRadius.circular(14),
-      ),
       child: Column(
         children: [
           const Icon(
             Icons.access_time,
             color: _gold,
-            size: 25,
+            size: 24,
           ),
           const SizedBox(height: 8),
           const Text(
             'LAST ACTIVE',
             style: TextStyle(
-              color: Colors.white60,
+              color: Colors.white54,
               fontSize: 10,
               fontWeight: FontWeight.bold,
               letterSpacing: 1,
             ),
           ),
-          const SizedBox(height: 5),
+          const SizedBox(height: 6),
           Text(
             _formatDate(lastActive),
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontSize: 12,
+              fontSize: 11,
               fontWeight: FontWeight.w600,
+              color: Colors.white,
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildLogoutButton(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton.icon(
+        onPressed: () => _confirmLogout(context),
+        icon: const Icon(Icons.logout, size: 18),
+        label: const Text(
+          'LOGOUT',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            letterSpacing: 1,
+          ),
+        ),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: Colors.redAccent,
+          side: const BorderSide(color: Colors.redAccent),
+          padding: const EdgeInsets.symmetric(vertical: 15),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSectionHeader(
+    String title,
+    String subtitle,
+    IconData icon,
+  ) {
+    return _panel(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 18,
+        vertical: 16,
+      ),
+      borderColor: _purple.withValues(alpha: 0.4),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: _purple.withValues(alpha: 0.18),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(
+              icon,
+              color: _gold,
+              size: 24,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    color: Colors.white54,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSectionTitle(String title) {
+    return Row(
+      children: [
+        Container(
+          width: 4,
+          height: 17,
+          decoration: BoxDecoration(
+            color: _gold,
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ),
+        const SizedBox(width: 9),
+        Text(
+          title,
+          style: const TextStyle(
+            color: _gold,
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 1.3,
+          ),
+        ),
+      ],
     );
   }
 
@@ -478,7 +644,10 @@ class ProfileScreen extends StatelessWidget {
     required Color color,
   }) {
     return Container(
-      padding: const EdgeInsets.all(13),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 12,
+        vertical: 10,
+      ),
       decoration: BoxDecoration(
         color: _cardColor,
         borderRadius: BorderRadius.circular(14),
@@ -488,31 +657,93 @@ class ProfileScreen extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(icon, color: color, size: 27),
+          Icon(icon, color: color, size: 25),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  value.toString(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    value.toString(),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 19,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
+                const SizedBox(height: 3),
                 Text(
                   label,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: Colors.white60,
+                    color: Colors.white54,
                     fontSize: 10,
                   ),
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEventSummonCard(int totalEventSummons) {
+    return _panel(
+      padding: const EdgeInsets.all(15),
+      borderColor: _orange.withValues(alpha: 0.3),
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: _orange.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Icon(
+              Icons.event,
+              color: _orange,
+              size: 23,
+            ),
+          ),
+          const SizedBox(width: 13),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'LIMITED EVENT SUMMONS',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 11,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  'Total summons from limited events',
+                  style: TextStyle(
+                    color: Colors.white54,
+                    fontSize: 10,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            totalEventSummons.toString(),
+            style: const TextStyle(
+              color: _orange,
+              fontWeight: FontWeight.bold,
+              fontSize: 22,
             ),
           ),
         ],
@@ -525,16 +756,9 @@ class ProfileScreen extends StatelessWidget {
     required int total,
     required double progress,
   }) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: _cardColor,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: _purple.withValues(alpha: 0.35),
-        ),
-      ),
+    return _panel(
+      padding: const EdgeInsets.all(17),
+      borderColor: _purple.withValues(alpha: 0.35),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -543,12 +767,13 @@ class ProfileScreen extends StatelessWidget {
               Icon(
                 Icons.menu_book,
                 color: _gold,
-                size: 21,
+                size: 22,
               ),
-              SizedBox(width: 9),
+              SizedBox(width: 10),
               Text(
-                'CREATURE COLLECTION',
+                'AETHERION BESTIARY',
                 style: TextStyle(
+                  color: Colors.white,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 1,
                   fontSize: 12,
@@ -556,7 +781,7 @@ class ProfileScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -572,7 +797,7 @@ class ProfileScreen extends StatelessWidget {
                 style: const TextStyle(
                   color: _gold,
                   fontWeight: FontWeight.bold,
-                  fontSize: 14,
+                  fontSize: 15,
                 ),
               ),
             ],
@@ -582,9 +807,17 @@ class ProfileScreen extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
             child: LinearProgressIndicator(
               value: progress,
-              minHeight: 10,
+              minHeight: 11,
               backgroundColor: Colors.white12,
               valueColor: const AlwaysStoppedAnimation<Color>(_purple),
+            ),
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            'Collect creatures from Normal Summon and Limited Events.',
+            style: TextStyle(
+              color: Colors.white38,
+              fontSize: 10,
             ),
           ),
         ],
@@ -613,22 +846,27 @@ class ProfileScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: color, size: 24),
+          Icon(icon, color: color, size: 23),
           const SizedBox(height: 9),
           Text(
             title,
             style: const TextStyle(
               color: Colors.white70,
-              fontSize: 11,
+              fontSize: 10,
               fontWeight: FontWeight.bold,
             ),
           ),
           const SizedBox(height: 5),
-          Text(
-            '$value / $maximum',
-            style: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.bold,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              '$value / $maximum',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
           const SizedBox(height: 9),
@@ -662,23 +900,28 @@ class ProfileScreen extends StatelessWidget {
           const Icon(
             Icons.casino,
             color: _gold,
-            size: 24,
+            size: 23,
           ),
           const SizedBox(height: 9),
           const Text(
             'Luck Level',
             style: TextStyle(
               color: Colors.white70,
-              fontSize: 11,
+              fontSize: 10,
               fontWeight: FontWeight.bold,
             ),
           ),
           const SizedBox(height: 5),
-          Text(
-            'Lv. $luckLevel',
-            style: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.bold,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              'Lv. $luckLevel',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
           const SizedBox(height: 9),
@@ -691,6 +934,25 @@ class ProfileScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _panel({
+    required Widget child,
+    EdgeInsetsGeometry padding = const EdgeInsets.all(12),
+    Color? borderColor,
+  }) {
+    return Container(
+      width: double.infinity,
+      padding: padding,
+      decoration: BoxDecoration(
+        color: _cardColor,
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(
+          color: borderColor ?? Colors.white.withValues(alpha: 0.06),
+        ),
+      ),
+      child: child,
     );
   }
 }
