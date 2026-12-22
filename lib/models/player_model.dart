@@ -11,6 +11,10 @@ class Player {
   final List<String> savedLineup;
   final DateTime lastActive;
 
+  // Creature Level & EXP progression.
+  final Map<String, int> creatureLevels;
+  final Map<String, int> creatureExp;
+
   // Battle Regions progression.
   final Map<String, int> regionWins;
   final List<String> unlockedRegions;
@@ -32,6 +36,8 @@ class Player {
     this.creatureCollection = const {},
     this.savedLineup = const [],
     required this.lastActive,
+    this.creatureLevels = const {},
+    this.creatureExp = const {},
     this.regionWins = const {},
     this.unlockedRegions = const ['forest_outskirts'],
     this.clearedBosses = const [],
@@ -51,6 +57,8 @@ class Player {
     Map<String, int>? creatureCollection,
     List<String>? savedLineup,
     DateTime? lastActive,
+    Map<String, int>? creatureLevels,
+    Map<String, int>? creatureExp,
     Map<String, int>? regionWins,
     List<String>? unlockedRegions,
     List<String>? clearedBosses,
@@ -66,10 +74,11 @@ class Player {
       epicPity: epicPity ?? this.epicPity,
       legendaryPity: legendaryPity ?? this.legendaryPity,
       luckLevel: luckLevel ?? this.luckLevel,
-      creatureCollection:
-          creatureCollection ?? this.creatureCollection,
+      creatureCollection: creatureCollection ?? this.creatureCollection,
       savedLineup: savedLineup ?? this.savedLineup,
       lastActive: lastActive ?? this.lastActive,
+      creatureLevels: creatureLevels ?? this.creatureLevels,
+      creatureExp: creatureExp ?? this.creatureExp,
       regionWins: regionWins ?? this.regionWins,
       unlockedRegions: unlockedRegions ?? this.unlockedRegions,
       clearedBosses: clearedBosses ?? this.clearedBosses,
@@ -91,6 +100,8 @@ class Player {
       'creatureCollection': creatureCollection,
       'savedLineup': savedLineup,
       'lastActive': lastActive.toIso8601String(),
+      'creatureLevels': creatureLevels,
+      'creatureExp': creatureExp,
       'regionWins': regionWins,
       'unlockedRegions': unlockedRegions,
       'clearedBosses': clearedBosses,
@@ -115,6 +126,8 @@ class Player {
           Map<String, int>.from(json['creatureCollection'] ?? {}),
       savedLineup: List<String>.from(json['savedLineup'] ?? []),
       lastActive: DateTime.parse(json['lastActive']),
+      creatureLevels: _parseIntMap(json['creatureLevels']),
+      creatureExp: _parseIntMap(json['creatureExp']),
       regionWins: rawRegionWins is Map
           ? rawRegionWins.map(
               (key, value) => MapEntry(
@@ -126,9 +139,7 @@ class Player {
       unlockedRegions: List<String>.from(
         json['unlockedRegions'] ?? ['forest_outskirts'],
       ),
-      clearedBosses: List<String>.from(
-        json['clearedBosses'] ?? [],
-      ),
+      clearedBosses: List<String>.from(json['clearedBosses'] ?? []),
       eventTickets: (json['eventTickets'] as num?)?.toInt() ?? 0,
       eventTokens: _parseIntMap(json['eventTokens']),
       eventSummons: _parseIntMap(json['eventSummons']),
