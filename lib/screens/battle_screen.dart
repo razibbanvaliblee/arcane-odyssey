@@ -155,35 +155,35 @@ class _BattleScreenState extends State<BattleScreen> {
     }
   }
 
-String _getBossPhaseImage(BattleCreature creature) {
-  final boss = BossData.findByRegion(widget.regionId);
+  String _getBossPhaseImage(BattleCreature creature) {
+    final boss = BossData.findByRegion(widget.regionId);
 
-  if (boss == null ||
-    boss.id != creature.id ||
-    boss.id != 'boss_cursed_001') {
-  return creature.imagePath;
-}
-
-  final storedPhaseNumber = _battle.bossPhaseNumbers[creature.id];
-
-  final phase = storedPhaseNumber == null
-      ? boss.getPhaseForHp(creature.currentHp)
-      : boss.phases.firstWhere(
-          (phase) => phase.phaseNumber == storedPhaseNumber,
-          orElse: () => boss.getPhaseForHp(creature.currentHp),
-        );
-
-  switch (phase.phaseNumber) {
-    case 1:
-      return 'assets/images/enemies/eternal_reaper_phase_1.png';
-    case 2:
-      return 'assets/images/enemies/eternal_reaper_phase_2.png';
-    case 3:
-      return 'assets/images/enemies/eternal_reaper_phase_3.png';
-    default:
+    if (boss == null ||
+        boss.id != creature.id ||
+        boss.id != 'boss_cursed_001') {
       return creature.imagePath;
+    }
+
+    final storedPhaseNumber = _battle.bossPhaseNumbers[creature.id];
+
+    final phase = storedPhaseNumber == null
+        ? boss.getPhaseForHp(creature.currentHp)
+        : boss.phases.firstWhere(
+            (phase) => phase.phaseNumber == storedPhaseNumber,
+            orElse: () => boss.getPhaseForHp(creature.currentHp),
+          );
+
+    switch (phase.phaseNumber) {
+      case 1:
+        return 'assets/images/enemies/eternal_reaper_phase_1.png';
+      case 2:
+        return 'assets/images/enemies/eternal_reaper_phase_2.png';
+      case 3:
+        return 'assets/images/enemies/eternal_reaper_phase_3.png';
+      default:
+        return creature.imagePath;
+    }
   }
-}
 
   Widget _buildCreatureCard(BattleCreature creature, {required bool isEnemy}) {
     final hpPercentage = creature.hpPercentage;
@@ -196,8 +196,8 @@ String _getBossPhaseImage(BattleCreature creature) {
 
     final skillEffect = _activeSkillEffects[creature.id];
     final displayImagePath = widget.isBoss && isEnemy
-    ? _getBossPhaseImage(creature)
-    : creature.imagePath;
+        ? _getBossPhaseImage(creature)
+        : creature.imagePath;
 
     return SkillEffectAnimation(
       element: skillEffect?.element ?? creature.element,
@@ -233,22 +233,22 @@ String _getBossPhaseImage(BattleCreature creature) {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                 // MAIN ARTWORK
-Expanded(
-  child: Container(
-    width: double.infinity,
-    color: const Color(0xFF100D1C),
-    child: displayImagePath.isNotEmpty
-        ? Image.asset(
-            displayImagePath,
-            fit: BoxFit.contain,
-            errorBuilder: (context, error, stackTrace) {
-              return _imagePlaceholder(isEnemy);
-            },
-          )
-        : _imagePlaceholder(isEnemy),
-  ),
-),
+                  // MAIN ARTWORK
+                  Expanded(
+                    child: Container(
+                      width: double.infinity,
+                      color: const Color(0xFF100D1C),
+                      child: displayImagePath.isNotEmpty
+                          ? Image.asset(
+                              displayImagePath,
+                              fit: BoxFit.contain,
+                              errorBuilder: (context, error, stackTrace) {
+                                return _imagePlaceholder(isEnemy);
+                              },
+                            )
+                          : _imagePlaceholder(isEnemy),
+                    ),
+                  ),
 
                   // COMPACT NAME AND HP SECTION
                   Container(
@@ -1036,24 +1036,76 @@ Expanded(
                     ),
                   ),
                   const SizedBox(height: 10),
+
                   if (_battleReward != null)
-                    Row(
+                    Column(
                       children: [
-                        Expanded(
-                          child: _buildRewardItem(
-                            icon: Icons.monetization_on,
-                            amount: '+${_battleReward!.gold}',
-                            label: 'GOLD',
-                            color: const Color(0xFFFFD166),
-                          ),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _buildRewardItem(
+                                icon: Icons.monetization_on,
+                                amount: '+${_battleReward!.gold}',
+                                label: 'GOLD',
+                                color: const Color(0xFFFFD166),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: _buildRewardItem(
+                                icon: Icons.auto_awesome,
+                                amount: '+${_battleReward!.essence}',
+                                label: 'ESSENCE',
+                                color: Colors.lightBlueAccent,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: _buildRewardItem(
+                                icon: Icons.trending_up,
+                                amount: '+${_battleReward!.exp}',
+                                label: 'EXP',
+                                color: const Color(0xFF69F0AE),
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: _buildRewardItem(
-                            icon: Icons.auto_awesome,
-                            amount: '+${_battleReward!.essence}',
-                            label: 'ESSENCE',
-                            color: Colors.lightBlueAccent,
+                        const SizedBox(height: 12),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 9,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF203B35),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: const Color(0xFF69F0AE)
+                                  .withValues(alpha: 0.35),
+                            ),
+                          ),
+                          child: const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.groups,
+                                size: 16,
+                                color: Color(0xFF69F0AE),
+                              ),
+                              SizedBox(width: 7),
+                              Flexible(
+                                child: Text(
+                                  'All 4 team creatures received EXP!',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: Color(0xFF69F0AE),
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
@@ -1406,26 +1458,26 @@ Expanded(
     if (!mounted) return;
 
     // Battle SFX untuk serangan biasa.
-if (attackerId != null && usedSkill == null) {
-  final isPlayerAttack = _battle.playerTeam.any(
-    (creature) => creature.id == attackerId,
-  );
+    if (attackerId != null && usedSkill == null) {
+      final isPlayerAttack = _battle.playerTeam.any(
+        (creature) => creature.id == attackerId,
+      );
 
-  final isEnemyAttack = _battle.enemyTeam.any(
-    (creature) => creature.id == attackerId,
-  );
+      final isEnemyAttack = _battle.enemyTeam.any(
+        (creature) => creature.id == attackerId,
+      );
 
-  if (isPlayerAttack) {
-    unawaited(widget.audioService.playSfx('audio/sfx/attack.mp3'));
-  } else if (isEnemyAttack) {
-    unawaited(widget.audioService.playSfx('audio/sfx/enemy_attack.mp3'));
-  }
-}
+      if (isPlayerAttack) {
+        unawaited(widget.audioService.playSfx('audio/sfx/attack.mp3'));
+      } else if (isEnemyAttack) {
+        unawaited(widget.audioService.playSfx('audio/sfx/enemy_attack.mp3'));
+      }
+    }
 
-// Battle SFX untuk penggunaan skill (Signature dan Ultimate).
-if (usedSkill != null) {
-  unawaited(widget.audioService.playSfx('audio/sfx/skill.mp3'));
-}
+    // Battle SFX untuk penggunaan skill (Signature dan Ultimate).
+    if (usedSkill != null) {
+      unawaited(widget.audioService.playSfx('audio/sfx/skill.mp3'));
+    }
 
     final previousCreatures = [..._battle.playerTeam, ..._battle.enemyTeam];
     final updatedCreatures = [
@@ -1442,20 +1494,21 @@ if (usedSkill != null) {
       return previous.currentHp != updated.currentHp;
     });
 
-// Battle SFX untuk skill Heal yang benar-benar memulihkan HP.
-final hasHpRestored = usedSkill?.type == SkillType.heal &&
-    updatedCreatures.any((updated) {
-      final previous = previousCreatures.firstWhere(
-        (creature) => creature.id == updated.id,
-        orElse: () => updated,
-      );
+    // Battle SFX untuk skill Heal yang benar-benar memulihkan HP.
+    final hasHpRestored =
+        usedSkill?.type == SkillType.heal &&
+        updatedCreatures.any((updated) {
+          final previous = previousCreatures.firstWhere(
+            (creature) => creature.id == updated.id,
+            orElse: () => updated,
+          );
 
-      return updated.currentHp > previous.currentHp;
-    });
+          return updated.currentHp > previous.currentHp;
+        });
 
-if (hasHpRestored) {
-  unawaited(widget.audioService.playSfx('audio/sfx/heal.mp3'));
-}
+    if (hasHpRestored) {
+      unawaited(widget.audioService.playSfx('audio/sfx/heal.mp3'));
+    }
 
     final nextSkillEffects = <String, _SkillEffectData>{};
 
@@ -1535,36 +1588,33 @@ if (hasHpRestored) {
 
     if (!mounted) return;
 
-// Periksa transisi fase boss hanya setelah aksi pemain.
-final isPlayerAction = attackerId != null &&
-    _battle.playerTeam.any(
-      (creature) => creature.id == attackerId,
-    );
+    // Periksa transisi fase boss hanya setelah aksi pemain.
+    final isPlayerAction =
+        attackerId != null &&
+        _battle.playerTeam.any((creature) => creature.id == attackerId);
 
-if (widget.isBoss && isPlayerAction) {
-  final boss = BossData.findByRegion(widget.regionId);
+    if (widget.isBoss && isPlayerAction) {
+      final boss = BossData.findByRegion(widget.regionId);
 
-  if (boss != null) {
-    final transition = BossPhaseService.checkTransition(
-      battle: _battle,
-      bossId: boss.id,
-    );
+      if (boss != null) {
+        final transition = BossPhaseService.checkTransition(
+          battle: _battle,
+          bossId: boss.id,
+        );
 
-    if (transition.transitioned) {
-      _battle = transition.battle;
+        if (transition.transitioned) {
+          _battle = transition.battle;
 
-      unawaited(
-        widget.audioService.playSfx('audio/sfx/heal.mp3'),
-      );
+          unawaited(widget.audioService.playSfx('audio/sfx/heal.mp3'));
+        }
+      }
     }
-  }
-}
 
-setState(() {
-  _battle = BattleTurnManager.nextTurn(_battle);
-  _animatingAttackerId = null;
-  _activeSkillEffects.clear();
-});
+    setState(() {
+      _battle = BattleTurnManager.nextTurn(_battle);
+      _animatingAttackerId = null;
+      _activeSkillEffects.clear();
+    });
 
     _playDefeatSfxIfNeeded();
   }
@@ -1593,7 +1643,7 @@ setState(() {
     // Victory SFX hanya diputar sekali untuk setiap BattleScreen.
     if (!_victorySfxPlayed) {
       _victorySfxPlayed = true;
-    unawaited(widget.audioService.playSfx('audio/sfx/victory.mp3'));
+      unawaited(widget.audioService.playSfx('audio/sfx/victory.mp3'));
     }
 
     if (mounted) {
@@ -1609,6 +1659,9 @@ setState(() {
         final reward = await widget.gameState.claimBossReward(
           battleId: _battleId,
           regionId: widget.regionId,
+          creatureIds: _battle.playerTeam
+              .map((creature) => creature.id)
+              .toList(),
         );
 
         if (!mounted) return;
@@ -1638,6 +1691,9 @@ setState(() {
         final reward = await widget.gameState.claimNormalBattleReward(
           battleId: _battleId,
           regionId: widget.regionId,
+          creatureIds: _battle.playerTeam
+              .map((creature) => creature.id)
+              .toList(),
         );
 
         if (!mounted) return;
@@ -1934,15 +1990,15 @@ setState(() {
                 child: Column(
                   children: [
                     SizedBox(
-  height: screenHeight * (widget.isBoss ? 0.40 : 0.34),
-  child: _buildTeamSection(
-    title: 'ENEMY TEAM',
-    creatures: _battle.enemyTeam,
-    isEnemy: true,
-  ),
-),
+                      height: screenHeight * (widget.isBoss ? 0.40 : 0.34),
+                      child: _buildTeamSection(
+                        title: 'ENEMY TEAM',
+                        creatures: _battle.enemyTeam,
+                        isEnemy: true,
+                      ),
+                    ),
 
-const SizedBox(height: 8),
+                    const SizedBox(height: 8),
 
                     const Text(
                       'VS',
@@ -1956,15 +2012,15 @@ const SizedBox(height: 8),
                     const SizedBox(height: 8),
 
                     SizedBox(
-  height: screenHeight * 0.48,
-  child: _buildTeamSection(
-    title: 'YOUR TEAM',
-    creatures: _battle.playerTeam,
-    isEnemy: false,
-  ),
-),
+                      height: screenHeight * 0.48,
+                      child: _buildTeamSection(
+                        title: 'YOUR TEAM',
+                        creatures: _battle.playerTeam,
+                        isEnemy: false,
+                      ),
+                    ),
 
-const SizedBox(height: 10),
+                    const SizedBox(height: 10),
 
                     _buildTurnOrder(),
 

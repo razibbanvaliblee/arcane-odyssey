@@ -15,6 +15,7 @@ import 'limited_summon_service.dart';
 import 'battle_reward_service.dart';
 import 'shop_service.dart';
 import 'region_progress_service.dart';
+import 'creature_progression_service.dart';
 
 class GameStateService extends ChangeNotifier {
   Player _player;
@@ -53,7 +54,6 @@ class GameStateService extends ChangeNotifier {
   /// Menyimpan lineup battle pemain.
   Future<void> saveLineup(List<String> creatureIds) async {
     if (creatureIds.length != 4) return;
-
     if (creatureIds.toSet().length != 4) return;
 
     final updatedPlayer = _player.copyWith(
@@ -119,7 +119,6 @@ class GameStateService extends ChangeNotifier {
     return result;
   }
 
-
   /// Menukar Event Token dengan creature dari Exchange Shop.
   Future<void> exchangeEventReward(
     LimitedEvent event,
@@ -153,7 +152,6 @@ class GameStateService extends ChangeNotifier {
   }
 
   /// Mengklaim paket Gold atau Essence dari Arcane Shop.
-  /// Klaim dapat dilakukan tanpa batas.
   Future<void> claimShopPackage(
     ShopPackage package,
   ) async {
@@ -215,8 +213,8 @@ class GameStateService extends ChangeNotifier {
 
   /// Mencatat kemenangan Boss pertama kali.
   ///
-  /// Fungsi ini dipertahankan untuk kompatibilitas.
-  /// Klaim reward Boss sudah menangani pencatatan First Clear.
+  /// Dipertahankan untuk kompatibilitas.
+  /// Klaim reward Boss juga menangani pencatatan First Clear.
   Future<bool> recordRegionBossClear({
     required String regionId,
   }) async {
@@ -241,13 +239,61 @@ class GameStateService extends ChangeNotifier {
     return true;
   }
 
+  /// Memberikan EXP kepada empat creature yang mengikuti battle.
+  ///
+  /// Level dan EXP disimpan berdasarkan Creature ID.
+  /// Duplicate creature dengan ID sama berbagi progression.
+  Player _applyCreatureExp({
+    required Player player,
+    required List<String> creatureIds,
+    required int gainedExp,
+  }) {
+    final levels = Map<String, int>.from(player.creatureLevels);
+    final expMap = Map<String, int>.from(player.creatureExp);
+
+    for (final creatureId in creatureIds.toSet()) {
+      final result = CreatureProgressionService.addExp(
+        currentLevel: levels[creatureId] ?? 1,
+        currentExp: expMap[creatureId] ?? 0,
+        gainedExp: gainedExp,
+      );
+
+      levels[creatureId] = result.level;
+      expMap[creatureId] = result.exp;
+    }
+
+    return player.copyWith(
+      creatureLevels: levels,
+      creatureExp: expMap,
+    );
+  }
+
+  /// Memastikan empat creature yang mengikuti battle valid dan dimiliki.
+  bool _hasValidBattleTeam(List<String> creatureIds) {
+    if (creatureIds.length != 4 ||
+        creatureIds.toSet().length != 4) {
+      return false;
+    }
+
+    for (final creatureId in creatureIds) {
+      if (creatureId.trim().isEmpty ||
+          (_player.creatureCollection[creatureId] ?? 0) <= 0) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
   /// Mengklaim reward kemenangan Boss.
   ///
-  /// First Clear membuka Region berikutnya dan memberikan
-  /// reward tetap. Repeat Clear memberikan reward random.
+  /// First Clear membuka Region berikutnya dan memberikan reward tetap.
+  /// Repeat Clear memberikan reward random.
+  /// Empat anggota tim mendapatkan EXP penuh.
   Future<BattleReward?> claimBossReward({
     required String battleId,
     required String regionId,
+    required List<String> creatureIds,
   }) async {
     if (battleId.trim().isEmpty ||
         _claimedBattleIds.contains(battleId) ||
@@ -255,21 +301,21 @@ class GameStateService extends ChangeNotifier {
       return null;
     }
 
+    if (!_hasValidBattleTeam(creatureIds)) {
+      return null;
+    }
+
     final region = RegionData.findById(regionId);
 
     if (region == null ||
-        !_regionProgressService.isBossUnlocked(
-          _player,
-          region,
-        )) {
+        !_regionProgressService.isBossUnlocked(_player, region)) {
       return null;
     }
 
     _processingBattleIds.add(battleId);
 
     try {
-      final isFirstClear =
-          !_regionProgressService.isBossCleared(
+      final isFirstClear = !_regionProgressService.isBossCleared(
         _player,
         region,
       );
@@ -295,12 +341,17 @@ class GameStateService extends ChangeNotifier {
               regionId: regionId,
             );
 
-      final rewardedPlayer = updatedPlayer.copyWith(
+      updatedPlayer = updatedPlayer.copyWith(
         gold: updatedPlayer.gold + reward.gold,
         essence: updatedPlayer.essence + reward.essence,
       );
 
-      // Simpan dahulu sebelum memperbarui state.
+      final rewardedPlayer = _applyCreatureExp(
+        player: updatedPlayer,
+        creatureIds: creatureIds,
+        gainedExp: reward.exp,
+      );
+
       await _saveService.savePlayer(rewardedPlayer);
 
       _player = rewardedPlayer;
@@ -315,13 +366,19 @@ class GameStateService extends ChangeNotifier {
   }
 
   /// Mengklaim reward kemenangan Normal Battle.
+  /// Empat anggota tim mendapatkan EXP penuh.
   Future<BattleReward?> claimNormalBattleReward({
     required String battleId,
     required String regionId,
+    required List<String> creatureIds,
   }) async {
     if (battleId.trim().isEmpty ||
         _claimedBattleIds.contains(battleId) ||
         _processingBattleIds.contains(battleId)) {
+      return null;
+    }
+
+    if (!_hasValidBattleTeam(creatureIds)) {
       return null;
     }
 
@@ -335,12 +392,17 @@ class GameStateService extends ChangeNotifier {
       final reward =
           _battleRewardService.generateNormalBattleReward(regionId);
 
-      final rewardedPlayer = _player.copyWith(
+      final updatedPlayer = _player.copyWith(
         gold: _player.gold + reward.gold,
         essence: _player.essence + reward.essence,
       );
 
-      // Simpan dahulu sebelum memperbarui state.
+      final rewardedPlayer = _applyCreatureExp(
+        player: updatedPlayer,
+        creatureIds: creatureIds,
+        gainedExp: reward.exp,
+      );
+
       await _saveService.savePlayer(rewardedPlayer);
 
       _player = rewardedPlayer;
@@ -357,10 +419,12 @@ class GameStateService extends ChangeNotifier {
   /// Backward compatibility untuk klaim reward Forest Outskirts.
   Future<BattleReward?> claimForestOutskirtsReward({
     required String battleId,
+    required List<String> creatureIds,
   }) {
     return claimNormalBattleReward(
       battleId: battleId,
       regionId: 'forest_outskirts',
+      creatureIds: creatureIds,
     );
   }
 

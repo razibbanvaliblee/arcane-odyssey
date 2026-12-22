@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../data/item_data.dart';
@@ -9,7 +8,6 @@ import '../services/game_state_service.dart';
 import '../data/limited_creature_data.dart';
 import '../data/limited_event_data.dart';
 import '../widgets/creature_role_icons.dart';
-
 
 class TeamSelectionScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -22,8 +20,7 @@ class TeamSelectionScreen extends StatefulWidget {
   });
 
   @override
-  State<TeamSelectionScreen> createState() =>
-      _TeamSelectionScreenState();
+  State<TeamSelectionScreen> createState() => _TeamSelectionScreenState();
 }
 
 class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
@@ -45,9 +42,7 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
 
     // Hanya pilih creature yang masih dimiliki.
     _selectedIds.addAll(
-      savedLineup
-          .where((id) => ownedIds.contains(id))
-          .take(maxTeamSize),
+      savedLineup.where((id) => ownedIds.contains(id)).take(maxTeamSize),
     );
   }
 
@@ -73,33 +68,31 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
   }
 
   List<Creature> _getOwnedCreatures() {
-  final collection = widget.gameState.player.creatureCollection;
+    final collection = widget.gameState.player.creatureCollection;
 
-  // Gabungkan creature reguler, Limited Shop, dan Ancient Gods Event.
-  final allCreatures = [
-    ...ItemData.creatures,
-    ...LimitedCreatureData.creatures.map(
-      (limited) => limited.creature,
-    ),
-    ...LimitedEventData.ancientGodsCreatures,
-  ];
+    // Gabungkan creature reguler, Limited Shop, dan Ancient Gods Event.
+    final allCreatures = [
+      ...ItemData.creatures,
+      ...LimitedCreatureData.creatures.map((limited) => limited.creature),
+      ...LimitedEventData.ancientGodsCreatures,
+    ];
 
-  final creatures = allCreatures
-      .where((creature) => (collection[creature.id] ?? 0) > 0)
-      .toList();
+    final creatures = allCreatures
+        .where((creature) => (collection[creature.id] ?? 0) > 0)
+        .toList();
 
-  creatures.sort((a, b) {
-    final rarityComparison = b.rarity.index.compareTo(a.rarity.index);
+    creatures.sort((a, b) {
+      final rarityComparison = b.rarity.index.compareTo(a.rarity.index);
 
-    if (rarityComparison != 0) {
-      return rarityComparison;
-    }
+      if (rarityComparison != 0) {
+        return rarityComparison;
+      }
 
-    return b.power.compareTo(a.power);
-  });
+      return b.power.compareTo(a.power);
+    });
 
-  return creatures;
-}
+    return creatures;
+  }
 
   void _toggleCreature(Creature creature) {
     setState(() {
@@ -122,17 +115,17 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
     });
   }
 
-    Future<void> _confirmTeam(List<Creature> ownedCreatures) async {
+  Future<void> _confirmTeam(List<Creature> ownedCreatures) async {
     if (_selectedIds.length != maxTeamSize) return;
 
     final selectedIds = List<String>.from(_selectedIds);
 
     final selectedCreatures = selectedIds.map((id) {
-      final creature = ownedCreatures.firstWhere(
-        (item) => item.id == id,
-      );
+      final creature = ownedCreatures.firstWhere((item) => item.id == id);
 
-      return BattleCreature.fromCreature(creature);
+      final level = widget.gameState.player.creatureLevels[creature.id] ?? 1;
+
+      return BattleCreature.fromCreature(creature, level: level);
     }).toList();
 
     // Simpan lineup sebelum masuk Battle.
@@ -140,10 +133,7 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
 
     if (!mounted) return;
 
-    Navigator.pop<List<BattleCreature>>(
-      context,
-      selectedCreatures,
-    );
+    Navigator.pop<List<BattleCreature>>(context, selectedCreatures);
   }
 
   Widget _buildTeamSlot(int index, List<Creature> ownedCreatures) {
@@ -158,11 +148,12 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
     final rarityColor = creature == null
         ? Colors.white24
         : _rarityColor(creature.rarity);
+    final level = creature == null
+        ? 1
+        : widget.gameState.player.creatureLevels[creature.id] ?? 1;
 
     return GestureDetector(
-      onTap: creature == null
-          ? null
-          : () => _toggleCreature(creature!),
+      onTap: creature == null ? null : () => _toggleCreature(creature!),
       child: Container(
         decoration: BoxDecoration(
           color: const Color(0xFF211B38),
@@ -220,19 +211,33 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.8),
+                        color: Colors.black.withValues(alpha: 0.85),
                         borderRadius: BorderRadius.circular(6),
                       ),
-                      child: Text(
-                        creature.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 9,
-                          fontWeight: FontWeight.bold,
-                        ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            creature.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 9,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Lv. $level',
+                            style: const TextStyle(
+                              color: Color(0xFF80DEEA),
+                              fontSize: 9,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -254,6 +259,7 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
   Widget _buildCreatureCard(Creature creature) {
     final selected = _selectedIds.contains(creature.id);
     final rarityColor = _rarityColor(creature.rarity);
+    final level = widget.gameState.player.creatureLevels[creature.id] ?? 1;
 
     return GestureDetector(
       onTap: () => _toggleCreature(creature),
@@ -307,6 +313,15 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
                       ),
                       const SizedBox(height: 3),
                       Text(
+                        'Lv. $level',
+                        style: const TextStyle(
+                          color: Color(0xFF80DEEA),
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
                         creature.rarity.displayName.toUpperCase(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -352,13 +367,13 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
               ],
             ),
             Positioned(
-  top: 6,
-  left: 6,
-  child: CreatureRoleIcons(
-    primaryRole: creature.primaryRole,
-    secondaryRole: creature.secondaryRole,
-  ),
-),
+              top: 6,
+              left: 6,
+              child: CreatureRoleIcons(
+                primaryRole: creature.primaryRole,
+                secondaryRole: creature.secondaryRole,
+              ),
+            ),
             if (selected)
               Positioned(
                 top: 6,
@@ -388,10 +403,7 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFF171329),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: const Color(0xFF3C2D61),
-          width: 1.2,
-        ),
+        border: Border.all(color: const Color(0xFF3C2D61), width: 1.2),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -408,10 +420,7 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
           const SizedBox(height: 5),
           Text(
             '${_selectedIds.length}/$maxTeamSize creatures selected',
-            style: const TextStyle(
-              color: Colors.white60,
-              fontSize: 11,
-            ),
+            style: const TextStyle(color: Colors.white60, fontSize: 11),
           ),
           const SizedBox(height: 8),
 
@@ -421,8 +430,7 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
               padding: const EdgeInsets.only(bottom: 4),
               physics: const BouncingScrollPhysics(),
               itemCount: maxTeamSize,
-              gridDelegate:
-                  const SliverGridDelegateWithFixedCrossAxisCount(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
                 crossAxisSpacing: 8,
                 mainAxisSpacing: 8,
@@ -475,10 +483,7 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFF171329),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: const Color(0xFF3C2D61),
-          width: 1.2,
-        ),
+        border: Border.all(color: const Color(0xFF3C2D61), width: 1.2),
       ),
       child: Column(
         children: [
@@ -497,10 +502,7 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
               ),
               Text(
                 '${ownedCreatures.length} owned',
-                style: const TextStyle(
-                  color: Colors.white54,
-                  fontSize: 11,
-                ),
+                style: const TextStyle(color: Colors.white54, fontSize: 11),
               ),
             ],
           ),
@@ -511,11 +513,7 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          Icons.pets,
-                          size: 55,
-                          color: Colors.white30,
-                        ),
+                        Icon(Icons.pets, size: 55, color: Colors.white30),
                         SizedBox(height: 12),
                         Text(
                           'No creatures available',
@@ -529,10 +527,7 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
                         Text(
                           'Summon creatures first to build your battle team.',
                           textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: Colors.white60,
-                            fontSize: 11,
-                          ),
+                          style: TextStyle(color: Colors.white60, fontSize: 11),
                         ),
                       ],
                     ),
@@ -541,16 +536,14 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
                     padding: const EdgeInsets.only(bottom: 4),
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 4,
-                      crossAxisSpacing: 9,
-                      mainAxisSpacing: 9,
-                      childAspectRatio: 0.78,
-                    ),
+                          crossAxisCount: 4,
+                          crossAxisSpacing: 9,
+                          mainAxisSpacing: 9,
+                          childAspectRatio: 0.78,
+                        ),
                     itemCount: ownedCreatures.length,
                     itemBuilder: (context, index) {
-                      return _buildCreatureCard(
-                        ownedCreatures[index],
-                      );
+                      return _buildCreatureCard(ownedCreatures[index]);
                     },
                   ),
           ),
@@ -568,10 +561,7 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
       appBar: AppBar(
         title: const Text(
           'SELECT YOUR TEAM',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            letterSpacing: 1.5,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1.5),
         ),
         centerTitle: true,
         backgroundColor: const Color(0xFF171329),
@@ -583,15 +573,9 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                flex: 3,
-                child: _buildTeamPanel(ownedCreatures),
-              ),
+              Expanded(flex: 3, child: _buildTeamPanel(ownedCreatures)),
               const SizedBox(width: 12),
-              Expanded(
-                flex: 7,
-                child: _buildAvailablePanel(ownedCreatures),
-              ),
+              Expanded(flex: 7, child: _buildAvailablePanel(ownedCreatures)),
             ],
           ),
         ),

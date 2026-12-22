@@ -4,10 +4,12 @@ import 'dart:math';
 class BattleReward {
   final int gold;
   final int essence;
+  final int exp;
 
   const BattleReward({
     required this.gold,
     required this.essence,
+    required this.exp,
   });
 }
 
@@ -17,11 +19,30 @@ class BattleRewardService {
   BattleRewardService({Random? random})
       : _random = random ?? Random();
 
+  /// EXP reward berdasarkan Region.
+  int getRegionExp(String regionId) {
+    switch (regionId) {
+      case 'forest_outskirts':
+        return 20;
+      case 'ashen_volcano':
+        return 35;
+      case 'frozen_abyss':
+        return 50;
+      case 'abyssal_realm':
+        return 75;
+      case 'the_cursed_hollow':
+        return 100;
+      default:
+        throw ArgumentError('Region tidak dikenal: $regionId');
+    }
+  }
+
   /// Random reward Normal Battle Forest Outskirts.
   BattleReward generateForestOutskirtsReward() {
     return BattleReward(
       gold: 100 + _random.nextInt(51),
       essence: 2 + _random.nextInt(3),
+      exp: 20,
     );
   }
 
@@ -30,6 +51,7 @@ class BattleRewardService {
     return BattleReward(
       gold: 150 + _random.nextInt(51),
       essence: 3 + _random.nextInt(3),
+      exp: 35,
     );
   }
 
@@ -38,6 +60,7 @@ class BattleRewardService {
     return BattleReward(
       gold: 200 + _random.nextInt(51),
       essence: 4 + _random.nextInt(3),
+      exp: 50,
     );
   }
 
@@ -46,6 +69,7 @@ class BattleRewardService {
     return BattleReward(
       gold: 250 + _random.nextInt(101),
       essence: 5 + _random.nextInt(4),
+      exp: 75,
     );
   }
 
@@ -54,6 +78,7 @@ class BattleRewardService {
     return BattleReward(
       gold: 300 + _random.nextInt(101),
       essence: 7 + _random.nextInt(4),
+      exp: 100,
     );
   }
 
@@ -81,15 +106,25 @@ class BattleRewardService {
   }) {
     switch (regionId) {
       case 'forest_outskirts':
-        return const BattleReward(gold: 600, essence: 25);
+        return const BattleReward(
+          gold: 600, essence: 25, exp: 100,
+        );
       case 'ashen_volcano':
-        return const BattleReward(gold: 1000, essence: 40);
+        return const BattleReward(
+          gold: 1000, essence: 40, exp: 175,
+        );
       case 'frozen_abyss':
-        return const BattleReward(gold: 1500, essence: 60);
+        return const BattleReward(
+          gold: 1500, essence: 60, exp: 250,
+        );
       case 'abyssal_realm':
-        return const BattleReward(gold: 3000, essence: 120);
+        return const BattleReward(
+          gold: 3000, essence: 120, exp: 375,
+        );
       case 'the_cursed_hollow':
-        return const BattleReward(gold: 5000, essence: 200);
+        return const BattleReward(
+          gold: 5000, essence: 200, exp: 500,
+        );
       default:
         throw ArgumentError('Region tidak dikenal: $regionId');
     }
@@ -104,26 +139,31 @@ class BattleRewardService {
         return BattleReward(
           gold: 350 + _random.nextInt(101),
           essence: 10 + _random.nextInt(6),
+          exp: 100,
         );
       case 'ashen_volcano':
         return BattleReward(
           gold: 500 + _random.nextInt(201),
           essence: 15 + _random.nextInt(6),
+          exp: 175,
         );
       case 'frozen_abyss':
         return BattleReward(
           gold: 700 + _random.nextInt(201),
           essence: 20 + _random.nextInt(6),
+          exp: 250,
         );
       case 'abyssal_realm':
         return BattleReward(
           gold: 1200 + _random.nextInt(401),
           essence: 40 + _random.nextInt(21),
+          exp: 375,
         );
       case 'the_cursed_hollow':
         return BattleReward(
           gold: 2000 + _random.nextInt(501),
           essence: 60 + _random.nextInt(21),
+          exp: 500,
         );
       default:
         throw ArgumentError('Region tidak dikenal: $regionId');

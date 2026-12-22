@@ -7,7 +7,7 @@ import '../models/rarity_model.dart';
 import '../services/game_state_service.dart';
 import '../data/limited_event_data.dart';
 import '../widgets/creature_role_icons.dart';
-
+import '../services/creature_progression_service.dart';
 
 class InventoryScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -27,19 +27,19 @@ class _InventoryScreenState extends State<InventoryScreen> {
   static const Color _purple = Color(0xFFB388FF);
 
   List<Creature> get _allCreatures => [
-  ...ItemData.creatures,
-  ...LimitedCreatureData.creatures.map((item) => item.creature),
-  ...LimitedEventData.ancientGodsCreatures,
-];
+    ...ItemData.creatures,
+    ...LimitedCreatureData.creatures.map((item) => item.creature),
+    ...LimitedEventData.ancientGodsCreatures,
+  ];
 
   bool _isLimited(String creatureId) {
-  return LimitedCreatureData.creatures.any(
-        (item) => item.creature.id == creatureId,
-      ) ||
-      LimitedEventData.ancientGodsCreatures.any(
-        (creature) => creature.id == creatureId,
-      );
-}
+    return LimitedCreatureData.creatures.any(
+          (item) => item.creature.id == creatureId,
+        ) ||
+        LimitedEventData.ancientGodsCreatures.any(
+          (creature) => creature.id == creatureId,
+        );
+  }
 
   Color _rarityColor(Rarity rarity) {
     switch (rarity) {
@@ -121,6 +121,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     filteredCreatures,
                     ownedCreatures.length,
                     player.creatureCollection,
+                    player.creatureLevels,
+                    player.creatureExp,
                   ),
                 ),
               ],
@@ -350,6 +352,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
     List<Creature> creatures,
     int totalUnique,
     Map<String, int> collection,
+    Map<String, int> creatureLevels,
+    Map<String, int> creatureExp,
   ) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 13, 14, 10),
@@ -440,6 +444,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
                       final creature = creatures[index];
 
                       final count = collection[creature.id] ?? 0;
+                      final level = creatureLevels[creature.id] ?? 1;
+                      final exp = creatureExp[creature.id] ?? 0;
 
                       final isLimited = _isLimited(creature.id);
 
@@ -448,12 +454,16 @@ class _InventoryScreenState extends State<InventoryScreen> {
                         count: count,
                         rarityColor: _rarityColor(creature.rarity),
                         isLimited: isLimited,
+                        level: level,
+                        exp: exp,
                         onTap: () {
                           _showCreatureDetails(
                             context,
                             creature,
                             count,
                             isLimited,
+                            level,
+                            exp,
                           );
                         },
                       );
@@ -525,6 +535,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
     Creature creature,
     int count,
     bool isLimited,
+    int level,
+    int exp,
   ) {
     final rarityColor = _rarityColor(creature.rarity);
 
@@ -573,6 +585,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
                               count,
                               rarityColor,
                               isLimited,
+                              level,
+                              exp,
                             ),
                           ),
                         ],
@@ -590,6 +604,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
                         count,
                         rarityColor,
                         isLimited,
+                        level,
+                        exp,
                       ),
                     ],
                   ],
@@ -642,6 +658,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
     int count,
     Color rarityColor,
     bool isLimited,
+    int level,
+    int exp,
   ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -663,24 +681,78 @@ class _InventoryScreenState extends State<InventoryScreen> {
         const SizedBox(height: 10),
 
         Wrap(
-  alignment: WrapAlignment.center,
-  spacing: 7,
-  runSpacing: 7,
-  children: [
-    _detailBadge(
-      creature.rarity.displayName.toUpperCase(),
-      rarityColor,
-    ),
-    if (isLimited) _detailBadge('LIMITED', _purple),
-    CreatureRoleIcons(
-      primaryRole: creature.primaryRole,
-      secondaryRole: creature.secondaryRole,
-    ),
-  ],
-),
+          alignment: WrapAlignment.center,
+          spacing: 7,
+          runSpacing: 7,
+          children: [
+            _detailBadge(
+              creature.rarity.displayName.toUpperCase(),
+              rarityColor,
+            ),
+            if (isLimited) _detailBadge('LIMITED', _purple),
+            CreatureRoleIcons(
+              primaryRole: creature.primaryRole,
+              secondaryRole: creature.secondaryRole,
+            ),
+          ],
+        ),
 
         const SizedBox(height: 15),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: _panel,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: const Color(0xFFB388FF).withValues(alpha: 0.3),
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'LEVEL $level',
+                    style: const TextStyle(
+                      color: Color(0xFFB388FF),
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    level >= CreatureProgressionService.maxLevel
+                        ? 'MAX LEVEL'
+                        : '$exp / ${CreatureProgressionService.requiredExpForNextLevel(level)} EXP',
+                    style: const TextStyle(color: Colors.white70, fontSize: 10),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 9),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: LinearProgressIndicator(
+                  value: level >= CreatureProgressionService.maxLevel
+                      ? 1
+                      : (exp /
+                                CreatureProgressionService.requiredExpForNextLevel(
+                                  level,
+                                ))
+                            .clamp(0.0, 1.0),
+                  minHeight: 8,
+                  backgroundColor: Colors.white12,
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    Color(0xFFB388FF),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
 
+        const SizedBox(height: 13),
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(12),
@@ -764,6 +836,8 @@ class _CreatureInventoryCard extends StatelessWidget {
   final Color rarityColor;
   final bool isLimited;
   final VoidCallback onTap;
+  final int level;
+  final int exp;
 
   const _CreatureInventoryCard({
     required this.creature,
@@ -771,19 +845,25 @@ class _CreatureInventoryCard extends StatelessWidget {
     required this.rarityColor,
     required this.isLimited,
     required this.onTap,
+    required this.level,
+    required this.exp,
   });
 
   @override
   Widget build(BuildContext context) {
+    final isMaxLevel = level >= CreatureProgressionService.maxLevel;
+
+    final requiredExp = CreatureProgressionService.requiredExpForNextLevel(
+      level,
+    );
+
+    final expProgress = isMaxLevel ? 1.0 : (exp / requiredExp).clamp(0.0, 1.0);
+
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
-          BoxShadow(
-            color: rarityColor.withValues(alpha: 0.09),
-            blurRadius: 10,
-            spreadRadius: 0,
-          ),
+          BoxShadow(color: rarityColor.withValues(alpha: 0.09), blurRadius: 10),
         ],
       ),
       child: Card(
@@ -802,6 +882,7 @@ class _CreatureInventoryCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // CREATURE IMAGE
               Expanded(
                 child: Stack(
                   fit: StackFit.expand,
@@ -821,7 +902,6 @@ class _CreatureInventoryCard extends StatelessWidget {
                       },
                     ),
 
-                    // Gradient untuk memberi kedalaman pada artwork.
                     const DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
@@ -838,20 +918,20 @@ class _CreatureInventoryCard extends StatelessWidget {
                     ),
 
                     if (isLimited)
-  Positioned(
-    top: 6,
-    left: 6,
-    child: _cardBadge('LIMITED', const Color(0xFF7B2CBF)),
-  ),
+                      Positioned(
+                        top: 6,
+                        left: 6,
+                        child: _cardBadge('LIMITED', const Color(0xFF7B2CBF)),
+                      ),
 
-Positioned(
-  bottom: 7,
-  left: 7,
-  child: CreatureRoleIcons(
-    primaryRole: creature.primaryRole,
-    secondaryRole: creature.secondaryRole,
-  ),
-),
+                    Positioned(
+                      bottom: 7,
+                      left: 7,
+                      child: CreatureRoleIcons(
+                        primaryRole: creature.primaryRole,
+                        secondaryRole: creature.secondaryRole,
+                      ),
+                    ),
 
                     Positioned(
                       top: 6,
@@ -899,6 +979,7 @@ Positioned(
                 ),
               ),
 
+              // CREATURE INFORMATION
               Container(
                 padding: const EdgeInsets.fromLTRB(9, 8, 9, 9),
                 decoration: const BoxDecoration(
@@ -912,6 +993,7 @@ Positioned(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    // NAME
                     Text(
                       creature.name,
                       maxLines: 1,
@@ -925,6 +1007,7 @@ Positioned(
 
                     const SizedBox(height: 4),
 
+                    // RARITY
                     Row(
                       children: [
                         Container(
@@ -953,6 +1036,7 @@ Positioned(
 
                     const SizedBox(height: 6),
 
+                    // ELEMENT AND POWER
                     Row(
                       children: [
                         const Icon(
@@ -981,6 +1065,45 @@ Positioned(
                           ),
                         ),
                       ],
+                    ),
+
+                    const SizedBox(height: 7),
+
+                    // LEVEL AND EXP
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'LV. $level',
+                          style: const TextStyle(
+                            color: Color(0xFFB388FF),
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(
+                          isMaxLevel ? 'MAX' : '$exp/$requiredExp',
+                          style: const TextStyle(
+                            color: Colors.white54,
+                            fontSize: 8,
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 4),
+
+                    // EXP PROGRESS BAR
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(5),
+                      child: LinearProgressIndicator(
+                        value: expProgress,
+                        minHeight: 4,
+                        backgroundColor: Colors.white12,
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                          Color(0xFFB388FF),
+                        ),
+                      ),
                     ),
                   ],
                 ),

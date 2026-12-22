@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 
 import 'item_model.dart';
 import 'rarity_model.dart';
+import '../services/creature_progression_service.dart';
 
 @immutable
 class BattleCreature {
@@ -44,49 +45,66 @@ class BattleCreature {
     this.debuffDurationReduction = 0,
   });
 
-  factory BattleCreature.fromCreature(Creature creature) {
-    final profile = _profileFor(creature.rarity);
-    final powerRange = _powerRangeFor(creature.rarity);
+  factory BattleCreature.fromCreature(
+  Creature creature, {
+  int level = 1,
+}) {
+  final profile = _profileFor(creature.rarity);
+  final powerRange = _powerRangeFor(creature.rarity);
 
-    final minPower = powerRange.$1;
-    final maxPower = powerRange.$2;
+  final minPower = powerRange.$1;
+  final maxPower = powerRange.$2;
 
-    final powerProgress = maxPower == minPower
-        ? 0.5
-        : ((creature.power - minPower) /
-                (maxPower - minPower))
-            .clamp(0.0, 1.0);
+  final powerProgress = maxPower == minPower
+      ? 0.5
+      : ((creature.power - minPower) /
+              (maxPower - minPower))
+          .clamp(0.0, 1.0);
 
-    // Power memberikan variasi statistik sebesar 0-20%.
-    final multiplier = 0.90 + (powerProgress * 0.20);
+  // Power memberikan variasi statistik sebesar 0-20%.
+  final multiplier = 0.90 + (powerProgress * 0.20);
 
-    
-    final calculatedHp = (profile.hp * multiplier).round();
-    final calculatedAttack = (profile.attack * multiplier).round();
-    final calculatedDefense = (profile.defense * multiplier).round();
-    final calculatedSpeed = profile.speed + (powerProgress * 4).round();
+  final calculatedHp = (profile.hp * multiplier).round();
+  final calculatedAttack = (profile.attack * multiplier).round();
+  final calculatedDefense = (profile.defense * multiplier).round();
+  final calculatedSpeed = profile.speed + (powerProgress * 4).round();
 
-    // Gunakan Base Stats khusus jika tersedia.
-    // Creature lama tetap menggunakan perhitungan berdasarkan rarity dan Power.
-    final hp = creature.baseHp ?? calculatedHp;
-    final attack = creature.baseAtk ?? calculatedAttack;
-    final defense = creature.baseDef ?? calculatedDefense;
-    final speed = creature.baseSpd ?? calculatedSpeed;
+  // Gunakan Base Stats khusus jika tersedia.
+  final baseHp = creature.baseHp ?? calculatedHp;
+  final baseAttack = creature.baseAtk ?? calculatedAttack;
+  final baseDefense = creature.baseDef ?? calculatedDefense;
+  final baseSpeed = creature.baseSpd ?? calculatedSpeed;
 
-    return BattleCreature(
-      id: creature.id,
-      name: creature.name,
-      imagePath: creature.imagePath,
-      element: creature.element,
-      rarity: creature.rarity.displayName,
-      maxHp: hp,
-      currentHp: hp,
-      attack: attack,
-      defense: defense,
-      speed: speed,
-    );
+  // Terapkan scaling berdasarkan level.
+  final safeLevel = level.clamp(1, CreatureProgressionService.maxLevel);
 
-  }
+  final hp = CreatureProgressionService.scaleStat(baseHp, safeLevel);
+  final attack = CreatureProgressionService.scaleStat(
+    baseAttack,
+    safeLevel,
+  );
+  final defense = CreatureProgressionService.scaleStat(
+    baseDefense,
+    safeLevel,
+  );
+  final speed = CreatureProgressionService.scaleStat(
+    baseSpeed,
+    safeLevel,
+  );
+
+  return BattleCreature(
+    id: creature.id,
+    name: creature.name,
+    imagePath: creature.imagePath,
+    element: creature.element,
+    rarity: creature.rarity.displayName,
+    maxHp: hp,
+    currentHp: hp,
+    attack: attack,
+    defense: defense,
+    speed: speed,
+  );
+}
 
   bool get isAlive => currentHp > 0;
 
