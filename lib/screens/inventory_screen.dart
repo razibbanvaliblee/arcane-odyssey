@@ -29,14 +29,14 @@ class _InventoryScreenState extends State<InventoryScreen> {
   List<Creature> get _allCreatures => [
     ...ItemData.creatures,
     ...LimitedCreatureData.creatures.map((item) => item.creature),
-    ...LimitedEventData.ancientGodsCreatures,
+    ...LimitedEventData.allEventCreatures,
   ];
 
   bool _isLimited(String creatureId) {
     return LimitedCreatureData.creatures.any(
           (item) => item.creature.id == creatureId,
         ) ||
-        LimitedEventData.ancientGodsCreatures.any(
+        LimitedEventData.allEventCreatures.any(
           (creature) => creature.id == creatureId,
         );
   }

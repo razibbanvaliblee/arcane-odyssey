@@ -1,4 +1,3 @@
-
 import '../models/battle_skill.dart';
 
 class CreatureSkillData {
@@ -194,7 +193,6 @@ class CreatureSkillData {
     ],
 
     // UNCOMMON
-
     'creature_009': [
       BattleSkill(
         id: 'blazehound_signature',
@@ -340,7 +338,6 @@ class CreatureSkillData {
     ],
 
     // RARE
-
     'creature_015': [
       BattleSkill(
         id: 'crimson_drake_signature',
@@ -458,7 +455,6 @@ class CreatureSkillData {
     ],
 
     // EPIC
-
     'creature_020': [
       BattleSkill(
         id: 'infernal_wyvern_signature',
@@ -552,7 +548,6 @@ class CreatureSkillData {
     ],
 
     // LEGENDARY
-
     'creature_024': [
       BattleSkill(
         id: 'abyssal_wyrm_signature',
@@ -620,7 +615,6 @@ class CreatureSkillData {
     ],
 
     // MYTHICAL
-
     'creature_027': [
       BattleSkill(
         id: 'worldroot_titan_signature',
@@ -668,7 +662,6 @@ class CreatureSkillData {
     ],
 
     // DIVINE
-
     'creature_029': [
       BattleSkill(
         id: 'seraphiel_signature',
@@ -694,7 +687,6 @@ class CreatureSkillData {
     ],
 
     // CELESTIAL
-
     'creature_030': [
       BattleSkill(
         id: 'aetherion_signature',
@@ -719,15 +711,12 @@ class CreatureSkillData {
       ),
     ],
 
-
     // CHRISTMAS CREATURES — REGULAR GOLD SUMMON
-
     'creature_031': [
       BattleSkill(
         id: 'noelara_signature',
         name: 'Frostfire Rebirth',
-        description:
-            'Api es suci Noelara melemahkan Attack satu musuh.',
+        description: 'Api es suci Noelara melemahkan Attack satu musuh.',
         type: SkillType.debuff,
         target: SkillTarget.singleEnemy,
         affectedStat: SkillStat.attack,
@@ -738,8 +727,7 @@ class CreatureSkillData {
       BattleSkill(
         id: 'noelara_ultimate',
         name: 'Divine Winter Ascension',
-        description:
-            'Keajaiban musim dingin memulihkan HP seluruh sekutu.',
+        description: 'Keajaiban musim dingin memulihkan HP seluruh sekutu.',
         type: SkillType.heal,
         target: SkillTarget.allAllies,
         powerMultiplier: 1.5,
@@ -752,8 +740,7 @@ class CreatureSkillData {
       BattleSkill(
         id: 'frosthorn_signature',
         name: 'Glacial Horn Pierce',
-        description:
-            'Tanduk es Frosthorn menembus pertahanan satu musuh.',
+        description: 'Tanduk es Frosthorn menembus pertahanan satu musuh.',
         type: SkillType.damage,
         target: SkillTarget.singleEnemy,
         powerMultiplier: 2.8,
@@ -762,8 +749,7 @@ class CreatureSkillData {
       BattleSkill(
         id: 'frosthorn_ultimate',
         name: 'Eternal Blizzard',
-        description:
-            'Badai salju abadi menghantam seluruh musuh.',
+        description: 'Badai salju abadi menghantam seluruh musuh.',
         type: SkillType.damage,
         target: SkillTarget.allEnemies,
         powerMultiplier: 3.0,
@@ -776,8 +762,7 @@ class CreatureSkillData {
       BattleSkill(
         id: 'krampus_signature',
         name: 'Punishment of the Wicked',
-        description:
-            'Serangan kegelapan Krampus menghukum satu musuh.',
+        description: 'Serangan kegelapan Krampus menghukum satu musuh.',
         type: SkillType.damage,
         target: SkillTarget.singleEnemy,
         powerMultiplier: 3.0,
@@ -786,8 +771,7 @@ class CreatureSkillData {
       BattleSkill(
         id: 'krampus_ultimate',
         name: 'Nightmare Before Christmas',
-        description:
-            'Kutukan Krampus melemahkan Attack seluruh musuh.',
+        description: 'Kutukan Krampus melemahkan Attack seluruh musuh.',
         type: SkillType.debuff,
         target: SkillTarget.allEnemies,
         affectedStat: SkillStat.attack,
@@ -799,12 +783,12 @@ class CreatureSkillData {
     ],
 
     // LIMITED CREATURES
-
     'limited_001': [
       BattleSkill(
         id: 'infernal_emperor_signature',
         name: "Emperor's Inferno",
-        description: 'Api kekaisaran membakar satu musuh dengan kekuatan dahsyat.',
+        description:
+            'Api kekaisaran membakar satu musuh dengan kekuatan dahsyat.',
         type: SkillType.damage,
         target: SkillTarget.singleEnemy,
         powerMultiplier: 2.5,
@@ -870,15 +854,12 @@ class CreatureSkillData {
       ),
     ],
 
-
     // ANCIENT GODS — LIMITED EVENT
-
     'ancient_gods_001': [
       BattleSkill(
         id: 'aurelthar_signature',
         name: 'Sovereign Judgment',
-        description:
-            'Cahaya penghakiman primordial menghantam satu musuh.',
+        description: 'Cahaya penghakiman primordial menghantam satu musuh.',
         type: SkillType.damage,
         target: SkillTarget.singleEnemy,
         powerMultiplier: 3.0,
@@ -887,8 +868,7 @@ class CreatureSkillData {
       BattleSkill(
         id: 'aurelthar_ultimate',
         name: 'Genesis of Eternity',
-        description:
-            'Kekuatan penciptaan menyerang seluruh musuh dan memperkuat Defense sekutu.',
+        description: 'Kekuatan penciptaan menyerang seluruh musuh dan memperkuat Defense sekutu.',
         type: SkillType.damage,
         target: SkillTarget.allEnemies,
         powerMultiplier: 3.2,
@@ -901,8 +881,7 @@ class CreatureSkillData {
       BattleSkill(
         id: 'ignivar_signature',
         name: 'Ashen Rebirth',
-        description:
-            'Api abadi memulihkan HP Ignivar.',
+        description: 'Api abadi memulihkan HP Ignivar.',
         type: SkillType.heal,
         target: SkillTarget.self,
         powerMultiplier: 2.0,
@@ -911,8 +890,7 @@ class CreatureSkillData {
       BattleSkill(
         id: 'ignivar_ultimate',
         name: 'Eternal Inferno',
-        description:
-            'Badai api primordial membakar seluruh musuh.',
+        description: 'Badai api primordial membakar seluruh musuh.',
         type: SkillType.damage,
         target: SkillTarget.allEnemies,
         powerMultiplier: 3.5,
@@ -937,8 +915,7 @@ class CreatureSkillData {
       BattleSkill(
         id: 'thalassyr_ultimate',
         name: 'Memory of the Deep',
-        description:
-            'Ingatan samudra memulihkan HP dan memperkuat Defense seluruh sekutu.',
+        description: 'Ingatan samudra memulihkan HP dan memperkuat Defense seluruh sekutu.',
         type: SkillType.heal,
         target: SkillTarget.allAllies,
         powerMultiplier: 1.5,
@@ -947,6 +924,190 @@ class CreatureSkillData {
       ),
     ],
 
+    // ============================================================
+    // SCP FOUNDATION — LIMITED EVENT
+    // ============================================================
+
+    // SCP-682 — DIVINE
+    'scp_foundation_001': [
+      BattleSkill(
+        id: 'scp682_signature',
+        name: 'Adaptive Ravage',
+        description: 'SCP-682 menerjang satu musuh dengan kekuatan adaptif dan meningkatkan Defense-nya sebesar 25% selama 2 giliran.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 1.8,
+        selfStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.defense,
+            multiplier: 0.25,
+            duration: 2,
+          ),
+        ],
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'scp682_ultimate',
+        name: 'Evolutionary Extinction',
+        description: 'SCP-682 menyerang seluruh musuh dan mengurangi Defense mereka sebesar 20% selama 2 giliran.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 2.5,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.defense,
+            multiplier: -0.20,
+            duration: 2,
+          ),
+        ],
+        cooldown: 4,
+        essenceCost: 125,
+      ),
+    ],
+
+    // SCP-096 — MYTHICAL
+    'scp_foundation_002': [
+      BattleSkill(
+        id: 'scp096_signature',
+        name: 'Distressed Pursuit',
+        description: 'SCP-096 menyerang satu musuh, memberikan Mark, dan meningkatkan Speed-nya sebesar 20% selama 2 giliran.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 2.0,
+        applyMark: true,
+        markId: 'scp096_mark',
+        markDuration: 2,
+        selfStatEffects: [
+          SkillStatEffect(stat: SkillStat.speed, multiplier: 0.20, duration: 2),
+        ],
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'scp096_ultimate',
+        name: 'Relentless Pursuit',
+        description: 'SCP-096 menyerang satu musuh dengan mengabaikan 30% Defense. Damage meningkat 20% terhadap target yang memiliki Mark SCP-096.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 3.5,
+        defenseIgnoreRatio: 0.30,
+        bonusDamageAgainstMarked: 0.20,
+        requiredMarkId: 'scp096_mark',
+        cooldown: 4,
+        essenceCost: 75,
+      ),
+    ],
+
+    // SCP-001: THE SCARLET KING — CELESTIAL
+    'scp_foundation_003': [
+      BattleSkill(
+        id: 'scp001_signature',
+        name: 'Crimson Dominion',
+        description: 'SCP-001 menyerang seluruh musuh, mengurangi Attack mereka sebesar 15%, dan memberikan Crimson Mark selama 2 giliran.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 1.7,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.attack,
+            multiplier: -0.15,
+            duration: 2,
+          ),
+        ],
+        applyMark: true,
+        markId: 'scarlet_crimson_mark',
+        markDuration: 2,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'scp001_ultimate',
+        name: 'Apocalypse of the Scarlet King',
+        description: 'SCP-001 menghancurkan seluruh musuh dengan mengabaikan 20% Defense. Target dengan Crimson Mark menerima 25% damage tambahan. Defense seluruh musuh berkurang 20%.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 3.2,
+        defenseIgnoreRatio: 0.20,
+        bonusDamageAgainstMarked: 0.25,
+        requiredMarkId: 'scarlet_crimson_mark',
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.defense,
+            multiplier: -0.20,
+            duration: 2,
+          ),
+        ],
+        cooldown: 4,
+        essenceCost: 175,
+      ),
+    ],
+
+    // SCP-343 — DIVINE
+    'scp_foundation_004': [
+      BattleSkill(
+        id: 'scp343_signature',
+        name: 'Divine Intervention',
+        description: 'SCP-343 memulihkan 25% Max HP seluruh sekutu dan menghapus satu debuff dari masing-masing sekutu.',
+        type: SkillType.heal,
+        target: SkillTarget.allAllies,
+        healMaxHpRatio: 0.25,
+        removeDebuffCount: 1,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'scp343_ultimate',
+        name: 'Creation of Miracles',
+        description: 'SCP-343 memulihkan 45% Max HP seluruh sekutu dan memberikan Divine Protection yang mengurangi damage diterima sebesar 25% selama 2 giliran.',
+        type: SkillType.heal,
+        target: SkillTarget.allAllies,
+        healMaxHpRatio: 0.45,
+        damageReductionRatio: 0.25,
+        damageReductionDuration: 2,
+        cooldown: 4,
+        essenceCost: 125,
+      ),
+    ],
+
+    // SCP-2747 — MYTHICAL
+    'scp_foundation_005': [
+      BattleSkill(
+        id: 'scp2747_signature',
+        name: 'Narrative Corruption',
+        description: 'SCP-2747 menyerang seluruh musuh, mengurangi Defense sebesar 20% dan Speed sebesar 15% selama 2 giliran.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 1.4,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.defense,
+            multiplier: -0.20,
+            duration: 2,
+          ),
+          SkillStatEffect(
+            stat: SkillStat.speed,
+            multiplier: -0.15,
+            duration: 2,
+          ),
+        ],
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'scp2747_ultimate',
+        name: 'The Final Annihilation',
+        description: 'SCP-2747 menghancurkan seluruh musuh dengan mengabaikan 30% Defense dan mengurangi Attack mereka sebesar 20% selama 2 giliran.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 2.8,
+        defenseIgnoreRatio: 0.30,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.attack,
+            multiplier: -0.20,
+            duration: 2,
+          ),
+        ],
+        cooldown: 4,
+        essenceCost: 75,
+      ),
+    ],
   };
 
   static List<BattleSkill> getSkillsForCreature(String creatureId) {
@@ -966,5 +1127,4 @@ class CreatureSkillData {
   static bool hasSkills(String creatureId) {
     return getSkillsForCreature(creatureId).length == 2;
   }
-  
 }

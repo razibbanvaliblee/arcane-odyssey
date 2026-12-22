@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -34,6 +33,8 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
   static const Color _gold = Color(0xFFFFD166);
   static const Color _purple = Color(0xFF8B5CF6);
 
+  bool get _isScpEvent => widget.event.id == LimitedEventData.scpFoundationId;
+
   @override
   void initState() {
     super.initState();
@@ -68,8 +69,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
     if (!mounted) return;
 
     setState(() {
-      _remaining =
-          difference.isNegative ? Duration.zero : difference;
+      _remaining = difference.isNegative ? Duration.zero : difference;
     });
   }
 
@@ -78,9 +78,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
   }
 
   bool get _isUpcoming {
-    return DateTime.now().toUtc().isBefore(
-          widget.event.startAt.toUtc(),
-        );
+    return DateTime.now().toUtc().isBefore(widget.event.startAt.toUtc());
   }
 
   String _formatDuration(Duration duration) {
@@ -99,10 +97,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
   // MESSAGE
   // ==========================================
 
-  void _showMessage(
-    String message, {
-    bool isError = false,
-  }) {
+  void _showMessage(String message, {bool isError = false}) {
     if (!mounted) return;
 
     ScaffoldMessenger.of(context)
@@ -119,42 +114,6 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
 
   String _errorMessage(Object error) {
     return error.toString().replaceFirst('Bad state: ', '');
-  }
-
-  // ==========================================
-  // PURCHASE TICKETS
-  // ==========================================
-
-  Future<void> _purchaseTickets(int quantity) async {
-    if (_isProcessing || !_isEventActive) return;
-
-    setState(() {
-      _isProcessing = true;
-    });
-
-    try {
-      await widget.gameState.purchaseEventTickets(
-        widget.event,
-        quantity: quantity,
-      );
-
-      if (!mounted) return;
-
-      _showMessage(
-        '$quantity Special Event Ticket berhasil dibeli!',
-      );
-    } catch (error) {
-      _showMessage(
-        _errorMessage(error),
-        isError: true,
-      );
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isProcessing = false;
-        });
-      }
-    }
   }
 
   // ==========================================
@@ -178,10 +137,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
 
       await _showSummonResult(result);
     } catch (error) {
-      _showMessage(
-        _errorMessage(error),
-        isError: true,
-      );
+      _showMessage(_errorMessage(error), isError: true);
     } finally {
       if (mounted) {
         setState(() {
@@ -195,9 +151,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
   // SUMMON RESULT DIALOG
   // ==========================================
 
-  Future<void> _showSummonResult(
-    LimitedSummonResult result,
-  ) async {
+  Future<void> _showSummonResult(LimitedSummonResult result) async {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) {
@@ -205,13 +159,11 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
           backgroundColor: _panel,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
-            side: BorderSide(
-              color: _gold.withValues(alpha: 0.5),
-            ),
+            side: BorderSide(color: _gold.withValues(alpha: 0.5)),
           ),
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              maxWidth: 520,
+              maxWidth: 480,
               maxHeight: MediaQuery.sizeOf(context).height * 0.8,
             ),
             child: Padding(
@@ -219,11 +171,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
-                    Icons.auto_awesome,
-                    color: _gold,
-                    size: 36,
-                  ),
+                  const Icon(Icons.token, color: _gold, size: 40),
                   const SizedBox(height: 8),
                   const Text(
                     'SUMMON RESULTS',
@@ -234,96 +182,63 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                       letterSpacing: 2,
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 6),
+                  Text(
+                    '${result.tokenRewards.length} Event Token rolls',
+                    style: const TextStyle(color: Colors.white54, fontSize: 11),
+                  ),
+                  const SizedBox(height: 20),
 
                   Flexible(
                     child: SingleChildScrollView(
                       child: Wrap(
                         spacing: 10,
-                        runSpacing: 12,
+                        runSpacing: 10,
                         alignment: WrapAlignment.center,
-                        children: result.creatures.map((creature) {
-                          return SizedBox(
-                            width: 115,
-                            child: Column(
-                              children: [
-                                Container(
-                                  height: 105,
-                                  width: 105,
-                                  padding: const EdgeInsets.all(5),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF302344),
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: _gold.withValues(alpha: 0.35),
-                                    ),
-                                  ),
-                                  child: Image.asset(
-                                    creature.imagePath,
-                                    fit: BoxFit.contain,
-                                    errorBuilder: (
-                                      context,
-                                      error,
-                                      stackTrace,
-                                    ) {
-                                      return const Icon(
-                                        Icons.auto_awesome,
-                                        color: _gold,
-                                        size: 40,
-                                      );
-                                    },
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  creature.name,
-                                  textAlign: TextAlign.center,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  creature.rarity.name.toUpperCase(),
-                                  style: const TextStyle(
-                                    color: _gold,
-                                    fontSize: 9,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        }).toList(),
+                        children: [
+                          for (int i = 0; i < result.tokenRewards.length; i++)
+                            _tokenRewardCard(i + 1, result.tokenRewards[i]),
+                        ],
                       ),
                     ),
                   ),
 
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 20),
 
-                  Text(
-                    '+${result.tokensGained} Event Token',
-                    style: const TextStyle(
-                      color: _gold,
-                      fontWeight: FontWeight.bold,
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF302344),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: _gold.withValues(alpha: 0.5)),
+                    ),
+                    child: Column(
+                      children: [
+                        const Text(
+                          'TOTAL EVENT TOKENS',
+                          style: TextStyle(
+                            color: Colors.white60,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.3,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          '+${result.tokensGained}',
+                          style: const TextStyle(
+                            color: _gold,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 30,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-
-                  if (result.essenceGained > 0) ...[
-                    const SizedBox(height: 5),
-                    Text(
-                      '+${result.essenceGained} Essence from duplicates',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
 
                   const SizedBox(height: 16),
 
@@ -333,9 +248,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                       onPressed: () {
                         Navigator.pop(dialogContext);
                       },
-                      style: FilledButton.styleFrom(
-                        backgroundColor: _purple,
-                      ),
+                      style: FilledButton.styleFrom(backgroundColor: _purple),
                       child: const Text('CONTINUE'),
                     ),
                   ),
@@ -345,6 +258,37 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
           ),
         );
       },
+    );
+  }
+
+  Widget _tokenRewardCard(int rollNumber, int amount) {
+    return Container(
+      width: 76,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFF302344),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: _gold.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        children: [
+          Text(
+            '#$rollNumber',
+            style: const TextStyle(color: Colors.white54, fontSize: 10),
+          ),
+          const SizedBox(height: 7),
+          const Icon(Icons.token, color: _gold, size: 23),
+          const SizedBox(height: 5),
+          Text(
+            '+$amount',
+            style: const TextStyle(
+              color: _gold,
+              fontWeight: FontWeight.bold,
+              fontSize: 17,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -370,18 +314,12 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
           backgroundColor: _panel,
           title: Text(
             'Exchange ${creature.name}?',
-            style: const TextStyle(
-              color: _gold,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(color: _gold, fontWeight: FontWeight.bold),
           ),
           content: Text(
             'Tukar ${reward.tokenCost} Event Token untuk mendapatkan '
             '${creature.name}?',
-            style: const TextStyle(
-              color: Colors.white70,
-              height: 1.5,
-            ),
+            style: const TextStyle(color: Colors.white70, height: 1.5),
           ),
           actions: [
             TextButton(
@@ -412,21 +350,13 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
     });
 
     try {
-      await widget.gameState.exchangeEventReward(
-        widget.event,
-        creatureId,
-      );
+      await widget.gameState.exchangeEventReward(widget.event, creatureId);
 
       if (!mounted) return;
 
-      _showMessage(
-        '${creature.name} berhasil ditambahkan ke Collection!',
-      );
+      _showMessage('${creature.name} berhasil ditambahkan ke Collection!');
     } catch (error) {
-      _showMessage(
-        _errorMessage(error),
-        isError: true,
-      );
+      _showMessage(_errorMessage(error), isError: true);
     } finally {
       if (mounted) {
         setState(() {
@@ -447,7 +377,6 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
       builder: (context, child) {
         final player = widget.gameState.player;
 
-        final tickets = player.eventTickets;
         final tokens = player.eventTokens[widget.event.id] ?? 0;
 
         return Scaffold(
@@ -456,10 +385,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
             backgroundColor: const Color(0xFF171329),
             title: const Text(
               'LIMITED EVENT',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                letterSpacing: 2,
-              ),
+              style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 2),
             ),
             centerTitle: true,
           ),
@@ -468,9 +394,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
               padding: const EdgeInsets.all(18),
               child: Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: 1100,
-                  ),
+                  constraints: const BoxConstraints(maxWidth: 1100),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -478,15 +402,15 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
 
                       const SizedBox(height: 18),
 
-                      _buildCurrencyPanel(
-                        gold: player.gold,
-                        tickets: tickets,
-                        tokens: tokens,
-                      ),
+                      _buildCurrencyPanel(gold: player.gold, tokens: tokens),
 
                       const SizedBox(height: 24),
 
-                      _buildSectionTitle('PRIMORDIAL BEINGS'),
+                      _buildSectionTitle(
+                        _isScpEvent
+                            ? 'SCP FOUNDATION SUBJECTS'
+                            : 'PRIMORDIAL BEINGS',
+                      ),
 
                       const SizedBox(height: 12),
 
@@ -498,7 +422,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
 
                       const SizedBox(height: 12),
 
-                      _buildSummonPanel(tickets),
+                      _buildSummonPanel(player.gold),
 
                       const SizedBox(height: 26),
 
@@ -513,10 +437,8 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                       if (!_isEventActive)
                         Text(
                           _isUpcoming
-                              ? 'This event has not started yet. '
-                                  'Your tickets and tokens are preserved.'
-                              : 'This event has ended. '
-                                  'Your tickets and tokens are preserved.',
+                              ? 'This event has not started yet.'
+                              : 'This event has ended.',
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             color: Colors.white54,
@@ -543,23 +465,32 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
     final statusText = _isEventActive
         ? 'EVENT ENDS IN'
         : _isUpcoming
-            ? 'EVENT STARTS IN'
-            : 'EVENT ENDED';
+        ? 'EVENT STARTS IN'
+        : 'EVENT ENDED';
+
+    final featuredCreature = widget.event.creatures.firstWhere(
+      (creature) => _isScpEvent
+          ? creature.id == 'scp_001_scarlet_king'
+          : creature.id == 'ancient_gods_001',
+      orElse: () => widget.event.creatures.first,
+    );
+
+    final title = _isScpEvent ? 'SCP FOUNDATION' : 'ANCIENT GODS';
+
+    final subtitle = _isScpEvent ? 'CONTAINMENT BREACH' : 'PRIMORDIAL COVENANT';
+
+    final description = _isScpEvent
+        ? 'Five anomalous entities have entered the Aetherion world.'
+        : 'Awaken the primordial beings who shaped the world.';
 
     return Container(
       height: 260,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: _gold.withValues(alpha: 0.6),
-        ),
+        border: Border.all(color: _gold.withValues(alpha: 0.6)),
         gradient: const LinearGradient(
-          colors: [
-            Color(0xFF49316C),
-            Color(0xFF241936),
-            Color(0xFF120F21),
-          ],
+          colors: [Color(0xFF49316C), Color(0xFF241936), Color(0xFF120F21)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -572,15 +503,11 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
             bottom: 0,
             width: 300,
             child: Image.asset(
-              LimitedEventData.aurelthar.imagePath,
+              featuredCreature.imagePath,
               fit: BoxFit.contain,
               alignment: Alignment.centerRight,
               errorBuilder: (context, error, stackTrace) {
-                return const Icon(
-                  Icons.auto_awesome,
-                  color: _gold,
-                  size: 100,
-                );
+                return const Icon(Icons.auto_awesome, color: _gold, size: 100);
               },
             ),
           ),
@@ -606,9 +533,9 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
 
                 const SizedBox(height: 10),
 
-                const Text(
-                  'ANCIENT GODS',
-                  style: TextStyle(
+                Text(
+                  title,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 25,
                     fontWeight: FontWeight.w900,
@@ -618,9 +545,9 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
 
                 const SizedBox(height: 4),
 
-                const Text(
-                  'PRIMORDIAL COVENANT',
-                  style: TextStyle(
+                Text(
+                  subtitle,
+                  style: const TextStyle(
                     color: _gold,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
@@ -654,11 +581,11 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
 
                 const SizedBox(height: 10),
 
-                const Text(
-                  'Awaken the three primordial beings '
-                  'who shaped the world.',
-                  maxLines: 2,
-                  style: TextStyle(
+                Text(
+                  description,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
                     color: Colors.white70,
                     fontSize: 10,
                     height: 1.4,
@@ -676,58 +603,31 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
   // CURRENCY PANEL
   // ==========================================
 
-  Widget _buildCurrencyPanel({
-    required int gold,
-    required int tickets,
-    required int tokens,
-  }) {
+  Widget _buildCurrencyPanel({required int gold, required int tokens}) {
     return Container(
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
         color: _panel,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: _purple.withValues(alpha: 0.3),
-        ),
+        border: Border.all(color: _purple.withValues(alpha: 0.3)),
       ),
       child: Wrap(
         alignment: WrapAlignment.spaceAround,
         spacing: 18,
         runSpacing: 14,
         children: [
-          _currencyInfo(
-            Icons.monetization_on,
-            'GOLD',
-            gold,
-          ),
-          _currencyInfo(
-            Icons.confirmation_number,
-            'EVENT TICKETS',
-            tickets,
-          ),
-          _currencyInfo(
-            Icons.token,
-            'EVENT TOKENS',
-            tokens,
-          ),
+          _currencyInfo(Icons.monetization_on, 'GOLD', gold),
+          _currencyInfo(Icons.token, 'EVENT TOKENS', tokens),
         ],
       ),
     );
   }
 
-  Widget _currencyInfo(
-    IconData icon,
-    String label,
-    int amount,
-  ) {
+  Widget _currencyInfo(IconData icon, String label, int amount) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(
-          icon,
-          color: _gold,
-          size: 23,
-        ),
+        Icon(icon, color: _gold, size: 23),
         const SizedBox(width: 8),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -788,67 +688,52 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
   // ==========================================
 
   Widget _buildCreatureRoster() {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final cardWidth = (constraints.maxWidth - 24) / 3;
+    return SizedBox(
+      height: 205,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: widget.event.creatures.length,
+        separatorBuilder: (context, index) {
+          return const SizedBox(width: 12);
+        },
+        itemBuilder: (context, index) {
+          final creature = widget.event.creatures[index];
 
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _creatureCard(
-              LimitedEventData.aurelthar,
-              'FEATURED',
-              cardWidth,
-            ),
-            const SizedBox(width: 12),
-            _creatureCard(
-              LimitedEventData.ignivar,
-              'DIVINE',
-              cardWidth,
-            ),
-            const SizedBox(width: 12),
-            _creatureCard(
-              LimitedEventData.thalassyr,
-              'MYTHICAL',
-              cardWidth,
-            ),
-          ],
-        );
-      },
+          final isFeatured = _isScpEvent
+              ? creature.id == 'scp_001_scarlet_king'
+              : creature.id == 'ancient_gods_001';
+
+          return _creatureCard(
+            creature,
+            isFeatured ? 'FEATURED' : creature.rarity.name.toUpperCase(),
+          );
+        },
+      ),
     );
   }
 
-  Widget _creatureCard(
-    Creature creature,
-    String subtitle,
-    double width,
-  ) {
+  Widget _creatureCard(Creature creature, String subtitle) {
+    final isFeatured = subtitle == 'FEATURED';
+
     return SizedBox(
-      width: width,
+      width: 145,
       child: Container(
         padding: const EdgeInsets.all(9),
         decoration: BoxDecoration(
           color: _panel,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: creature.id == LimitedEventData.aurelthar.id
-                ? _gold.withValues(alpha: 0.6)
-                : Colors.white12,
+            color: isFeatured ? _gold.withValues(alpha: 0.7) : Colors.white12,
           ),
         ),
         child: Column(
           children: [
-            AspectRatio(
-              aspectRatio: 1,
+            Expanded(
               child: Image.asset(
                 creature.imagePath,
                 fit: BoxFit.contain,
                 errorBuilder: (context, error, stackTrace) {
-                  return const Icon(
-                    Icons.auto_awesome,
-                    color: _gold,
-                    size: 40,
-                  );
+                  return const Icon(Icons.auto_awesome, color: _gold, size: 40);
                 },
               ),
             ),
@@ -866,8 +751,8 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
             const SizedBox(height: 3),
             Text(
               subtitle,
-              style: const TextStyle(
-                color: _gold,
+              style: TextStyle(
+                color: isFeatured ? _gold : Colors.white60,
                 fontSize: 9,
                 fontWeight: FontWeight.bold,
               ),
@@ -882,114 +767,92 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
   // SUMMON PANEL
   // ==========================================
 
-  Widget _buildSummonPanel(int tickets) {
+  Widget _buildSummonPanel(int gold) {
     final canInteract = _isEventActive && !_isProcessing;
-    final ticketCost = widget.event.ticketGoldCost;
+    final summonCost = widget.event.ticketGoldCost;
+
+    final canSummonOne = canInteract && gold >= summonCost;
+    final canSummonTen = canInteract && gold >= summonCost * 10;
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: _panel,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: _purple.withValues(alpha: 0.3),
-        ),
+        border: Border.all(color: _purple.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Text(
-            'Each summon grants 1 Event Token and one random creature.',
-            style: TextStyle(
-              color: Colors.white70,
-              fontSize: 12,
-              height: 1.5,
-            ),
+            'Each summon grants a random amount of 1–10 Event Tokens. '
+            'Creatures can only be obtained through the Exchange Shop.',
+            style: TextStyle(color: Colors.white70, fontSize: 12, height: 1.5),
           ),
 
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
 
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
+          Row(
             children: [
-              FilledButton.icon(
-                onPressed: canInteract
-                    ? () => _purchaseTickets(1)
-                    : null,
-                icon: const Icon(
-                  Icons.add,
-                  size: 17,
-                ),
-                label: Text(
-                  'BUY 1 · $ticketCost GOLD',
-                ),
-                style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF514078),
-                  foregroundColor: Colors.white,
-                ),
-              ),
-
-              FilledButton.icon(
-                onPressed: canInteract
-                    ? () => _purchaseTickets(10)
-                    : null,
-                icon: const Icon(
-                  Icons.add,
-                  size: 17,
-                ),
-                label: Text(
-                  'BUY 10 · ${ticketCost * 10} GOLD',
-                ),
-                style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF514078),
-                  foregroundColor: Colors.white,
+              const Icon(Icons.monetization_on, color: _gold, size: 19),
+              const SizedBox(width: 7),
+              Text(
+                '$summonCost Gold per summon',
+                style: const TextStyle(
+                  color: _gold,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
                 ),
               ),
             ],
           ),
 
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
 
           Row(
             children: [
               Expanded(
                 child: FilledButton(
-                  onPressed: canInteract && tickets >= 1
-                      ? () => _summon(1)
-                      : null,
+                  onPressed: canSummonOne ? () => _summon(1) : null,
                   style: FilledButton.styleFrom(
                     backgroundColor: _purple,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 14,
-                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
-                  child: const Text('SUMMON x1'),
+                  child: Text(
+                    'SUMMON x1\n$summonCost GOLD',
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: FilledButton(
-                  onPressed: canInteract && tickets >= 10
-                      ? () => _summon(10)
-                      : null,
+                  onPressed: canSummonTen ? () => _summon(10) : null,
                   style: FilledButton.styleFrom(
                     backgroundColor: const Color(0xFF9B6A2A),
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 14,
-                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
-                  child: const Text('SUMMON x10'),
+                  child: Text(
+                    'SUMMON x10\n${summonCost * 10} GOLD',
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               ),
             ],
           ),
 
+          if (gold < summonCost) ...[
+            const SizedBox(height: 10),
+            const Text(
+              'Not enough Gold to summon.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.redAccent, fontSize: 11),
+            ),
+          ],
+
           if (_isProcessing) ...[
             const SizedBox(height: 14),
-            const LinearProgressIndicator(
-              color: _gold,
-            ),
+            const LinearProgressIndicator(color: _gold),
           ],
         ],
       ),
@@ -1010,9 +873,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
         ),
         child: const Text(
           'No exchange rewards available.',
-          style: TextStyle(
-            color: Colors.white70,
-          ),
+          style: TextStyle(color: Colors.white70),
         ),
       );
     }
@@ -1023,9 +884,8 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
           (item) => item.id == reward.creatureId,
         );
 
-        final canExchange = _isEventActive &&
-            !_isProcessing &&
-            tokens >= reward.tokenCost;
+        final canExchange =
+            _isEventActive && !_isProcessing && tokens >= reward.tokenCost;
 
         return Container(
           margin: const EdgeInsets.only(bottom: 12),
@@ -1033,9 +893,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
           decoration: BoxDecoration(
             color: _panel,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: _gold.withValues(alpha: 0.35),
-            ),
+            border: Border.all(color: _gold.withValues(alpha: 0.35)),
           ),
           child: Row(
             children: [

@@ -8,10 +8,14 @@ class LimitedSummonResult {
   final int essenceGained;
   final int tokensGained;
 
+  /// Jumlah token dari setiap summon secara individual.
+  final List<int> tokenRewards;
+
   const LimitedSummonResult({
-    required this.creatures,
+    this.creatures = const [],
     required this.updatedPlayer,
-    required this.essenceGained,
+    this.essenceGained = 0,
     required this.tokensGained,
+    this.tokenRewards = const [],
   });
 }

@@ -87,6 +87,7 @@ class BattleService {
     final modifiers = battle.statusEffects
         .where(
           (effect) =>
+              effect.effectType == BattleEffectType.statModifier &&
               effect.targetCreatureId == creature.id &&
               effect.affectedStat == stat &&
               effect.remainingTurns > 0,
@@ -106,6 +107,9 @@ class BattleService {
     required BattleCreature defender,
     double skillMultiplier = 1.0,
     BattleModel? battle,
+    double defenseIgnoreRatio = 0.0,
+    double bonusDamageAgainstMarked = 0.0,
+    String? requiredMarkId,
   }) {
     final attack = battle == null
         ? attacker.attack
@@ -122,9 +126,53 @@ class BattleService {
 
     final defenseMultiplier = defender.isDefending ? 0.5 : 1.0;
 
-    final rawDamage = attack * skillMultiplier * elementMultiplier;
+    // Defense Ignore hanya mengurangi kontribusi Defense target.
+    final ignoredDefense = defense * (1 - defenseIgnoreRatio.clamp(0.0, 1.0));
 
-    final damage = (rawDamage - defense * 0.5) * defenseMultiplier;
+    // Bonus damage hanya aktif jika target memiliki Mark yang sesuai.
+    var markMultiplier = 1.0;
+
+    if (battle != null &&
+        requiredMarkId != null &&
+        bonusDamageAgainstMarked > 0) {
+      final hasRequiredMark = battle.statusEffects.any(
+        (effect) =>
+            effect.targetCreatureId == defender.id &&
+            effect.effectType == BattleEffectType.mark &&
+            effect.effectKey == requiredMarkId &&
+            effect.remainingTurns > 0,
+      );
+
+      if (hasRequiredMark) {
+        markMultiplier += bonusDamageAgainstMarked;
+      }
+    }
+
+    // Damage Reduction dari status effect target.
+    var damageReduction = 0.0;
+
+    if (battle != null) {
+      damageReduction = battle.statusEffects
+          .where(
+            (effect) =>
+                effect.targetCreatureId == defender.id &&
+                effect.effectType == BattleEffectType.damageReduction &&
+                effect.remainingTurns > 0,
+          )
+          .fold<double>(
+            0.0,
+            (total, effect) => total + effect.damageReductionRatio,
+          )
+          .clamp(0.0, 0.75);
+    }
+
+    final rawDamage =
+        attack * skillMultiplier * elementMultiplier * markMultiplier;
+
+    final damage =
+        (rawDamage - ignoredDefense * 0.5) *
+        defenseMultiplier *
+        (1 - damageReduction);
 
     return damage.round().clamp(1, 999999);
   }
@@ -231,6 +279,9 @@ class BattleService {
   }
 
   /// Memeriksa apakah skill dapat digunakan.
+
+  /// Memeriksa apakah skill dapat digunakan.
+  /// Mendukung skill dengan beberapa efek sekaligus.
   static bool canUseSkill({
     required BattleModel battle,
     required String attackerId,
@@ -244,6 +295,8 @@ class BattleService {
     final attacker = _findCreature(battle, attackerId);
 
     if (attacker == null || !attacker.isAlive) return false;
+
+    // Validasi Essence dan cooldown.
     if (availableEssence < skill.essenceCost) return false;
 
     if (useBossCooldown) {
@@ -262,6 +315,18 @@ class BattleService {
       return false;
     }
 
+    // Validasi multiplier damage dan healing.
+    if (skill.type == SkillType.damage && skill.powerMultiplier <= 0) {
+      return false;
+    }
+
+    if (skill.type == SkillType.heal &&
+        skill.powerMultiplier <= 0 &&
+        skill.healMaxHpRatio <= 0) {
+      return false;
+    }
+
+    // Validasi legacy stat effect.
     if (skill.type == SkillType.buff || skill.type == SkillType.debuff) {
       if (skill.affectedStat == null ||
           skill.statMultiplier == 0 ||
@@ -270,17 +335,60 @@ class BattleService {
       }
     }
 
-    // Skill damage boleh memiliki debuff tambahan.
+    // Damage skill masih boleh menggunakan legacy debuff.
     if (skill.type == SkillType.damage && skill.affectedStat != null) {
       if (skill.statMultiplier == 0 || skill.effectDuration <= 0) {
         return false;
       }
     }
 
-    if (skill.selfHealDamageRatio < 0) {
+    // Validasi efek stat tambahan.
+    for (final effect in [
+      ...skill.selfStatEffects,
+      ...skill.additionalStatEffects,
+    ]) {
+      if (effect.multiplier == 0 || effect.duration <= 0) {
+        return false;
+      }
+    }
+
+    // Validasi Mark.
+    if (skill.applyMark) {
+      if (skill.markId == null ||
+          skill.markId!.isEmpty ||
+          skill.markDuration <= 0) {
+        return false;
+      }
+    }
+
+    if (skill.bonusDamageAgainstMarked > 0 &&
+        (skill.requiredMarkId == null || skill.requiredMarkId!.isEmpty)) {
       return false;
     }
 
+    // Validasi Defense Ignore.
+    if (skill.defenseIgnoreRatio < 0 || skill.defenseIgnoreRatio > 1) {
+      return false;
+    }
+
+    // Validasi Damage Reduction.
+    if (skill.damageReductionRatio < 0 || skill.damageReductionRatio > 1) {
+      return false;
+    }
+
+    if (skill.damageReductionRatio > 0 && skill.damageReductionDuration <= 0) {
+      return false;
+    }
+
+    // Validasi healing, lifesteal, dan debuff removal.
+    if (skill.healMaxHpRatio < 0 ||
+        skill.healMaxHpRatio > 1 ||
+        skill.selfHealDamageRatio < 0 ||
+        skill.removeDebuffCount < 0) {
+      return false;
+    }
+
+    // Skill harus mempunyai target yang valid.
     final targets = _getSkillTargets(
       battle: battle,
       attackerId: attackerId,
@@ -290,19 +398,21 @@ class BattleService {
 
     if (targets.isEmpty) return false;
 
-    if (skill.type == SkillType.damage || skill.type == SkillType.debuff) {
-      return targets.every(
-        (target) => !_isSameTeam(battle, attackerId, target.id),
-      );
-    }
+    // Menentukan sisi target berdasarkan SkillTarget.
+    switch (skill.target) {
+      case SkillTarget.singleEnemy:
+      case SkillTarget.allEnemies:
+        return targets.every(
+          (target) => !_isSameTeam(battle, attackerId, target.id),
+        );
 
-    if (skill.type == SkillType.heal || skill.type == SkillType.buff) {
-      return targets.every(
-        (target) => _isSameTeam(battle, attackerId, target.id),
-      );
+      case SkillTarget.self:
+      case SkillTarget.singleAlly:
+      case SkillTarget.allAllies:
+        return targets.every(
+          (target) => _isSameTeam(battle, attackerId, target.id),
+        );
     }
-
-    return false;
   }
 
   /// Menentukan target berdasarkan jenis skill.
@@ -346,6 +456,8 @@ class BattleService {
 
   /// Menggunakan skill.
   /// Untuk skill area atau self, targetId dapat diisi attackerId.
+
+  /// Menggunakan skill dengan dukungan berbagai efek gabungan.
   static BattleModel useSkill({
     required BattleModel battle,
     required String attackerId,
@@ -365,8 +477,6 @@ class BattleService {
       return battle;
     }
 
-    final attacker = _findCreature(battle, attackerId)!;
-
     final targets = _getSkillTargets(
       battle: battle,
       attackerId: attackerId,
@@ -380,27 +490,35 @@ class BattleService {
     final logs = <String>[];
     var totalDamageDealt = 0;
 
+    // Memproses setiap target.
     for (final target in targets) {
-      final currentTarget = _findCreature(updatedBattle, target.id);
+      var currentTarget = _findCreature(updatedBattle, target.id);
 
       if (currentTarget == null || !currentTarget.isAlive) {
         continue;
       }
 
-      if (skill.type == SkillType.damage) {
-        final currentAttacker = _findCreature(updatedBattle, attackerId)!;
+      final currentAttacker = _findCreature(updatedBattle, attackerId);
 
+      if (currentAttacker == null || !currentAttacker.isAlive) {
+        break;
+      }
+
+      // DAMAGE
+      if (skill.type == SkillType.damage) {
         final damage = calculateDamage(
           attacker: currentAttacker,
           defender: currentTarget,
           skillMultiplier: skill.powerMultiplier,
           battle: updatedBattle,
+          defenseIgnoreRatio: skill.defenseIgnoreRatio,
+          bonusDamageAgainstMarked: skill.bonusDamageAgainstMarked,
+          requiredMarkId: skill.requiredMarkId,
         );
 
-        // Menghitung damage aktual berdasarkan HP target.
         final actualDamage = damage.clamp(0, currentTarget.currentHp).toInt();
 
-        final updatedTarget = currentTarget.copyWith(
+        currentTarget = currentTarget.copyWith(
           currentHp: (currentTarget.currentHp - damage).clamp(
             0,
             currentTarget.maxHp,
@@ -408,7 +526,7 @@ class BattleService {
           isDefending: false,
         );
 
-        updatedBattle = _replaceCreature(updatedBattle, updatedTarget);
+        updatedBattle = _replaceCreature(updatedBattle, currentTarget);
 
         totalDamageDealt += actualDamage;
 
@@ -416,105 +534,277 @@ class BattleService {
           '${currentAttacker.name} menggunakan ${skill.name} kepada '
           '${currentTarget.name}, menghasilkan $actualDamage damage!',
         );
+      }
 
-        // Efek debuff tambahan setelah damage.
-        if (skill.affectedStat != null && updatedTarget.isAlive) {
-          final effectDuration =
-              (skill.effectDuration - updatedTarget.debuffDurationReduction)
-                  .clamp(1, skill.effectDuration)
-                  .toInt();
-
-          final effect = BattleStatusEffect(
-            id:
-                '${skill.id}_${updatedTarget.id}_'
-                '${battle.turnNumber}_${updatedBattle.statusEffects.length}',
-            targetCreatureId: updatedTarget.id,
-            sourceCreatureId: attackerId,
-            skillName: skill.name,
-            type: SkillType.debuff,
-            affectedStat: skill.affectedStat!,
-            statMultiplier: skill.statMultiplier,
-            remainingTurns: effectDuration,
-          );
-
-          updatedBattle = updatedBattle.copyWith(
-            statusEffects: [...updatedBattle.statusEffects, effect],
-          );
-
-          final percentage = (skill.statMultiplier.abs() * 100).round();
-
-          logs.add(
-            '${updatedTarget.name} terkena debuff '
-            '${skill.affectedStat!.name} sebesar $percentage% '
-            'selama $effectDuration giliran!',
-          );
-        }
-      } else if (skill.type == SkillType.heal) {
-        final currentAttacker = _findCreature(updatedBattle, attackerId)!;
-
-        final effectiveAttack = getEffectiveAttack(
-          battle: updatedBattle,
-          creature: currentAttacker,
-        );
-
-        final healAmount = (effectiveAttack * skill.powerMultiplier).round();
+      // HEAL
+      if (skill.type == SkillType.heal) {
+        final healAmount = skill.healMaxHpRatio > 0
+            ? (currentTarget.maxHp * skill.healMaxHpRatio).round()
+            : (getEffectiveAttack(
+                        battle: updatedBattle,
+                        creature: currentAttacker,
+                      ) *
+                      skill.powerMultiplier)
+                  .round();
 
         final actualHeal = (currentTarget.maxHp - currentTarget.currentHp)
-            .clamp(0, healAmount);
+            .clamp(0, healAmount)
+            .toInt();
 
-        final updatedTarget = currentTarget.copyWith(
+        currentTarget = currentTarget.copyWith(
           currentHp: (currentTarget.currentHp + healAmount).clamp(
             0,
             currentTarget.maxHp,
           ),
         );
 
-        updatedBattle = _replaceCreature(updatedBattle, updatedTarget);
+        updatedBattle = _replaceCreature(updatedBattle, currentTarget);
 
         logs.add(
-          '${currentAttacker.name} menggunakan ${skill.name} dan memulihkan '
-          '$actualHeal HP ${currentTarget.name}!',
+          '${currentAttacker.name} menggunakan ${skill.name} dan '
+          'memulihkan $actualHeal HP ${currentTarget.name}!',
         );
-      } else if (skill.type == SkillType.buff ||
-          skill.type == SkillType.debuff) {
-        // Eternal Soul:
-        // Mengurangi durasi debuff sesuai passive target.
-        // Durasi minimum tetap 1 giliran.
-        final effectDuration = skill.type == SkillType.debuff
-            ? (skill.effectDuration - currentTarget.debuffDurationReduction)
-                  .clamp(1, skill.effectDuration)
-                  .toInt()
-            : skill.effectDuration;
+      }
+
+      // LEGACY BUFF / DEBUFF
+      if ((skill.type == SkillType.buff || skill.type == SkillType.debuff) &&
+          skill.affectedStat != null) {
+        final isDebuff = skill.type == SkillType.debuff;
 
         final effect = BattleStatusEffect(
           id:
-              '${skill.id}_${currentTarget.id}_'
-              '${battle.turnNumber}_${updatedBattle.statusEffects.length}',
+              '${skill.id}_${currentTarget.id}_${battle.turnNumber}_'
+              '${updatedBattle.statusEffects.length}',
           targetCreatureId: currentTarget.id,
           sourceCreatureId: attackerId,
           skillName: skill.name,
           type: skill.type,
-          affectedStat: skill.affectedStat!,
+          affectedStat: skill.affectedStat,
           statMultiplier: skill.statMultiplier,
-          remainingTurns: effectDuration,
+          remainingTurns: _getEffectDuration(
+            skill: skill,
+            target: currentTarget,
+            isDebuff: isDebuff,
+          ),
         );
 
-        updatedBattle = updatedBattle.copyWith(
-          statusEffects: [...updatedBattle.statusEffects, effect],
+        updatedBattle = _addOrRefreshEffect(
+          battle: updatedBattle,
+          effect: effect,
         );
 
         final percentage = (skill.statMultiplier.abs() * 100).round();
 
         logs.add(
-          '${attacker.name} menggunakan ${skill.name} pada '
-          '${currentTarget.name}. ${skill.affectedStat!.name} '
-          '${skill.type == SkillType.buff ? 'meningkat' : 'menurun'} '
-          '$percentage% selama $effectDuration giliran!',
+          '${skill.name} membuat ${skill.affectedStat!.name} '
+          '${isDebuff ? 'menurun' : 'meningkat'} $percentage% pada '
+          '${currentTarget.name}!',
+        );
+      }
+
+      // LEGACY DEBUFF PADA DAMAGE SKILL
+      if (skill.type == SkillType.damage &&
+          skill.affectedStat != null &&
+          currentTarget.isAlive) {
+        final effect = BattleStatusEffect(
+          id:
+              '${skill.id}_${currentTarget.id}_${battle.turnNumber}_'
+              '${updatedBattle.statusEffects.length}',
+          targetCreatureId: currentTarget.id,
+          sourceCreatureId: attackerId,
+          skillName: skill.name,
+          type: SkillType.debuff,
+          affectedStat: skill.affectedStat,
+          statMultiplier: skill.statMultiplier,
+          remainingTurns: _getEffectDuration(
+            skill: skill,
+            target: currentTarget,
+            isDebuff: true,
+          ),
+        );
+
+        updatedBattle = _addOrRefreshEffect(
+          battle: updatedBattle,
+          effect: effect,
+        );
+
+        final percentage = (skill.statMultiplier.abs() * 100).round();
+
+        logs.add(
+          '${currentTarget.name} terkena debuff '
+          '${skill.affectedStat!.name} sebesar $percentage%!',
+        );
+      }
+
+      // ADDITIONAL STAT EFFECTS
+      // Multiplier negatif = debuff.
+      // Multiplier positif = buff.
+      if (currentTarget.isAlive) {
+        for (final statEffect in skill.additionalStatEffects) {
+          final isDebuff = statEffect.multiplier < 0;
+
+          final effect = BattleStatusEffect(
+            id:
+                '${skill.id}_${currentTarget.id}_${statEffect.stat.name}_'
+                '${updatedBattle.statusEffects.length}',
+            targetCreatureId: currentTarget.id,
+            sourceCreatureId: attackerId,
+            skillName: skill.name,
+            type: isDebuff ? SkillType.debuff : SkillType.buff,
+            affectedStat: statEffect.stat,
+            statMultiplier: statEffect.multiplier,
+            remainingTurns: _getEffectDuration(
+              skill: skill,
+              target: currentTarget,
+              isDebuff: isDebuff,
+              customDuration: statEffect.duration,
+            ),
+          );
+
+          updatedBattle = _addOrRefreshEffect(
+            battle: updatedBattle,
+            effect: effect,
+          );
+
+          final percentage = (statEffect.multiplier.abs() * 100).round();
+
+          logs.add(
+            '${currentTarget.name} mengalami '
+            '${statEffect.stat.name} '
+            '${isDebuff ? 'penurunan' : 'peningkatan'} $percentage% '
+            'selama ${statEffect.duration} giliran!',
+          );
+        }
+      }
+
+      // APPLY MARK
+      if (skill.applyMark && currentTarget.isAlive) {
+        final mark = BattleStatusEffect(
+          id: '${skill.id}_${currentTarget.id}_mark',
+          targetCreatureId: currentTarget.id,
+          sourceCreatureId: attackerId,
+          skillName: skill.name,
+          effectType: BattleEffectType.mark,
+          type: SkillType.debuff,
+          effectKey: skill.markId,
+          remainingTurns: _getEffectDuration(
+            skill: skill,
+            target: currentTarget,
+            isDebuff: true,
+            customDuration: skill.markDuration,
+          ),
+        );
+
+        updatedBattle = _addOrRefreshEffect(
+          battle: updatedBattle,
+          effect: mark,
+        );
+
+        logs.add('${currentTarget.name} terkena Mark ${skill.markId}!');
+      }
+
+      // DAMAGE REDUCTION
+      if (skill.damageReductionRatio > 0) {
+        final reduction = BattleStatusEffect(
+          id: '${skill.id}_${currentTarget.id}_reduction',
+          targetCreatureId: currentTarget.id,
+          sourceCreatureId: attackerId,
+          skillName: skill.name,
+          effectType: BattleEffectType.damageReduction,
+          type: SkillType.buff,
+          damageReductionRatio: skill.damageReductionRatio,
+          remainingTurns: skill.damageReductionDuration,
+        );
+
+        updatedBattle = _addOrRefreshEffect(
+          battle: updatedBattle,
+          effect: reduction,
+        );
+
+        final percentage = (skill.damageReductionRatio * 100).round();
+
+        logs.add(
+          '${currentTarget.name} mendapatkan perlindungan '
+          'pengurangan damage $percentage%!',
+        );
+      }
+
+      // REMOVE DEBUFF
+      if (skill.removeDebuffCount > 0) {
+        final beforeCount = updatedBattle.statusEffects
+            .where(
+              (effect) =>
+                  effect.targetCreatureId == currentTarget!.id &&
+                  effect.type == SkillType.debuff &&
+                  effect.effectType == BattleEffectType.statModifier,
+            )
+            .length;
+
+        updatedBattle = _removeDebuffs(
+          battle: updatedBattle,
+          targetId: currentTarget.id,
+          count: skill.removeDebuffCount,
+        );
+
+        final removedCount =
+            beforeCount -
+            updatedBattle.statusEffects
+                .where(
+                  (effect) =>
+                      effect.targetCreatureId == currentTarget!.id &&
+                      effect.type == SkillType.debuff &&
+                      effect.effectType == BattleEffectType.statModifier,
+                )
+                .length;
+
+        if (removedCount > 0) {
+          logs.add(
+            '${currentTarget.name} terbebas dari '
+            '$removedCount debuff!',
+          );
+        }
+      }
+    }
+
+    // SELF STAT EFFECTS
+    final updatedAttacker = _findCreature(updatedBattle, attackerId);
+
+    if (updatedAttacker != null && updatedAttacker.isAlive) {
+      for (final statEffect in skill.selfStatEffects) {
+        final isDebuff = statEffect.multiplier < 0;
+
+        final effect = BattleStatusEffect(
+          id: '${skill.id}_${attackerId}_self_${statEffect.stat.name}',
+          targetCreatureId: attackerId,
+          sourceCreatureId: attackerId,
+          skillName: skill.name,
+          type: isDebuff ? SkillType.debuff : SkillType.buff,
+          affectedStat: statEffect.stat,
+          statMultiplier: statEffect.multiplier,
+          remainingTurns: _getEffectDuration(
+            skill: skill,
+            target: updatedAttacker,
+            isDebuff: isDebuff,
+            customDuration: statEffect.duration,
+          ),
+        );
+
+        updatedBattle = _addOrRefreshEffect(
+          battle: updatedBattle,
+          effect: effect,
+        );
+
+        final percentage = (statEffect.multiplier.abs() * 100).round();
+
+        logs.add(
+          '${updatedAttacker.name} mendapatkan '
+          '${statEffect.stat.name} '
+          '${isDebuff ? 'penurunan' : 'peningkatan'} $percentage%!',
         );
       }
     }
 
-    // Lifesteal berdasarkan total damage aktual seluruh target.
+    // LIFESTEAL
     if (skill.selfHealDamageRatio > 0 && totalDamageDealt > 0) {
       final currentAttacker = _findCreature(updatedBattle, attackerId);
 
@@ -535,13 +825,13 @@ class BattleService {
 
           logs.add(
             '${currentAttacker.name} memulihkan '
-            '$actualHeal HP dari total damage yang diberikan!',
+            '$actualHeal HP dari damage yang diberikan!',
           );
         }
       }
     }
 
-    // Memperbarui cooldown.
+    // COOLDOWN
     if (useBossCooldown) {
       updatedBattle = updatedBattle.copyWith(
         bossSkillCooldowns: {
@@ -550,14 +840,16 @@ class BattleService {
         },
       );
     } else {
-      final currentAttacker = _findCreature(updatedBattle, attackerId)!;
+      final currentAttacker = _findCreature(updatedBattle, attackerId);
 
-      final updatedAttacker = currentAttacker.copyWith(
-        signatureCooldown: isUltimate ? null : skill.cooldown,
-        ultimateCooldown: isUltimate ? skill.cooldown : null,
-      );
+      if (currentAttacker != null) {
+        final cooldownAttacker = currentAttacker.copyWith(
+          signatureCooldown: isUltimate ? null : skill.cooldown,
+          ultimateCooldown: isUltimate ? skill.cooldown : null,
+        );
 
-      updatedBattle = _replaceCreature(updatedBattle, updatedAttacker);
+        updatedBattle = _replaceCreature(updatedBattle, cooldownAttacker);
+      }
     }
 
     for (final log in logs) {
@@ -565,6 +857,80 @@ class BattleService {
     }
 
     return updatedBattle;
+  }
+
+  /// Menghitung durasi efek dengan mempertimbangkan passive debuff.
+  static int _getEffectDuration({
+    required BattleSkill skill,
+    required BattleCreature target,
+    required bool isDebuff,
+    int? customDuration,
+  }) {
+    final duration = customDuration ?? skill.effectDuration;
+
+    if (!isDebuff) return duration;
+    if (duration <= 0) return 0;
+
+    return (duration - target.debuffDurationReduction)
+        .clamp(1, duration)
+        .toInt();
+  }
+
+  /// Menghapus sejumlah debuff stat modifier dari target.
+  static BattleModel _removeDebuffs({
+    required BattleModel battle,
+    required String targetId,
+    required int count,
+  }) {
+    if (count <= 0) return battle;
+
+    final debuffs = battle.statusEffects
+        .where(
+          (effect) =>
+              effect.targetCreatureId == targetId &&
+              effect.type == SkillType.debuff &&
+              effect.effectType == BattleEffectType.statModifier,
+        )
+        .toList();
+
+    if (debuffs.isEmpty) return battle;
+
+    final removeIds = debuffs.take(count).map((effect) => effect.id).toSet();
+
+    return battle.copyWith(
+      statusEffects: battle.statusEffects
+          .where((effect) => !removeIds.contains(effect.id))
+          .toList(),
+    );
+  }
+
+  /// Memasang atau memperbarui status effect.
+  /// Efek dengan jenis dan key yang sama pada target yang sama
+  /// akan diperbarui, bukan ditumpuk.
+
+  static BattleModel _addOrRefreshEffect({
+    required BattleModel battle,
+    required BattleStatusEffect effect,
+  }) {
+    final existingIndex = battle.statusEffects.indexWhere(
+      (existing) =>
+          existing.targetCreatureId == effect.targetCreatureId &&
+          existing.sourceCreatureId == effect.sourceCreatureId &&
+          existing.skillName == effect.skillName &&
+          existing.effectType == effect.effectType &&
+          existing.affectedStat == effect.affectedStat &&
+          existing.effectKey == effect.effectKey,
+    );
+
+    final updatedEffects = [...battle.statusEffects];
+
+    if (existingIndex >= 0) {
+      updatedEffects[existingIndex] = effect;
+    } else {
+      updatedEffects.add(effect);
+    }
+
+    return battle.copyWith(statusEffects: updatedEffects);
   }
 
   /// Mengurangi cooldown saat creature mendapat giliran.

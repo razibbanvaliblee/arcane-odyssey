@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:arcane_odyssey/data/creature_skill_data.dart';
@@ -22,8 +21,7 @@ void main() {
 
     test('Setiap creature memiliki tepat dua skill', () {
       for (final creature in ItemData.creatures) {
-        final skills =
-            CreatureSkillData.getSkillsForCreature(creature.id);
+        final skills = CreatureSkillData.getSkillsForCreature(creature.id);
 
         expect(
           skills.length,
@@ -39,8 +37,8 @@ void main() {
           .map((skill) => skill.id)
           .toList();
 
-      expect(allSkillIds.length, 78);
-      expect(allSkillIds.toSet().length, 78);
+      expect(allSkillIds.length, 88);
+      expect(allSkillIds.toSet().length, 88);
     });
 
     test('Signature Skill tidak membutuhkan Essence', () {
@@ -51,8 +49,7 @@ void main() {
 
     test('Semua Ancient Gods memiliki tepat dua skill', () {
       for (final creature in LimitedEventData.ancientGodsCreatures) {
-        final skills =
-            CreatureSkillData.getSkillsForCreature(creature.id);
+        final skills = CreatureSkillData.getSkillsForCreature(creature.id);
 
         expect(
           skills.length,
@@ -94,17 +91,13 @@ void main() {
       };
 
       for (final entry in christmasCreatures.entries) {
-        final skills =
-            CreatureSkillData.getSkillsForCreature(entry.key);
+        final skills = CreatureSkillData.getSkillsForCreature(entry.key);
 
         expect(skills.length, 2);
         expect(skills[0].id, entry.value['signature']);
         expect(skills[0].essenceCost, 0);
         expect(skills[1].id, entry.value['ultimate']);
-        expect(
-          skills[1].essenceCost,
-          entry.value['ultimateCost'],
-        );
+        expect(skills[1].essenceCost, entry.value['ultimateCost']);
       }
     });
 
@@ -121,8 +114,7 @@ void main() {
       };
 
       for (final creature in ItemData.creatures) {
-        final ultimate =
-            CreatureSkillData.getUltimateSkill(creature.id);
+        final ultimate = CreatureSkillData.getUltimateSkill(creature.id);
 
         expect(ultimate, isNotNull);
 
@@ -144,8 +136,7 @@ void main() {
     test('Buff dan debuff memiliki konfigurasi efek yang valid', () {
       for (final skills in CreatureSkillData.skillsByCreature.values) {
         for (final skill in skills) {
-          if (skill.type == SkillType.buff ||
-              skill.type == SkillType.debuff) {
+          if (skill.type == SkillType.buff || skill.type == SkillType.debuff) {
             expect(skill.affectedStat, isNotNull);
             expect(skill.effectDuration, greaterThan(0));
 

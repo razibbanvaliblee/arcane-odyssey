@@ -70,11 +70,11 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
   List<Creature> _getOwnedCreatures() {
     final collection = widget.gameState.player.creatureCollection;
 
-    // Gabungkan creature reguler, Limited Shop, dan Ancient Gods Event.
+    // Gabungkan creature reguler, Limited Shop, dan semua Limited Event.
     final allCreatures = [
       ...ItemData.creatures,
       ...LimitedCreatureData.creatures.map((limited) => limited.creature),
-      ...LimitedEventData.ancientGodsCreatures,
+      ...LimitedEventData.allEventCreatures,
     ];
 
     final creatures = allCreatures

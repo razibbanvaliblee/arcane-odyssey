@@ -82,39 +82,39 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   // ==========================================
 
   void _openLimitedEvent() {
-  unawaited(_audioService.playUiSfx('audio/sfx/menu_open.mp3'));
+    unawaited(_audioService.playUiSfx('audio/sfx/menu_open.mp3'));
 
-  Navigator.push(
+    Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => LimitedEventScreen(
           gameState: widget.gameState,
-          event: LimitedEventData.ancientGodsEvent,
+          event: LimitedEventData.scpFoundationEvent,
         ),
       ),
     );
   }
 
   void _onItemTapped(int index) {
-  unawaited(_audioService.playUiSfx('audio/sfx/selection.mp3'));
+    unawaited(_audioService.playUiSfx('audio/sfx/selection.mp3'));
 
-  if (index == 1) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => SummonScreen(
-          gameState: widget.gameState,
-          audioService: _audioService,
+    if (index == 1) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => SummonScreen(
+            gameState: widget.gameState,
+            audioService: _audioService,
+          ),
         ),
-      ),
-    );
-    return;
-  }
+      );
+      return;
+    }
 
-  setState(() {
-    _selectedIndex = index;
-  });
-}
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
 
   void _openRegionSelection() {
     Navigator.push(
@@ -417,7 +417,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   // ==========================================
 
   Widget _buildLimitedEventBanner() {
-    final event = LimitedEventData.ancientGodsEvent;
+    final event = LimitedEventData.scpFoundationEvent;
     final now = DateTime.now().toUtc();
     final isActive = event.isActive(now);
     final isUpcoming = now.isBefore(event.startAt.toUtc());
@@ -449,7 +449,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 bottom: -12,
                 width: 135,
                 child: Image.asset(
-                  LimitedEventData.aurelthar.imagePath,
+                  LimitedEventData.scpFoundationCreatures
+                      .firstWhere(
+                        (creature) => creature.id == 'scp_foundation_003',
+                      )
+                      .imagePath,
                   fit: BoxFit.contain,
                   errorBuilder: (context, error, stackTrace) {
                     return const Icon(
@@ -491,7 +495,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     ),
                     const SizedBox(height: 5),
                     const Text(
-                      'ANCIENT GODS',
+                      'SCP FOUNDATION',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -504,8 +508,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     const SizedBox(height: 3),
                     Text(
                       isActive
-                          ? 'Summon the Primordial Beings'
-                          : 'Explore the Primordial Covenant',
+                          ? 'Containment Breach'
+                          : 'Discover the Anomalies',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -696,9 +700,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       height: 55,
       child: FilledButton.icon(
         onPressed: () {
-  unawaited(_audioService.playUiSfx('audio/sfx/button_click.mp3'));
-  onPressed();
-},
+          unawaited(_audioService.playUiSfx('audio/sfx/button_click.mp3'));
+          onPressed();
+        },
         icon: Icon(icon, size: 19),
         label: Text(
           label,
