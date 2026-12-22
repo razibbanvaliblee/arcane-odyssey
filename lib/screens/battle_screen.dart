@@ -18,6 +18,7 @@ import '../data/boss_data.dart';
 import '../services/boss_ai_service.dart';
 import '../widgets/battle_card_animation.dart';
 import '../widgets/skill_effect_animation.dart';
+import '../services/boss_phase_service.dart';
 
 class BattleScreen extends StatefulWidget {
   final List<BattleCreature> playerTeam;
@@ -154,6 +155,36 @@ class _BattleScreenState extends State<BattleScreen> {
     }
   }
 
+String _getBossPhaseImage(BattleCreature creature) {
+  final boss = BossData.findByRegion(widget.regionId);
+
+  if (boss == null ||
+    boss.id != creature.id ||
+    boss.id != 'boss_cursed_001') {
+  return creature.imagePath;
+}
+
+  final storedPhaseNumber = _battle.bossPhaseNumbers[creature.id];
+
+  final phase = storedPhaseNumber == null
+      ? boss.getPhaseForHp(creature.currentHp)
+      : boss.phases.firstWhere(
+          (phase) => phase.phaseNumber == storedPhaseNumber,
+          orElse: () => boss.getPhaseForHp(creature.currentHp),
+        );
+
+  switch (phase.phaseNumber) {
+    case 1:
+      return 'assets/images/enemies/eternal_reaper_phase_1.png';
+    case 2:
+      return 'assets/images/enemies/eternal_reaper_phase_2.png';
+    case 3:
+      return 'assets/images/enemies/eternal_reaper_phase_3.png';
+    default:
+      return creature.imagePath;
+  }
+}
+
   Widget _buildCreatureCard(BattleCreature creature, {required bool isEnemy}) {
     final hpPercentage = creature.hpPercentage;
     final elementColor = _elementColor(creature.element);
@@ -164,6 +195,9 @@ class _BattleScreenState extends State<BattleScreen> {
     final isTargetable = isSkillTarget || isAttackTarget;
 
     final skillEffect = _activeSkillEffects[creature.id];
+    final displayImagePath = widget.isBoss && isEnemy
+    ? _getBossPhaseImage(creature)
+    : creature.imagePath;
 
     return SkillEffectAnimation(
       element: skillEffect?.element ?? creature.element,
@@ -199,22 +233,22 @@ class _BattleScreenState extends State<BattleScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // MAIN ARTWORK
-                  Expanded(
-                    child: Container(
-                      width: double.infinity,
-                      color: const Color(0xFF100D1C),
-                      child: creature.imagePath.isNotEmpty
-                          ? Image.asset(
-                              creature.imagePath,
-                              fit: BoxFit.contain,
-                              errorBuilder: (context, error, stackTrace) {
-                                return _imagePlaceholder(isEnemy);
-                              },
-                            )
-                          : _imagePlaceholder(isEnemy),
-                    ),
-                  ),
+                 // MAIN ARTWORK
+Expanded(
+  child: Container(
+    width: double.infinity,
+    color: const Color(0xFF100D1C),
+    child: displayImagePath.isNotEmpty
+        ? Image.asset(
+            displayImagePath,
+            fit: BoxFit.contain,
+            errorBuilder: (context, error, stackTrace) {
+              return _imagePlaceholder(isEnemy);
+            },
+          )
+        : _imagePlaceholder(isEnemy),
+  ),
+),
 
                   // COMPACT NAME AND HP SECTION
                   Container(
@@ -1501,11 +1535,36 @@ if (hasHpRestored) {
 
     if (!mounted) return;
 
-        setState(() {
-      _battle = BattleTurnManager.nextTurn(_battle);
-      _animatingAttackerId = null;
-      _activeSkillEffects.clear();
-    });
+// Periksa transisi fase boss hanya setelah aksi pemain.
+final isPlayerAction = attackerId != null &&
+    _battle.playerTeam.any(
+      (creature) => creature.id == attackerId,
+    );
+
+if (widget.isBoss && isPlayerAction) {
+  final boss = BossData.findByRegion(widget.regionId);
+
+  if (boss != null) {
+    final transition = BossPhaseService.checkTransition(
+      battle: _battle,
+      bossId: boss.id,
+    );
+
+    if (transition.transitioned) {
+      _battle = transition.battle;
+
+      unawaited(
+        widget.audioService.playSfx('audio/sfx/heal.mp3'),
+      );
+    }
+  }
+}
+
+setState(() {
+  _battle = BattleTurnManager.nextTurn(_battle);
+  _animatingAttackerId = null;
+  _activeSkillEffects.clear();
+});
 
     _playDefeatSfxIfNeeded();
   }

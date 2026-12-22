@@ -464,14 +464,230 @@ class BossData {
     ],
   );
 
-  static List<BossDefinition> getAll() {
-    return const [
-      ancientTreant,
-      infernalColossus,
-      frostboundDragon,
-      abyssalOverlord,
-    ];
-  }
+  
+  // ============================================================
+  // THE CURSED HOLLOW - THE ETERNAL REAPER
+  // ============================================================
+
+  static const BossDefinition eternalReaper = BossDefinition(
+    id: 'boss_cursed_001',
+    regionId: 'the_cursed_hollow',
+    title: 'God of Eternal Death',
+    creature: BattleCreature(
+      id: 'boss_cursed_001',
+      name: 'The Eternal Reaper',
+      imagePath: 'assets/images/enemies/eternal_reaper.png',
+      element: 'Dark',
+      rarity: 'Boss',
+      maxHp: 10000,
+      currentHp: 10000,
+      attack: 230,
+      defense: 130,
+      speed: 60,
+      debuffDurationReduction: 1,
+    ),
+    phases: [
+      // PHASE 1
+      BossPhase(
+        phaseNumber: 1,
+        name: 'The Soul Harvester',
+        description:
+            'The ancient God of Eternal Death begins harvesting '
+            'the souls of those who dare enter his domain.',
+        hpThreshold: 1.0,
+        attackMultiplier: 1.0,
+        skills: [
+          BattleSkill(
+            id: 'eternal_reaper_soul_rend',
+            name: 'Soul Rend',
+            description:
+                'Slashes a single enemy with the spectral scythe, '
+                'reducing their DEF by 15% for 2 turns.',
+            type: SkillType.damage,
+            target: SkillTarget.singleEnemy,
+            powerMultiplier: 1.5,
+            affectedStat: SkillStat.defense,
+            statMultiplier: -0.15,
+            effectDuration: 2,
+            cooldown: 2,
+          ),
+          BattleSkill(
+            id: 'eternal_reaper_soul_harvest',
+            name: 'Soul Harvest',
+            description:
+                'Damages all enemies and restores HP equal to '
+                '15% of the total damage dealt.',
+            type: SkillType.damage,
+            target: SkillTarget.allEnemies,
+            powerMultiplier: 0.9,
+            selfHealDamageRatio: 0.15,
+            cooldown: 3,
+          ),
+        ],
+      ),
+
+      // PHASE 2
+      BossPhase(
+        phaseNumber: 2,
+        name: 'The Death Ascendant',
+        description:
+            'Spectral wings emerge as the Reaper unleashes '
+            'a greater portion of his ancient power.',
+        hpThreshold: 0.7,
+        attackMultiplier: 1.2,
+        skills: [
+          BattleSkill(
+            id: 'eternal_reaper_soul_rend',
+            name: 'Soul Rend',
+            description:
+                'Slashes a single enemy with the spectral scythe, '
+                'reducing their DEF by 15% for 2 turns.',
+            type: SkillType.damage,
+            target: SkillTarget.singleEnemy,
+            powerMultiplier: 1.5,
+            affectedStat: SkillStat.defense,
+            statMultiplier: -0.15,
+            effectDuration: 2,
+            cooldown: 2,
+          ),
+          BattleSkill(
+            id: 'eternal_reaper_soul_harvest',
+            name: 'Soul Harvest',
+            description:
+                'Damages all enemies and restores HP equal to '
+                '15% of the total damage dealt.',
+            type: SkillType.damage,
+            target: SkillTarget.allEnemies,
+            powerMultiplier: 0.9,
+            selfHealDamageRatio: 0.15,
+            cooldown: 3,
+          ),
+          BattleSkill(
+            id: 'eternal_reaper_deathly_chains',
+            name: 'Deathly Chains',
+            description:
+                'Unleashes cursed chains against all enemies, '
+                'reducing their SPD by 20% for 2 turns.',
+            type: SkillType.damage,
+            target: SkillTarget.allEnemies,
+            powerMultiplier: 1.1,
+            affectedStat: SkillStat.speed,
+            statMultiplier: -0.2,
+            effectDuration: 2,
+            cooldown: 3,
+          ),
+          BattleSkill(
+            id: 'eternal_reaper_reapers_judgment',
+            name: "Reaper's Judgment",
+            description:
+                'Delivers a devastating strike against the enemy '
+                'with the lowest HP, reducing their ATK by 15% '
+                'for 2 turns.',
+            type: SkillType.damage,
+            target: SkillTarget.singleEnemy,
+            powerMultiplier: 2.2,
+            affectedStat: SkillStat.attack,
+            statMultiplier: -0.15,
+            effectDuration: 2,
+            cooldown: 3,
+          ),
+        ],
+      ),
+
+      // PHASE 3
+      BossPhase(
+        phaseNumber: 3,
+        name: 'The Eternal End',
+        description:
+            'The Reaper reveals his true form, surrounded by '
+            'the power of the eternal void.',
+        hpThreshold: 0.35,
+        attackMultiplier: 1.45,
+        skills: [
+          BattleSkill(
+            id: 'eternal_reaper_soul_rend',
+            name: 'Soul Rend',
+            description:
+                'Slashes a single enemy with the spectral scythe, '
+                'reducing their DEF by 15% for 2 turns.',
+            type: SkillType.damage,
+            target: SkillTarget.singleEnemy,
+            powerMultiplier: 1.5,
+            affectedStat: SkillStat.defense,
+            statMultiplier: -0.15,
+            effectDuration: 2,
+            cooldown: 2,
+          ),
+          BattleSkill(
+            id: 'eternal_reaper_soul_harvest',
+            name: 'Soul Harvest',
+            description:
+                'Damages all enemies and restores HP equal to '
+                '15% of the total damage dealt.',
+            type: SkillType.damage,
+            target: SkillTarget.allEnemies,
+            powerMultiplier: 0.9,
+            selfHealDamageRatio: 0.15,
+            cooldown: 3,
+          ),
+          BattleSkill(
+            id: 'eternal_reaper_deathly_chains',
+            name: 'Deathly Chains',
+            description:
+                'Unleashes cursed chains against all enemies, '
+                'reducing their SPD by 20% for 2 turns.',
+            type: SkillType.damage,
+            target: SkillTarget.allEnemies,
+            powerMultiplier: 1.1,
+            affectedStat: SkillStat.speed,
+            statMultiplier: -0.2,
+            effectDuration: 2,
+            cooldown: 3,
+          ),
+          BattleSkill(
+            id: 'eternal_reaper_reapers_judgment',
+            name: "Reaper's Judgment",
+            description:
+                'Delivers a devastating strike against the enemy '
+                'with the lowest HP, reducing their ATK by 15% '
+                'for 2 turns.',
+            type: SkillType.damage,
+            target: SkillTarget.singleEnemy,
+            powerMultiplier: 2.2,
+            affectedStat: SkillStat.attack,
+            statMultiplier: -0.15,
+            effectDuration: 2,
+            cooldown: 3,
+          ),
+          BattleSkill(
+            id: 'eternal_reaper_eternal_oblivion',
+            name: 'Eternal Oblivion',
+            description:
+                'Unleashes the ultimate power of eternal death '
+                'against all enemies, reducing their ATK by 20% '
+                'for 2 turns.',
+            type: SkillType.damage,
+            target: SkillTarget.allEnemies,
+            powerMultiplier: 1.8,
+            affectedStat: SkillStat.attack,
+            statMultiplier: -0.2,
+            effectDuration: 2,
+            cooldown: 4,
+          ),
+        ],
+      ),
+    ],
+  );
+  
+static List<BossDefinition> getAll() {
+  return const [
+    ancientTreant,
+    infernalColossus,
+    frostboundDragon,
+    abyssalOverlord,
+    eternalReaper,
+  ];
+}
 
   static BossDefinition? findById(String id) {
     for (final boss in getAll()) {

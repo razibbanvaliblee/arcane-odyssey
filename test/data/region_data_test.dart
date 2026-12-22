@@ -4,12 +4,13 @@ import 'package:arcane_odyssey/data/region_data.dart';
 
 void main() {
   group('RegionData', () {
-    test('Contains all four regions', () {
-      expect(RegionData.getAll().length, 4);
+    test('Contains all five regions', () {
+      expect(RegionData.getAll().length, 5);
       expect(RegionData.findById('forest_outskirts'), isNotNull);
       expect(RegionData.findById('ashen_volcano'), isNotNull);
       expect(RegionData.findById('frozen_abyss'), isNotNull);
       expect(RegionData.findById('abyssal_realm'), isNotNull);
+      expect(RegionData.findById('the_cursed_hollow'), isNotNull);
     });
 
     test('Forest Outskirts has correct configuration', () {
@@ -55,9 +56,25 @@ void main() {
       expect(region.difficulty, 'Extreme');
       expect(region.bossId, 'boss_abyssal_001');
       expect(region.bossName, 'Abyssal Overlord');
+      expect(region.nextRegionId, 'the_cursed_hollow');
+      expect(region.normalEnemyCount, 10);
+      expect(region.winsRequiredForBoss, 10);
+    });
+
+    test('The Cursed Hollow has correct configuration', () {
+      final region = RegionData.findById('the_cursed_hollow')!;
+
+      expect(region.name, 'The Cursed Hollow');
+      expect(region.difficulty, 'Nightmare');
+      expect(region.bossId, 'boss_cursed_001');
+      expect(region.bossName, 'The Eternal Reaper');
       expect(region.nextRegionId, isNull);
       expect(region.normalEnemyCount, 10);
       expect(region.winsRequiredForBoss, 10);
+      expect(
+        region.imagePath,
+        'assets/images/regions/the_cursed_hollow.png',
+      );
     });
 
     test('Unknown Region returns null', () {

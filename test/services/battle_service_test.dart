@@ -4,6 +4,7 @@ import 'package:arcane_odyssey/models/battle_creature.dart';
 import 'package:arcane_odyssey/models/battle_model.dart';
 import 'package:arcane_odyssey/models/battle_skill.dart';
 import 'package:arcane_odyssey/services/battle_service.dart';
+import 'package:arcane_odyssey/data/boss_data.dart';
 
 void main() {
   late BattleCreature player;
@@ -364,11 +365,202 @@ void main() {
     });
   });
 
-  group('BattleModel - Battle Status', () {
-    test('Status Victory ketika semua musuh kalah', () {
+  group('BattleService - Eternal Reaper Skills', () {
+    final boss = BossData.eternalReaper.creature;
+
+    test('Soul Rend memberikan damage dan debuff DEF -15%', () {
       final battle = BattleModel(
         playerTeam: [player],
-        enemyTeam: [enemy.copyWith(currentHp: 0)],
+        enemyTeam: [boss],
+      );
+
+      final skill = BossData.eternalReaper.phases[0].skills[0];
+
+      final result = BattleService.useSkill(
+        battle: battle,
+        attackerId: boss.id,
+        targetId: player.id,
+        skill: skill,
+        useBossCooldown: true,
+      );
+
+      expect(result.playerTeam.first.currentHp, lessThan(400));
+
+      final effect = result.statusEffects.single;
+
+      expect(effect.targetCreatureId, player.id);
+      expect(effect.affectedStat, SkillStat.defense);
+      expect(effect.statMultiplier, -0.15);
+      expect(effect.remainingTurns, 2);
+
+      expect(
+        result.bossSkillCooldowns[skill.id],
+        skill.cooldown,
+      );
+    });
+
+    test('Soul Harvest memberikan damage area dan memulihkan HP boss', () {
+      final injuredBoss = boss.copyWith(currentHp: 5000);
+
+      final battle = BattleModel(
+        playerTeam: [player, enemy],
+        enemyTeam: [injuredBoss],
+      );
+
+      final skill = BossData.eternalReaper.phases[0].skills[1];
+
+      final result = BattleService.useSkill(
+        battle: battle,
+        attackerId: boss.id,
+        targetId: player.id,
+        skill: skill,
+        useBossCooldown: true,
+      );
+
+      expect(result.playerTeam[0].currentHp, lessThan(400));
+      expect(result.playerTeam[1].currentHp, lessThan(300));
+
+      expect(
+        result.enemyTeam.first.currentHp,
+        greaterThan(5000),
+      );
+
+      expect(
+        result.bossSkillCooldowns[skill.id],
+        skill.cooldown,
+      );
+    });
+
+    test('Deathly Chains memberikan damage area dan debuff SPD -20%', () {
+      final battle = BattleModel(
+        playerTeam: [player, enemy],
+        enemyTeam: [boss],
+      );
+
+      final skill = BossData.eternalReaper.phases[1].skills[2];
+
+      final result = BattleService.useSkill(
+        battle: battle,
+        attackerId: boss.id,
+        targetId: player.id,
+        skill: skill,
+        useBossCooldown: true,
+      );
+
+      expect(result.playerTeam[0].currentHp, lessThan(400));
+      expect(result.playerTeam[1].currentHp, lessThan(300));
+      expect(result.statusEffects, hasLength(2));
+
+      for (final effect in result.statusEffects) {
+        expect(effect.affectedStat, SkillStat.speed);
+        expect(effect.statMultiplier, -0.2);
+        expect(effect.remainingTurns, 2);
+      }
+    });
+
+    test("Reaper's Judgment memberikan damage dan debuff ATK -15%", () {
+      final durablePlayer = BattleCreature(
+        id: 'durable_player',
+        name: 'Durable Player',
+        imagePath: '',
+        element: 'Fire',
+        rarity: 'Legendary',
+        maxHp: 1000,
+        currentHp: 1000,
+        attack: 100,
+        defense: 30,
+        speed: 40,
+      );
+
+      final battle = BattleModel(
+        playerTeam: [durablePlayer],
+        enemyTeam: [boss],
+      );
+
+      final skill = BossData.eternalReaper.phases[1].skills[3];
+
+      final result = BattleService.useSkill(
+        battle: battle,
+        attackerId: boss.id,
+        targetId: durablePlayer.id,
+        skill: skill,
+        useBossCooldown: true,
+      );
+
+      expect(
+        result.playerTeam.first.currentHp,
+        lessThan(1000),
+      );
+
+      final effect = result.statusEffects.single;
+
+      expect(effect.targetCreatureId, durablePlayer.id);
+      expect(effect.affectedStat, SkillStat.attack);
+      expect(effect.statMultiplier, -0.15);
+      expect(effect.remainingTurns, 2);
+    });
+
+    test('Eternal Oblivion memberikan damage area dan debuff ATK -20%', () {
+      final durablePlayer = BattleCreature(
+        id: 'durable_player',
+        name: 'Durable Player',
+        imagePath: '',
+        element: 'Fire',
+        rarity: 'Legendary',
+        maxHp: 1000,
+        currentHp: 1000,
+        attack: 100,
+        defense: 30,
+        speed: 40,
+      );
+
+      final durableEnemy = BattleCreature(
+        id: 'durable_enemy',
+        name: 'Durable Enemy',
+        imagePath: '',
+        element: 'Nature',
+        rarity: 'Rare',
+        maxHp: 1000,
+        currentHp: 1000,
+        attack: 40,
+        defense: 20,
+        speed: 20,
+      );
+
+      final battle = BattleModel(
+        playerTeam: [durablePlayer, durableEnemy],
+        enemyTeam: [boss],
+      );
+
+      final skill = BossData.eternalReaper.phases[2].skills[4];
+
+      final result = BattleService.useSkill(
+        battle: battle,
+        attackerId: boss.id,
+        targetId: durablePlayer.id,
+        skill: skill,
+        useBossCooldown: true,
+      );
+
+      expect(result.playerTeam[0].currentHp, lessThan(1000));
+      expect(result.playerTeam[1].currentHp, lessThan(1000));
+      expect(result.statusEffects, hasLength(2));
+
+      for (final effect in result.statusEffects) {
+        expect(effect.affectedStat, SkillStat.attack);
+        expect(effect.statMultiplier, -0.2);
+        expect(effect.remainingTurns, 2);
+      }
+    });
+  });
+
+  group('BattleModel - Battle Status', () {
+    test('Status Victory ketika semua musuh kalah', () {
+      final deadEnemy = enemy.copyWith(currentHp: 0);
+
+      final battle = BattleModel(
+        playerTeam: [player],
+        enemyTeam: [deadEnemy],
       );
 
       expect(battle.calculatedStatus, BattleStatus.victory);

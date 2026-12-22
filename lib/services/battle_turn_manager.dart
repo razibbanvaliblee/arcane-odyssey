@@ -1,13 +1,23 @@
-
 import '../models/battle_model.dart';
 import 'battle_service.dart';
+import '../data/boss_data.dart';
 
 class BattleTurnManager {
   static BattleModel _activateActor(BattleModel battle, String actorId) {
-    final updatedBattle = BattleService.reduceCooldownForCreature(
+    var updatedBattle = BattleService.reduceCooldownForCreature(
       battle: battle,
       creatureId: actorId,
     );
+
+    // Hanya boss terdaftar yang mengurangi cooldown skill boss.
+    final isBossActor = BossData.findById(actorId) != null;
+
+    if (isBossActor) {
+      updatedBattle = BattleService.reduceBossSkillCooldowns(
+        battle: updatedBattle,
+        bossId: actorId,
+      );
+    }
 
     return updatedBattle.copyWith(currentActorId: actorId);
   }
@@ -53,9 +63,7 @@ class BattleTurnManager {
     final turnOrder = BattleService.getTurnOrder(nextBattle);
 
     if (turnOrder.isEmpty) {
-      return nextBattle.copyWith(
-        status: nextBattle.calculatedStatus,
-      );
+      return nextBattle.copyWith(status: nextBattle.calculatedStatus);
     }
 
     final currentIndex = turnOrder.indexWhere(

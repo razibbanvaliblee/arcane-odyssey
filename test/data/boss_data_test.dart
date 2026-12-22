@@ -5,12 +5,13 @@ import 'package:arcane_odyssey/models/battle_skill.dart';
 
 void main() {
   group('BossData', () {
-    test('Contains all four regional Bosses', () {
-      expect(BossData.getAll().length, 4);
+    test('Contains all five regional Bosses', () {
+      expect(BossData.getAll().length, 5);
       expect(BossData.findById('boss_forest_001'), isNotNull);
       expect(BossData.findById('boss_volcano_001'), isNotNull);
       expect(BossData.findById('boss_frozen_001'), isNotNull);
       expect(BossData.findById('boss_abyssal_001'), isNotNull);
+      expect(BossData.findById('boss_cursed_001'), isNotNull);
     });
 
     test('Ancient Treant has correct configuration', () {
@@ -196,6 +197,94 @@ void main() {
       expect(annihilationJudgment.cooldown, 4);
     });
 
+    // ============================================================
+    // THE ETERNAL REAPER
+    // ============================================================
+
+    test('The Eternal Reaper has correct configuration', () {
+      final boss = BossData.eternalReaper;
+
+      expect(boss.id, 'boss_cursed_001');
+      expect(boss.regionId, 'the_cursed_hollow');
+      expect(boss.title, 'God of Eternal Death');
+      expect(boss.creature.name, 'The Eternal Reaper');
+      expect(boss.creature.element, 'Dark');
+      expect(boss.creature.rarity, 'Boss');
+      expect(boss.creature.maxHp, 10000);
+      expect(boss.creature.currentHp, 10000);
+      expect(boss.creature.attack, 230);
+      expect(boss.creature.defense, 130);
+      expect(boss.creature.speed, 60);
+      expect(boss.creature.debuffDurationReduction, 1);
+      expect(boss.phases.length, 3);
+    });
+
+    test('The Eternal Reaper has correct phase progression', () {
+      final boss = BossData.eternalReaper;
+
+      expect(boss.getPhaseForHp(10000).name, 'The Soul Harvester');
+      expect(boss.getPhaseForHp(7000).name, 'The Death Ascendant');
+      expect(boss.getPhaseForHp(3500).name, 'The Eternal End');
+    });
+
+    test('The Eternal Reaper has correct phase attack multipliers', () {
+      final boss = BossData.eternalReaper;
+
+      expect(boss.phases[0].attackMultiplier, 1.0);
+      expect(boss.phases[1].attackMultiplier, 1.2);
+      expect(boss.phases[2].attackMultiplier, 1.45);
+    });
+
+    test('The Eternal Reaper has five unique skills', () {
+      final boss = BossData.eternalReaper;
+      final skills = boss.phases.expand((phase) => phase.skills).toList();
+      final skillIds = skills.map((skill) => skill.id).toSet();
+
+      expect(skillIds.length, 5);
+      expect(skillIds, containsAll([
+        'eternal_reaper_soul_rend',
+        'eternal_reaper_soul_harvest',
+        'eternal_reaper_deathly_chains',
+        'eternal_reaper_reapers_judgment',
+        'eternal_reaper_eternal_oblivion',
+      ]));
+    });
+
+    test('Eternal Oblivion is only available in Phase 3', () {
+      final boss = BossData.eternalReaper;
+
+      final phase1Ids = boss.phases[0].skills.map((skill) => skill.id);
+      final phase2Ids = boss.phases[1].skills.map((skill) => skill.id);
+      final phase3Ids = boss.phases[2].skills.map((skill) => skill.id);
+
+      expect(
+        phase1Ids,
+        isNot(contains('eternal_reaper_eternal_oblivion')),
+      );
+      expect(
+        phase2Ids,
+        isNot(contains('eternal_reaper_eternal_oblivion')),
+      );
+      expect(
+        phase3Ids,
+        contains('eternal_reaper_eternal_oblivion'),
+      );
+    });
+
+    test('The Eternal Reaper has correct skill cooldowns', () {
+      final boss = BossData.eternalReaper;
+
+      for (final phase in boss.phases) {
+        for (final skill in phase.skills) {
+          expect(skill.cooldown, greaterThan(0));
+        }
+      }
+    });
+
+    // ============================================================
+    // LOOKUP
+    // ============================================================
+
     test('findByRegion returns the correct Boss', () {
       expect(
         BossData.findByRegion('forest_outskirts')?.creature.name,
@@ -215,6 +304,11 @@ void main() {
       expect(
         BossData.findByRegion('abyssal_realm')?.creature.name,
         'Abyssal Overlord',
+      );
+
+      expect(
+        BossData.findByRegion('the_cursed_hollow')?.creature.name,
+        'The Eternal Reaper',
       );
 
       expect(BossData.findByRegion('unknown_region'), isNull);

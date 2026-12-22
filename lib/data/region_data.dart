@@ -55,10 +55,24 @@ class RegionData {
       difficulty: 'Extreme',
       bossId: 'boss_abyssal_001',
       bossName: 'Abyssal Overlord',
-      nextRegionId: null,
+      nextRegionId: 'the_cursed_hollow',
       normalEnemyCount: 10,
       winsRequiredForBoss: 10,
       imagePath: 'assets/images/regions/abyssal_realm.png',
+    ),
+    Region(
+      id: 'the_cursed_hollow',
+      name: 'The Cursed Hollow',
+      description:
+          'A haunted land of cursed forests, abandoned villages, '
+          'ancient graveyards, and the eternal servants of death.',
+      difficulty: 'Nightmare',
+      bossId: 'boss_cursed_001',
+      bossName: 'The Eternal Reaper',
+      nextRegionId: null,
+      normalEnemyCount: 10,
+      winsRequiredForBoss: 10,
+      imagePath: 'assets/images/regions/the_cursed_hollow.png',
     ),
   ];
 

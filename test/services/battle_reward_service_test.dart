@@ -15,7 +15,6 @@ void main() {
     test('Normal Forest reward stays within expected range', () {
       for (var i = 0; i < 100; i++) {
         final reward = service.generateForestOutskirtsReward();
-
         expect(reward.gold, inInclusiveRange(100, 150));
         expect(reward.essence, inInclusiveRange(2, 4));
       }
@@ -24,7 +23,6 @@ void main() {
     test('Normal Ashen Volcano reward stays within expected range', () {
       for (var i = 0; i < 100; i++) {
         final reward = service.generateAshenVolcanoReward();
-
         expect(reward.gold, inInclusiveRange(150, 200));
         expect(reward.essence, inInclusiveRange(3, 5));
       }
@@ -33,7 +31,6 @@ void main() {
     test('Normal Frozen Abyss reward stays within expected range', () {
       for (var i = 0; i < 100; i++) {
         final reward = service.generateFrozenAbyssReward();
-
         expect(reward.gold, inInclusiveRange(200, 250));
         expect(reward.essence, inInclusiveRange(4, 6));
       }
@@ -42,7 +39,6 @@ void main() {
     test('Normal Abyssal Realm reward stays within expected range', () {
       for (var i = 0; i < 100; i++) {
         final reward = service.generateAbyssalRealmReward();
-
         expect(reward.gold, inInclusiveRange(250, 350));
         expect(reward.essence, inInclusiveRange(5, 8));
       }
@@ -51,25 +47,19 @@ void main() {
     test('Normal Battle reward uses the correct Region', () {
       final forestReward =
           service.generateNormalBattleReward('forest_outskirts');
-
       final volcanoReward =
           service.generateNormalBattleReward('ashen_volcano');
-
       final frozenReward =
           service.generateNormalBattleReward('frozen_abyss');
-
       final abyssalReward =
           service.generateNormalBattleReward('abyssal_realm');
 
       expect(forestReward.gold, inInclusiveRange(100, 150));
       expect(forestReward.essence, inInclusiveRange(2, 4));
-
       expect(volcanoReward.gold, inInclusiveRange(150, 200));
       expect(volcanoReward.essence, inInclusiveRange(3, 5));
-
       expect(frozenReward.gold, inInclusiveRange(200, 250));
       expect(frozenReward.essence, inInclusiveRange(4, 6));
-
       expect(abyssalReward.gold, inInclusiveRange(250, 350));
       expect(abyssalReward.essence, inInclusiveRange(5, 8));
     });
@@ -83,7 +73,6 @@ void main() {
 
     test('Forest Boss First Clear gives 600 Gold and 25 Essence', () {
       final reward = service.generateBossFirstClearReward();
-
       expect(reward.gold, 600);
       expect(reward.essence, 25);
     });
@@ -92,7 +81,6 @@ void main() {
       final reward = service.generateBossFirstClearReward(
         regionId: 'ashen_volcano',
       );
-
       expect(reward.gold, 1000);
       expect(reward.essence, 40);
     });
@@ -101,7 +89,6 @@ void main() {
       final reward = service.generateBossFirstClearReward(
         regionId: 'frozen_abyss',
       );
-
       expect(reward.gold, 1500);
       expect(reward.essence, 60);
     });
@@ -110,7 +97,6 @@ void main() {
       final reward = service.generateBossFirstClearReward(
         regionId: 'abyssal_realm',
       );
-
       expect(reward.gold, 3000);
       expect(reward.essence, 120);
     });
@@ -127,7 +113,6 @@ void main() {
     test('Forest Boss Repeat reward stays within expected range', () {
       for (var i = 0; i < 100; i++) {
         final reward = service.generateBossRepeatReward();
-
         expect(reward.gold, inInclusiveRange(350, 450));
         expect(reward.essence, inInclusiveRange(10, 15));
       }
@@ -138,7 +123,6 @@ void main() {
         final reward = service.generateBossRepeatReward(
           regionId: 'ashen_volcano',
         );
-
         expect(reward.gold, inInclusiveRange(500, 700));
         expect(reward.essence, inInclusiveRange(15, 20));
       }
@@ -149,7 +133,6 @@ void main() {
         final reward = service.generateBossRepeatReward(
           regionId: 'frozen_abyss',
         );
-
         expect(reward.gold, inInclusiveRange(700, 900));
         expect(reward.essence, inInclusiveRange(20, 25));
       }
@@ -160,7 +143,6 @@ void main() {
         final reward = service.generateBossRepeatReward(
           regionId: 'abyssal_realm',
         );
-
         expect(reward.gold, inInclusiveRange(1200, 1600));
         expect(reward.essence, inInclusiveRange(40, 60));
       }
@@ -173,6 +155,34 @@ void main() {
         ),
         throwsArgumentError,
       );
+    });
+
+    test('Cursed Hollow Normal reward stays within expected range', () {
+      for (var i = 0; i < 100; i++) {
+        final reward =
+            service.generateNormalBattleReward('the_cursed_hollow');
+        expect(reward.gold, inInclusiveRange(300, 400));
+        expect(reward.essence, inInclusiveRange(7, 10));
+      }
+    });
+
+    test('Cursed Hollow Boss First Clear gives 5000 Gold and 200 Essence',
+        () {
+      final reward = service.generateBossFirstClearReward(
+        regionId: 'the_cursed_hollow',
+      );
+      expect(reward.gold, 5000);
+      expect(reward.essence, 200);
+    });
+
+    test('Cursed Hollow Boss Repeat reward stays within expected range', () {
+      for (var i = 0; i < 100; i++) {
+        final reward = service.generateBossRepeatReward(
+          regionId: 'the_cursed_hollow',
+        );
+        expect(reward.gold, inInclusiveRange(2000, 2500));
+        expect(reward.essence, inInclusiveRange(60, 80));
+      }
     });
   });
 }

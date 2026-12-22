@@ -11,6 +11,7 @@ import 'services/game_state_service.dart';
 import 'services/idle_service.dart';
 import 'services/save_service.dart';
 import 'utils/app_theme.dart';
+import 'services/region_progress_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -80,38 +81,46 @@ class _GameStartupScreenState extends State<GameStartupScreen> {
     });
   }
 
-  Future<GameSession> _initializeGame(UserModel user) async {
-    final saveService = SaveService(userId: user.id);
+ Future<GameSession> _initializeGame(UserModel user) async {
+  final saveService = SaveService(userId: user.id);
 
-    // Migrasikan save lama jika belum pernah dilakukan.
-    await saveService.migrateLegacySave();
+  // Migrasikan save lama jika belum pernah dilakukan.
+  await saveService.migrateLegacySave();
 
-    final savedPlayer = await saveService.loadPlayer();
-    final now = DateTime.now();
+  final savedPlayer = await saveService.loadPlayer();
+  final now = DateTime.now();
 
-    final player = savedPlayer ??
-        Player(
-          playerName: user.playerName,
-          lastActive: now,
-        );
+  final player = savedPlayer ??
+      Player(
+        playerName: user.playerName,
+        lastActive: now,
+      );
 
-    final updatedPlayer = _idleService.claimOfflineGold(
-      player: player,
-      currentTime: now,
-    );
+  // Sinkronisasi region berdasarkan riwayat Boss yang dikalahkan.
+  final synchronizedPlayer =
+      RegionProgressService().synchronizeUnlockedRegions(
+    player: player,
+  );
 
-    await saveService.savePlayer(updatedPlayer);
+  // Klaim hadiah offline.
+  final updatedPlayer = _idleService.claimOfflineGold(
+    player: synchronizedPlayer,
+    currentTime: now,
+  );
 
-    final gameState = GameStateService(
-      initialPlayer: updatedPlayer,
-      saveService: saveService,
-    );
+  // Simpan progres terbaru.
+  await saveService.savePlayer(updatedPlayer);
 
-    return GameSession(
-      gameState: gameState,
-      offlineGoldEarned: updatedPlayer.gold - player.gold,
-    );
-  }
+  final gameState = GameStateService(
+    initialPlayer: updatedPlayer,
+    saveService: saveService,
+  );
+
+  return GameSession(
+    gameState: gameState,
+    offlineGoldEarned: updatedPlayer.gold - player.gold,
+  );
+}
 
   Widget _buildLoadingScreen() {
     return const Scaffold(

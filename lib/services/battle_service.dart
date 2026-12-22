@@ -1,10 +1,44 @@
-
 import '../models/battle_creature.dart';
 import '../models/battle_model.dart';
 import '../models/battle_skill.dart';
 import '../models/battle_status_effect.dart';
+import '../data/boss_data.dart';
 
 class BattleService {
+  static BattleModel reduceBossSkillCooldowns({
+    required BattleModel battle,
+    required String bossId,
+  }) {
+    final boss = BossData.findById(bossId);
+
+    if (boss == null || battle.bossSkillCooldowns.isEmpty) {
+      return battle;
+    }
+
+    // Ambil seluruh ID skill milik boss tersebut.
+    final bossSkillIds = boss.phases
+        .expand((phase) => phase.skills)
+        .map((skill) => skill.id)
+        .toSet();
+
+    final updatedCooldowns = {...battle.bossSkillCooldowns};
+
+    var hasChanged = false;
+
+    for (final skillId in bossSkillIds) {
+      final cooldown = updatedCooldowns[skillId] ?? 0;
+
+      if (cooldown > 0) {
+        updatedCooldowns[skillId] = cooldown - 1;
+        hasChanged = true;
+      }
+    }
+
+    if (!hasChanged) return battle;
+
+    return battle.copyWith(bossSkillCooldowns: updatedCooldowns);
+  }
+
   /// Menghitung Attack setelah buff/debuff.
   static int getEffectiveAttack({
     required BattleModel battle,
@@ -31,6 +65,19 @@ class BattleService {
     );
   }
 
+  /// Menghitung Speed setelah buff/debuff.
+  static int getEffectiveSpeed({
+    required BattleModel battle,
+    required BattleCreature creature,
+  }) {
+    return _getEffectiveStat(
+      battle: battle,
+      creature: creature,
+      stat: SkillStat.speed,
+      baseValue: creature.speed,
+    );
+  }
+
   static int _getEffectiveStat({
     required BattleModel battle,
     required BattleCreature creature,
@@ -44,12 +91,9 @@ class BattleService {
               effect.affectedStat == stat &&
               effect.remainingTurns > 0,
         )
-        .fold<double>(
-          0,
-          (total, effect) => total + effect.statMultiplier,
-        );
+        .fold<double>(0, (total, effect) => total + effect.statMultiplier);
 
-    // Beberapa efek dijumlahkan. Statistik tidak bisa turun di bawah 20%
+    // Statistik tidak bisa turun di bawah 20%
     // atau naik melebihi 300% dari nilai dasarnya.
     final multiplier = (1 + modifiers).clamp(0.2, 3.0);
 
@@ -78,11 +122,9 @@ class BattleService {
 
     final defenseMultiplier = defender.isDefending ? 0.5 : 1.0;
 
-    final rawDamage =
-        attack * skillMultiplier * elementMultiplier;
+    final rawDamage = attack * skillMultiplier * elementMultiplier;
 
-    final damage =
-        (rawDamage - defense * 0.5) * defenseMultiplier;
+    final damage = (rawDamage - defense * 0.5) * defenseMultiplier;
 
     return damage.round().clamp(1, 999999);
   }
@@ -110,7 +152,7 @@ class BattleService {
     return 1.0;
   }
 
-  /// Mengambil urutan giliran berdasarkan SPD.
+  /// Mengambil urutan giliran berdasarkan SPD efektif.
   static List<BattleCreature> getTurnOrder(BattleModel battle) {
     final allCreatures = [
       ...battle.livingPlayerTeam,
@@ -118,7 +160,11 @@ class BattleService {
     ];
 
     allCreatures.sort((a, b) {
-      final speedComparison = b.speed.compareTo(a.speed);
+      final speedA = getEffectiveSpeed(battle: battle, creature: a);
+
+      final speedB = getEffectiveSpeed(battle: battle, creature: b);
+
+      final speedComparison = speedB.compareTo(speedA);
 
       if (speedComparison != 0) return speedComparison;
 
@@ -130,11 +176,11 @@ class BattleService {
 
   /// Melakukan serangan biasa.
   static BattleModel attack({
-  required BattleModel battle,
-  required String attackerId,
-  required String defenderId,
-  double damageMultiplier = 1.0,
-}) {
+    required BattleModel battle,
+    required String attackerId,
+    required String defenderId,
+    double damageMultiplier = 1.0,
+  }) {
     if (battle.isFinished) return battle;
 
     final attacker = _findCreature(battle, attackerId);
@@ -145,11 +191,11 @@ class BattleService {
     if (_isSameTeam(battle, attackerId, defenderId)) return battle;
 
     final damage = calculateDamage(
-  attacker: attacker,
-  defender: defender,
-  skillMultiplier: damageMultiplier,
-  battle: battle,
-);
+      attacker: attacker,
+      defender: defender,
+      skillMultiplier: damageMultiplier,
+      battle: battle,
+    );
 
     final newDefender = defender.copyWith(
       currentHp: (defender.currentHp - damage).clamp(0, defender.maxHp),
@@ -191,6 +237,7 @@ class BattleService {
     required String targetId,
     required BattleSkill skill,
     int availableEssence = 0,
+    bool useBossCooldown = false,
   }) {
     if (battle.isFinished) return false;
 
@@ -199,21 +246,39 @@ class BattleService {
     if (attacker == null || !attacker.isAlive) return false;
     if (availableEssence < skill.essenceCost) return false;
 
-    if (skill.essenceCost > 0) {
-      if (attacker.ultimateCooldown > 0) return false;
+    if (useBossCooldown) {
+      if ((battle.bossSkillCooldowns[skill.id] ?? 0) > 0) {
+        return false;
+      }
     } else {
-      if (attacker.signatureCooldown > 0) return false;
+      if (skill.essenceCost > 0) {
+        if (attacker.ultimateCooldown > 0) return false;
+      } else {
+        if (attacker.signatureCooldown > 0) return false;
+      }
     }
 
-    if (skill.cooldown < 0 || skill.essenceCost < 0) return false;
+    if (skill.cooldown < 0 || skill.essenceCost < 0) {
+      return false;
+    }
 
-    if (skill.type == SkillType.buff ||
-        skill.type == SkillType.debuff) {
+    if (skill.type == SkillType.buff || skill.type == SkillType.debuff) {
       if (skill.affectedStat == null ||
           skill.statMultiplier == 0 ||
           skill.effectDuration <= 0) {
         return false;
       }
+    }
+
+    // Skill damage boleh memiliki debuff tambahan.
+    if (skill.type == SkillType.damage && skill.affectedStat != null) {
+      if (skill.statMultiplier == 0 || skill.effectDuration <= 0) {
+        return false;
+      }
+    }
+
+    if (skill.selfHealDamageRatio < 0) {
+      return false;
     }
 
     final targets = _getSkillTargets(
@@ -225,15 +290,13 @@ class BattleService {
 
     if (targets.isEmpty) return false;
 
-    if (skill.type == SkillType.damage ||
-        skill.type == SkillType.debuff) {
+    if (skill.type == SkillType.damage || skill.type == SkillType.debuff) {
       return targets.every(
         (target) => !_isSameTeam(battle, attackerId, target.id),
       );
     }
 
-    if (skill.type == SkillType.heal ||
-        skill.type == SkillType.buff) {
+    if (skill.type == SkillType.heal || skill.type == SkillType.buff) {
       return targets.every(
         (target) => _isSameTeam(battle, attackerId, target.id),
       );
@@ -255,11 +318,11 @@ class BattleService {
 
     final sameTeam = _isPlayerCreature(battle, attackerId);
 
-    List<BattleCreature> allies = sameTeam
+    final List<BattleCreature> allies = sameTeam
         ? battle.livingPlayerTeam
         : battle.livingEnemyTeam;
 
-    List<BattleCreature> enemies = sameTeam
+    final List<BattleCreature> enemies = sameTeam
         ? battle.livingEnemyTeam
         : battle.livingPlayerTeam;
 
@@ -289,6 +352,7 @@ class BattleService {
     required String targetId,
     required BattleSkill skill,
     int availableEssence = 0,
+    bool useBossCooldown = false,
   }) {
     if (!canUseSkill(
       battle: battle,
@@ -296,11 +360,13 @@ class BattleService {
       targetId: targetId,
       skill: skill,
       availableEssence: availableEssence,
+      useBossCooldown: useBossCooldown,
     )) {
       return battle;
     }
 
     final attacker = _findCreature(battle, attackerId)!;
+
     final targets = _getSkillTargets(
       battle: battle,
       attackerId: attackerId,
@@ -309,17 +375,20 @@ class BattleService {
     );
 
     final isUltimate = skill.essenceCost > 0;
+
     var updatedBattle = battle;
     final logs = <String>[];
+    var totalDamageDealt = 0;
 
     for (final target in targets) {
       final currentTarget = _findCreature(updatedBattle, target.id);
 
-      if (currentTarget == null || !currentTarget.isAlive) continue;
+      if (currentTarget == null || !currentTarget.isAlive) {
+        continue;
+      }
 
       if (skill.type == SkillType.damage) {
-        final currentAttacker =
-            _findCreature(updatedBattle, attackerId)!;
+        final currentAttacker = _findCreature(updatedBattle, attackerId)!;
 
         final damage = calculateDamage(
           attacker: currentAttacker,
@@ -328,45 +397,98 @@ class BattleService {
           battle: updatedBattle,
         );
 
+        // Menghitung damage aktual berdasarkan HP target.
+        final actualDamage = damage.clamp(0, currentTarget.currentHp).toInt();
+
         final updatedTarget = currentTarget.copyWith(
-          currentHp: (currentTarget.currentHp - damage)
-              .clamp(0, currentTarget.maxHp),
+          currentHp: (currentTarget.currentHp - damage).clamp(
+            0,
+            currentTarget.maxHp,
+          ),
           isDefending: false,
         );
 
         updatedBattle = _replaceCreature(updatedBattle, updatedTarget);
 
+        totalDamageDealt += actualDamage;
+
         logs.add(
           '${currentAttacker.name} menggunakan ${skill.name} kepada '
-          '${currentTarget.name}, menghasilkan $damage damage!',
-        );
-      } else if (skill.type == SkillType.heal) {
-        final effectiveAttack = getEffectiveAttack(
-          battle: updatedBattle,
-          creature: attacker,
+          '${currentTarget.name}, menghasilkan $actualDamage damage!',
         );
 
-        final healAmount =
-            (effectiveAttack * skill.powerMultiplier).round();
+        // Efek debuff tambahan setelah damage.
+        if (skill.affectedStat != null && updatedTarget.isAlive) {
+          final effectDuration =
+              (skill.effectDuration - updatedTarget.debuffDurationReduction)
+                  .clamp(1, skill.effectDuration)
+                  .toInt();
+
+          final effect = BattleStatusEffect(
+            id:
+                '${skill.id}_${updatedTarget.id}_'
+                '${battle.turnNumber}_${updatedBattle.statusEffects.length}',
+            targetCreatureId: updatedTarget.id,
+            sourceCreatureId: attackerId,
+            skillName: skill.name,
+            type: SkillType.debuff,
+            affectedStat: skill.affectedStat!,
+            statMultiplier: skill.statMultiplier,
+            remainingTurns: effectDuration,
+          );
+
+          updatedBattle = updatedBattle.copyWith(
+            statusEffects: [...updatedBattle.statusEffects, effect],
+          );
+
+          final percentage = (skill.statMultiplier.abs() * 100).round();
+
+          logs.add(
+            '${updatedTarget.name} terkena debuff '
+            '${skill.affectedStat!.name} sebesar $percentage% '
+            'selama $effectDuration giliran!',
+          );
+        }
+      } else if (skill.type == SkillType.heal) {
+        final currentAttacker = _findCreature(updatedBattle, attackerId)!;
+
+        final effectiveAttack = getEffectiveAttack(
+          battle: updatedBattle,
+          creature: currentAttacker,
+        );
+
+        final healAmount = (effectiveAttack * skill.powerMultiplier).round();
 
         final actualHeal = (currentTarget.maxHp - currentTarget.currentHp)
             .clamp(0, healAmount);
 
         final updatedTarget = currentTarget.copyWith(
-          currentHp: (currentTarget.currentHp + healAmount)
-              .clamp(0, currentTarget.maxHp),
+          currentHp: (currentTarget.currentHp + healAmount).clamp(
+            0,
+            currentTarget.maxHp,
+          ),
         );
 
         updatedBattle = _replaceCreature(updatedBattle, updatedTarget);
 
         logs.add(
-          '${attacker.name} menggunakan ${skill.name} dan memulihkan '
+          '${currentAttacker.name} menggunakan ${skill.name} dan memulihkan '
           '$actualHeal HP ${currentTarget.name}!',
         );
       } else if (skill.type == SkillType.buff ||
           skill.type == SkillType.debuff) {
+        // Eternal Soul:
+        // Mengurangi durasi debuff sesuai passive target.
+        // Durasi minimum tetap 1 giliran.
+        final effectDuration = skill.type == SkillType.debuff
+            ? (skill.effectDuration - currentTarget.debuffDurationReduction)
+                  .clamp(1, skill.effectDuration)
+                  .toInt()
+            : skill.effectDuration;
+
         final effect = BattleStatusEffect(
-          id: '${skill.id}_${currentTarget.id}_'
+          id:
+              '${skill.id}_${currentTarget.id}_'
               '${battle.turnNumber}_${updatedBattle.statusEffects.length}',
           targetCreatureId: currentTarget.id,
           sourceCreatureId: attackerId,
@@ -374,14 +496,11 @@ class BattleService {
           type: skill.type,
           affectedStat: skill.affectedStat!,
           statMultiplier: skill.statMultiplier,
-          remainingTurns: skill.effectDuration,
+          remainingTurns: effectDuration,
         );
 
         updatedBattle = updatedBattle.copyWith(
-          statusEffects: [
-            ...updatedBattle.statusEffects,
-            effect,
-          ],
+          statusEffects: [...updatedBattle.statusEffects, effect],
         );
 
         final percentage = (skill.statMultiplier.abs() * 100).round();
@@ -390,19 +509,56 @@ class BattleService {
           '${attacker.name} menggunakan ${skill.name} pada '
           '${currentTarget.name}. ${skill.affectedStat!.name} '
           '${skill.type == SkillType.buff ? 'meningkat' : 'menurun'} '
-          '$percentage% selama ${skill.effectDuration} giliran!',
+          '$percentage% selama $effectDuration giliran!',
         );
       }
     }
 
-    final currentAttacker = _findCreature(updatedBattle, attackerId)!;
+    // Lifesteal berdasarkan total damage aktual seluruh target.
+    if (skill.selfHealDamageRatio > 0 && totalDamageDealt > 0) {
+      final currentAttacker = _findCreature(updatedBattle, attackerId);
 
-    final updatedAttacker = currentAttacker.copyWith(
-      signatureCooldown: isUltimate ? null : skill.cooldown,
-      ultimateCooldown: isUltimate ? skill.cooldown : null,
-    );
+      if (currentAttacker != null && currentAttacker.isAlive) {
+        final healAmount = (totalDamageDealt * skill.selfHealDamageRatio)
+            .round();
 
-    updatedBattle = _replaceCreature(updatedBattle, updatedAttacker);
+        final actualHeal = (currentAttacker.maxHp - currentAttacker.currentHp)
+            .clamp(0, healAmount)
+            .toInt();
+
+        if (actualHeal > 0) {
+          final healedAttacker = currentAttacker.copyWith(
+            currentHp: currentAttacker.currentHp + actualHeal,
+          );
+
+          updatedBattle = _replaceCreature(updatedBattle, healedAttacker);
+
+          logs.add(
+            '${currentAttacker.name} memulihkan '
+            '$actualHeal HP dari total damage yang diberikan!',
+          );
+        }
+      }
+    }
+
+    // Memperbarui cooldown.
+    if (useBossCooldown) {
+      updatedBattle = updatedBattle.copyWith(
+        bossSkillCooldowns: {
+          ...updatedBattle.bossSkillCooldowns,
+          skill.id: skill.cooldown,
+        },
+      );
+    } else {
+      final currentAttacker = _findCreature(updatedBattle, attackerId)!;
+
+      final updatedAttacker = currentAttacker.copyWith(
+        signatureCooldown: isUltimate ? null : skill.cooldown,
+        ultimateCooldown: isUltimate ? skill.cooldown : null,
+      );
+
+      updatedBattle = _replaceCreature(updatedBattle, updatedAttacker);
+    }
 
     for (final log in logs) {
       updatedBattle = _updateStatus(updatedBattle, log);
@@ -420,8 +576,7 @@ class BattleService {
 
     if (creature == null || !creature.isAlive) return battle;
 
-    if (creature.signatureCooldown <= 0 &&
-        creature.ultimateCooldown <= 0) {
+    if (creature.signatureCooldown <= 0 && creature.ultimateCooldown <= 0) {
       return battle;
     }
 
@@ -464,11 +619,7 @@ class BattleService {
     return battle.playerTeam.any((creature) => creature.id == creatureId);
   }
 
-  static bool _isSameTeam(
-    BattleModel battle,
-    String firstId,
-    String secondId,
-  ) {
+  static bool _isSameTeam(BattleModel battle, String firstId, String secondId) {
     return _isPlayerCreature(battle, firstId) ==
         _isPlayerCreature(battle, secondId);
   }
@@ -481,10 +632,7 @@ class BattleService {
   }
 
   static BattleCreature? _findCreature(BattleModel battle, String id) {
-    for (final creature in [
-      ...battle.playerTeam,
-      ...battle.enemyTeam,
-    ]) {
+    for (final creature in [...battle.playerTeam, ...battle.enemyTeam]) {
       if (creature.id == id) return creature;
     }
 

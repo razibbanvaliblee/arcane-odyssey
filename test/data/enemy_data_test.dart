@@ -186,7 +186,7 @@ void main() {
     });
 
     test('getAllEnemies contains 36 enemies', () {
-      expect(EnemyData.getAllEnemies().length, 36);
+      expect(EnemyData.getAllEnemies().length, 46);
     });
 
     test('findById finds enemies from all regions', () {

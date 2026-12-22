@@ -17,6 +17,7 @@ enum SkillTarget {
 enum SkillStat {
   attack,
   defense,
+  speed,
 }
 
 class BattleSkill {
@@ -30,13 +31,16 @@ class BattleSkill {
   // Pengali damage atau jumlah pemulihan.
   final double powerMultiplier;
 
-  // Besarnya perubahan statistik dalam persentase.
-  // Contoh: 0.30 = peningkatan 30%.
+  // Efek statistik tambahan pada skill.
   final SkillStat? affectedStat;
   final double statMultiplier;
 
   // Durasi buff/debuff dalam giliran target.
   final int effectDuration;
+
+  // Persentase damage yang dikembalikan sebagai HP untuk pengguna.
+  // Contoh: 0.15 = memulihkan 15% total damage.
+  final double selfHealDamageRatio;
 
   final int cooldown;
   final int essenceCost;
@@ -51,6 +55,7 @@ class BattleSkill {
     this.affectedStat,
     this.statMultiplier = 0.0,
     this.effectDuration = 2,
+    this.selfHealDamageRatio = 0.0,
     this.cooldown = 0,
     this.essenceCost = 0,
   });

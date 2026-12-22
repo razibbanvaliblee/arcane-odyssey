@@ -1,6 +1,7 @@
 
 import '../models/player_model.dart';
 import '../models/region_model.dart';
+import '../data/region_data.dart';
 
 class RegionProgressService {
   int getNormalWins(Player player, String regionId) {
@@ -37,12 +38,49 @@ class RegionProgressService {
       return player;
     }
 
-    final updatedWins = Map<String, int>.from(player.regionWins);
+    final updatedWins = Map<String, int>.from(
+      player.regionWins,
+    );
 
     updatedWins[region.id] = currentWins + 1;
 
     return player.copyWith(
       regionWins: updatedWins,
+    );
+  }
+
+  /// Sinkronisasi region yang seharusnya terbuka
+  /// berdasarkan riwayat kemenangan Boss pemain.
+  ///
+  /// Berguna untuk memperbarui save lama ketika
+  /// region baru ditambahkan ke dalam game.
+  Player synchronizeUnlockedRegions({
+    required Player player,
+  }) {
+    final updatedRegions = List<String>.from(
+      player.unlockedRegions,
+    );
+
+    for (final region in RegionData.getAll()) {
+      final hasClearedBoss = player.clearedBosses.contains(
+        region.bossId,
+      );
+
+      final nextRegionId = region.nextRegionId;
+
+      if (hasClearedBoss &&
+          nextRegionId != null &&
+          !updatedRegions.contains(nextRegionId)) {
+        updatedRegions.add(nextRegionId);
+      }
+    }
+
+    if (updatedRegions.length == player.unlockedRegions.length) {
+      return player;
+    }
+
+    return player.copyWith(
+      unlockedRegions: updatedRegions,
     );
   }
 

@@ -16,6 +16,8 @@ class BattleModel {
   final String? currentActorId;
   final List<String> battleLogs;
   final List<BattleStatusEffect> statusEffects;
+  final Map<String, int> bossSkillCooldowns;
+  final Map<String, int> bossPhaseNumbers;
 
   const BattleModel({
     required this.playerTeam,
@@ -25,6 +27,8 @@ class BattleModel {
     this.currentActorId,
     this.battleLogs = const [],
     this.statusEffects = const [],
+    this.bossSkillCooldowns = const {},
+    this.bossPhaseNumbers = const {},
   });
 
   bool get isFinished => status != BattleStatus.ongoing;
@@ -54,6 +58,9 @@ class BattleModel {
     String? currentActorId,
     List<String>? battleLogs,
     List<BattleStatusEffect>? statusEffects,
+    Map<String, int>? bossSkillCooldowns,
+    Map<String, int>? bossPhaseNumbers,
+    
   }) {
     return BattleModel(
       playerTeam: playerTeam ?? this.playerTeam,
@@ -63,6 +70,9 @@ class BattleModel {
       currentActorId: currentActorId ?? this.currentActorId,
       battleLogs: battleLogs ?? this.battleLogs,
       statusEffects: statusEffects ?? this.statusEffects,
+      bossSkillCooldowns:
+      bossSkillCooldowns ?? this.bossSkillCooldowns,
+      bossPhaseNumbers: bossPhaseNumbers ?? this.bossPhaseNumbers,
     );
   }
 }

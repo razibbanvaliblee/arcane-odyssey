@@ -70,7 +70,7 @@ class EnemyData {
     BattleCreature(
       id: 'enemy_006',
       name: 'Ancient Treant',
-      imagePath: 'assets/images/enemies/ancient_treant.jpeg',
+      imagePath: 'assets/images/enemies/ancient_treant.png',
       element: 'Nature',
       rarity: 'Rare',
       maxHp: 300,
@@ -464,6 +464,135 @@ class EnemyData {
   ];
 
   // ============================================================
+  // THE CURSED HOLLOW
+  // ============================================================
+
+  static const List<BattleCreature> cursedHollowEnemies = [
+    BattleCreature(
+      id: 'enemy_037',
+      name: 'Pumpkin Wraith',
+      imagePath: 'assets/images/enemies/pumpkin_wraith.png',
+      element: 'Dark',
+      rarity: 'Common',
+      maxHp: 1700,
+      currentHp: 1700,
+      attack: 210,
+      defense: 84,
+      speed: 84,
+    ),
+    BattleCreature(
+      id: 'enemy_038',
+      name: 'Hollow Skeleton',
+      imagePath: 'assets/images/enemies/hollow_skeleton.png',
+      element: 'Dark',
+      rarity: 'Common',
+      maxHp: 1840,
+      currentHp: 1840,
+      attack: 224,
+      defense: 90,
+      speed: 72,
+    ),
+    BattleCreature(
+      id: 'enemy_039',
+      name: 'Mourning Banshee',
+      imagePath: 'assets/images/enemies/mourning_banshee.png',
+      element: 'Dark',
+      rarity: 'Uncommon',
+      maxHp: 2400,
+      currentHp: 2400,
+      attack: 250,
+      defense: 144,
+      speed: 48,
+    ),
+    BattleCreature(
+      id: 'enemy_040',
+      name: 'Headless Rider',
+      imagePath: 'assets/images/enemies/headless_rider.png',
+      element: 'Dark',
+      rarity: 'Uncommon',
+      maxHp: 2200,
+      currentHp: 2200,
+      attack: 264,
+      defense: 116,
+      speed: 80,
+    ),
+    BattleCreature(
+      id: 'enemy_041',
+      name: 'Gravefang Beast',
+      imagePath: 'assets/images/enemies/gravefang_beast.png',
+      element: 'Dark',
+      rarity: 'Rare',
+      maxHp: 3100,
+      currentHp: 3100,
+      attack: 310,
+      defense: 170,
+      speed: 68,
+    ),
+    BattleCreature(
+      id: 'enemy_042',
+      name: 'Crimson Vampire',
+      imagePath: 'assets/images/enemies/crimson_vampire.png',
+      element: 'Dark',
+      rarity: 'Rare',
+      maxHp: 2900,
+      currentHp: 2900,
+      attack: 324,
+      defense: 156,
+      speed: 90,
+    ),
+    BattleCreature(
+      id: 'enemy_043',
+      name: 'Cursed Scarecrow',
+      imagePath: 'assets/images/enemies/cursed_scarecrow.png',
+      element: 'Dark',
+      rarity: 'Epic',
+      maxHp: 3900,
+      currentHp: 3900,
+      attack: 370,
+      defense: 220,
+      speed: 52,
+    ),
+    BattleCreature(
+      id: 'enemy_044',
+      name: 'Hexweaver Witch',
+      imagePath: 'assets/images/enemies/hexweaver_witch.png',
+      element: 'Dark',
+      rarity: 'Epic',
+      maxHp: 3600,
+      currentHp: 3600,
+      attack: 390,
+      defense: 190,
+      speed: 96,
+    ),
+    BattleCreature(
+      id: 'enemy_045',
+      name: 'Soul Reaper',
+      imagePath: 'assets/images/enemies/soul_reaper.png',
+      element: 'Dark',
+      rarity: 'Legendary',
+      maxHp: 5000,
+      currentHp: 5000,
+      attack: 440,
+      defense: 260,
+      speed: 76,
+    ),
+    BattleCreature(
+      id: 'enemy_046',
+      name: 'Dread Pumpkin King',
+      imagePath: 'assets/images/enemies/dread_pumpkin_king.png',
+      element: 'Dark',
+      rarity: 'Legendary',
+      maxHp: 4700,
+      currentHp: 4700,
+      attack: 460,
+      defense: 240,
+      speed: 104,
+    ),
+  ];
+
+
+  
+  // ============================================================
   // REGION HELPERS
   // ============================================================
 
@@ -477,21 +606,28 @@ class EnemyData {
 
       case 'frozen_abyss':
         return frozenAbyssEnemies;
-case 'abyssal_realm':
-  return abyssalRealmEnemies;
+
+      case 'abyssal_realm':
+        return abyssalRealmEnemies;
+
+      case 'the_cursed_hollow':
+        return cursedHollowEnemies;
+
       default:
         throw ArgumentError('Region tidak dikenal: $regionId');
     }
   }
 
- static List<BattleCreature> getAllEnemies() {
-  return [
-    ...forestEnemies,
-    ...ashenVolcanoEnemies,
-    ...frozenAbyssEnemies,
-    ...abyssalRealmEnemies,
-  ];
-}
+  static List<BattleCreature> getAllEnemies() {
+    return [
+      ...forestEnemies,
+      ...ashenVolcanoEnemies,
+      ...frozenAbyssEnemies,
+      ...abyssalRealmEnemies,
+      ...cursedHollowEnemies,
+    ];
+  }
+
   static BattleCreature? findById(String id) {
     for (final enemy in getAllEnemies()) {
       if (enemy.id == id) {
@@ -517,3 +653,4 @@ case 'abyssal_realm':
     return enemies.take(selectedCount).toList();
   }
 }
+
