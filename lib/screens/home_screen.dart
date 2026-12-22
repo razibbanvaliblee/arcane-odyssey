@@ -82,7 +82,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   // ==========================================
 
   void _openLimitedEvent() {
-    Navigator.push(
+  unawaited(_audioService.playUiSfx('audio/sfx/menu_open.mp3'));
+
+  Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => LimitedEventScreen(
@@ -94,23 +96,25 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   void _onItemTapped(int index) {
-    if (index == 1) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => SummonScreen(
-            gameState: widget.gameState,
-            audioService: _audioService,
-          ),
-        ),
-      );
-      return;
-    }
+  unawaited(_audioService.playUiSfx('audio/sfx/selection.mp3'));
 
-    setState(() {
-      _selectedIndex = index;
-    });
+  if (index == 1) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => SummonScreen(
+          gameState: widget.gameState,
+          audioService: _audioService,
+        ),
+      ),
+    );
+    return;
   }
+
+  setState(() {
+    _selectedIndex = index;
+  });
+}
 
   void _openRegionSelection() {
     Navigator.push(
@@ -691,7 +695,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     return SizedBox(
       height: 55,
       child: FilledButton.icon(
-        onPressed: onPressed,
+        onPressed: () {
+  unawaited(_audioService.playUiSfx('audio/sfx/button_click.mp3'));
+  onPressed();
+},
         icon: Icon(icon, size: 19),
         label: Text(
           label,
