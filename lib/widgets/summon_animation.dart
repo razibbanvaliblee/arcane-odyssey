@@ -268,6 +268,7 @@ class _SummonAnimationState extends State<SummonAnimation>
 // SUMMON X10 - MULTI REVEAL
 // ============================================================
 
+
 class SummonMultiAnimation extends StatefulWidget {
   final List<Creature> creatures;
 
@@ -356,10 +357,10 @@ class _SummonMultiAnimationState extends State<SummonMultiAnimation>
               width: double.infinity,
               fit: BoxFit.contain,
               errorBuilder: (_, _, _) => Icon(
-  Icons.auto_awesome,
-  color: color,
-  size: 32,
-),
+                Icons.auto_awesome,
+                color: color,
+                size: 32,
+              ),
             ),
           ),
           const SizedBox(height: 3),
@@ -411,6 +412,39 @@ class _SummonMultiAnimationState extends State<SummonMultiAnimation>
     );
   }
 
+  Widget _buildBottomButton(bool complete) {
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton(
+        onPressed: complete
+            ? () => Navigator.of(context).pop()
+            : _skip,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: complete
+              ? const Color(0xFF7653B5)
+              : const Color(0xFF292044),
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(vertical: 13),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(
+              color: complete
+                  ? const Color(0xFFB58AFF)
+                  : const Color(0xFF7653B5),
+            ),
+          ),
+        ),
+        child: Text(
+          complete ? 'CONTINUE' : 'SKIP ALL',
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            letterSpacing: 1.5,
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -446,165 +480,138 @@ class _SummonMultiAnimationState extends State<SummonMultiAnimation>
                   ),
                 ],
               ),
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.auto_awesome,
-                          color: Color(0xFFFFD166),
-                          size: 19,
-                        ),
-                        SizedBox(width: 8),
-                        Text(
-                          'MULTI SUMMON',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 2,
-                          ),
-                        ),
-                        SizedBox(width: 8),
-                        Icon(
-                          Icons.auto_awesome,
-                          color: Color(0xFFFFD166),
-                          size: 19,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      complete
-                          ? '10 CREATURES REVEALED'
-                          : '$revealed / ${widget.creatures.length} CREATURES REVEALED',
-                      style: const TextStyle(
-                        color: Colors.white54,
-                        fontSize: 10,
-                        letterSpacing: 1.3,
+              child: Column(
+                children: [
+                  const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.auto_awesome,
+                        color: Color(0xFFFFD166),
+                        size: 19,
                       ),
-                    ),
-                    const SizedBox(height: 14),
-
-                    // Arcane portal
-                    if (!complete) ...[
-                      SizedBox(
-                        height: compact ? 90 : 110,
-                        child: Center(
-                          child: Transform.rotate(
-                            angle: _controller.value * 6.28318,
-                            child: Container(
-                              width: compact ? 78 : 95,
-                              height: compact ? 78 : 95,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: const Color(0xFFB58AFF),
-                                  width: 2,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: const Color(0xFFB58AFF)
-                                        .withValues(alpha: 0.5),
-                                    blurRadius: 25,
-                                    spreadRadius: 5,
-                                  ),
-                                ],
-                              ),
-                              child: const Icon(
-                                Icons.auto_awesome,
-                                color: Color(0xFFFFD166),
-                                size: 42,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                    ],
-
-                    // Creature reveal grid
-                    GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: widget.creatures.length,
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 5,
-                        crossAxisSpacing: 6,
-                        mainAxisSpacing: 7,
-                        childAspectRatio: 0.68,
-                      ),
-                      itemBuilder: (context, index) {
-                        if (index < revealed) {
-                          return _buildCreatureCard(
-                            widget.creatures[index],
-                            index,
-                          );
-                        }
-
-                        return _buildHiddenCard(index);
-                      },
-                    ),
-                    const SizedBox(height: 14),
-
-                    if (!complete) ...[
-                      const Text(
-                        'The Arcane Gate is revealing your creatures...',
-                        textAlign: TextAlign.center,
+                      SizedBox(width: 8),
+                      Text(
+                        'MULTI SUMMON',
                         style: TextStyle(
-                          color: Colors.white60,
-                          fontSize: 11,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      TextButton(
-                        onPressed: _skip,
-                        child: const Text(
-                          'SKIP ALL',
-                          style: TextStyle(
-                            color: Colors.white70,
-                            letterSpacing: 2,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ] else ...[
-                      const Text(
-                        'Your summons have been revealed!',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Color(0xFFFFD166),
-                          fontSize: 12,
+                          color: Colors.white,
+                          fontSize: 17,
                           fontWeight: FontWeight.bold,
+                          letterSpacing: 2,
                         ),
                       ),
-                      const SizedBox(height: 12),
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          onPressed: () => Navigator.of(context).pop(),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF7653B5),
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 13),
-                          ),
-                          child: const Text(
-                            'CONTINUE',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1.5,
-                            ),
-                          ),
-                        ),
+                      SizedBox(width: 8),
+                      Icon(
+                        Icons.auto_awesome,
+                        color: Color(0xFFFFD166),
+                        size: 19,
                       ),
                     ],
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    complete
+                        ? '10 CREATURES REVEALED'
+                        : '$revealed / ${widget.creatures.length} CREATURES REVEALED',
+                    style: const TextStyle(
+                      color: Colors.white54,
+                      fontSize: 10,
+                      letterSpacing: 1.3,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+
+                  // Area animasi dan grid.
+                  Expanded(
+                    child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (!complete) ...[
+                            SizedBox(
+                              height: compact ? 75 : 95,
+                              child: Center(
+                                child: Transform.rotate(
+                                  angle: _controller.value * 6.28318,
+                                  child: Container(
+                                    width: compact ? 68 : 85,
+                                    height: compact ? 68 : 85,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: const Color(0xFFB58AFF),
+                                        width: 2,
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: const Color(0xFFB58AFF)
+                                              .withValues(alpha: 0.5),
+                                          blurRadius: 25,
+                                          spreadRadius: 5,
+                                        ),
+                                      ],
+                                    ),
+                                    child: const Icon(
+                                      Icons.auto_awesome,
+                                      color: Color(0xFFFFD166),
+                                      size: 42,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                          ],
+
+                          GridView.builder(
+                            shrinkWrap: true,
+                            physics:
+                                const NeverScrollableScrollPhysics(),
+                            itemCount: widget.creatures.length,
+                            gridDelegate:
+                                const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 5,
+                              crossAxisSpacing: 6,
+                              mainAxisSpacing: 7,
+                              childAspectRatio: 0.68,
+                            ),
+                            itemBuilder: (context, index) {
+                              if (index < revealed) {
+                                return _buildCreatureCard(
+                                  widget.creatures[index],
+                                  index,
+                                );
+                              }
+
+                              return _buildHiddenCard(index);
+                            },
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            complete
+                                ? 'Your summons have been revealed!'
+                                : 'The Arcane Gate is revealing your creatures...',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: complete
+                                  ? const Color(0xFFFFD166)
+                                  : Colors.white60,
+                              fontSize: 11,
+                              fontWeight: complete
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  // Tombol selalu terlihat di bawah.
+                  const SizedBox(height: 10),
+                  _buildBottomButton(complete),
+                ],
               ),
             );
           },
