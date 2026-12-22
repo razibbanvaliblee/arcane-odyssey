@@ -11,6 +11,12 @@ class Creature {
   final int power;
   final String imagePath;
 
+  // Base stats khusus. Jika null, gunakan stat berdasarkan rarity.
+  final int? baseHp;
+  final int? baseAtk;
+  final int? baseDef;
+  final int? baseSpd;
+
   // Jumlah creature yang dimiliki pemain.
   final int ownedCount;
 
@@ -26,12 +32,15 @@ class Creature {
     required this.element,
     required this.power,
     required this.imagePath,
+    this.baseHp,
+    this.baseAtk,
+    this.baseDef,
+    this.baseSpd,
     this.ownedCount = 0,
     this.primaryRole,
     this.secondaryRole,
   });
 
-  // Membuat salinan creature dengan data yang diperbarui.
   Creature copyWith({
     String? id,
     String? name,
@@ -40,6 +49,10 @@ class Creature {
     String? element,
     int? power,
     String? imagePath,
+    int? baseHp,
+    int? baseAtk,
+    int? baseDef,
+    int? baseSpd,
     int? ownedCount,
     CreatureRole? primaryRole,
     CreatureRole? secondaryRole,
@@ -52,13 +65,16 @@ class Creature {
       element: element ?? this.element,
       power: power ?? this.power,
       imagePath: imagePath ?? this.imagePath,
+      baseHp: baseHp ?? this.baseHp,
+      baseAtk: baseAtk ?? this.baseAtk,
+      baseDef: baseDef ?? this.baseDef,
+      baseSpd: baseSpd ?? this.baseSpd,
       ownedCount: ownedCount ?? this.ownedCount,
       primaryRole: primaryRole ?? this.primaryRole,
       secondaryRole: secondaryRole ?? this.secondaryRole,
     );
   }
 
-  // Mengubah data creature menjadi Map untuk penyimpanan JSON.
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -68,13 +84,16 @@ class Creature {
       'element': element,
       'power': power,
       'imagePath': imagePath,
+      'baseHp': baseHp,
+      'baseAtk': baseAtk,
+      'baseDef': baseDef,
+      'baseSpd': baseSpd,
       'ownedCount': ownedCount,
       'primaryRole': primaryRole?.name,
       'secondaryRole': secondaryRole?.name,
     };
   }
 
-  // Membaca data creature dari Map JSON.
   factory Creature.fromJson(Map<String, dynamic> json) {
     return Creature(
       id: json['id'] as String,
@@ -84,9 +103,13 @@ class Creature {
         (value) => value.name == json['rarity'],
       ),
       element: json['element'] as String,
-      power: json['power'] as int,
+      power: (json['power'] as num).toInt(),
       imagePath: json['imagePath'] as String,
-      ownedCount: json['ownedCount'] as int? ?? 0,
+      baseHp: (json['baseHp'] as num?)?.toInt(),
+      baseAtk: (json['baseAtk'] as num?)?.toInt(),
+      baseDef: (json['baseDef'] as num?)?.toInt(),
+      baseSpd: (json['baseSpd'] as num?)?.toInt(),
+      ownedCount: (json['ownedCount'] as num?)?.toInt() ?? 0,
       primaryRole: _roleFromJson(json['primaryRole'] as String?),
       secondaryRole: _roleFromJson(json['secondaryRole'] as String?),
     );

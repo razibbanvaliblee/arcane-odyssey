@@ -24,6 +24,9 @@ class BattleCreature {
   final int signatureCooldown;
   final int ultimateCooldown;
 
+  // Passive: pengurangan durasi debuff yang diterima.
+  final int debuffDurationReduction;
+
   const BattleCreature({
     required this.id,
     required this.name,
@@ -38,6 +41,7 @@ class BattleCreature {
     this.isDefending = false,
     this.signatureCooldown = 0,
     this.ultimateCooldown = 0,
+    this.debuffDurationReduction = 0,
   });
 
   factory BattleCreature.fromCreature(Creature creature) {
@@ -56,7 +60,18 @@ class BattleCreature {
     // Power memberikan variasi statistik sebesar 0-20%.
     final multiplier = 0.90 + (powerProgress * 0.20);
 
+    
     final calculatedHp = (profile.hp * multiplier).round();
+    final calculatedAttack = (profile.attack * multiplier).round();
+    final calculatedDefense = (profile.defense * multiplier).round();
+    final calculatedSpeed = profile.speed + (powerProgress * 4).round();
+
+    // Gunakan Base Stats khusus jika tersedia.
+    // Creature lama tetap menggunakan perhitungan berdasarkan rarity dan Power.
+    final hp = creature.baseHp ?? calculatedHp;
+    final attack = creature.baseAtk ?? calculatedAttack;
+    final defense = creature.baseDef ?? calculatedDefense;
+    final speed = creature.baseSpd ?? calculatedSpeed;
 
     return BattleCreature(
       id: creature.id,
@@ -64,12 +79,13 @@ class BattleCreature {
       imagePath: creature.imagePath,
       element: creature.element,
       rarity: creature.rarity.displayName,
-      maxHp: calculatedHp,
-      currentHp: calculatedHp,
-      attack: (profile.attack * multiplier).round(),
-      defense: (profile.defense * multiplier).round(),
-      speed: profile.speed + (powerProgress * 4).round(),
+      maxHp: hp,
+      currentHp: hp,
+      attack: attack,
+      defense: defense,
+      speed: speed,
     );
+
   }
 
   bool get isAlive => currentHp > 0;
@@ -84,6 +100,7 @@ class BattleCreature {
     bool? isDefending,
     int? signatureCooldown,
     int? ultimateCooldown,
+    int? debuffDurationReduction,
   }) {
     return BattleCreature(
       id: id,
@@ -101,6 +118,8 @@ class BattleCreature {
           signatureCooldown ?? this.signatureCooldown,
       ultimateCooldown:
           ultimateCooldown ?? this.ultimateCooldown,
+      debuffDurationReduction:
+          debuffDurationReduction ?? this.debuffDurationReduction,
     );
   }
 

@@ -303,5 +303,59 @@ class ItemData {
       secondaryRole: CreatureRole.dps,
     ),
 
+    // CHRISTMAS CREATURES — REGULAR GOLD SUMMON
+
+    // DIVINE
+    Creature(
+      id: 'creature_031',
+      name: 'Noelara',
+      description:
+          'Phoenix es surgawi yang membawa kehangatan dan keajaiban Natal.',
+      rarity: Rarity.divine,
+      element: 'Ice',
+      power: 8500,
+      imagePath: 'assets/images/creatures/noelara.png',
+      baseHp: 1300,
+      baseAtk: 260,
+      baseDef: 111,
+      baseSpd: 44,
+      primaryRole: CreatureRole.healer,
+      secondaryRole: CreatureRole.support,
+    ),
+    Creature(
+      id: 'creature_032',
+      name: 'Frosthorn',
+      description:
+          'Penjaga es bertanduk yang melindungi negeri musim dingin.',
+      rarity: Rarity.divine,
+      element: 'Ice',
+      power: 7500,
+      imagePath: 'assets/images/creatures/frosthorn.png',
+      baseHp: 1300,
+      baseAtk: 260,
+      baseDef: 111,
+      baseSpd: 44,
+      primaryRole: CreatureRole.dps,
+      secondaryRole: CreatureRole.support,
+    ),
+
+    // CELESTIAL
+    Creature(
+      id: 'creature_033',
+      name: 'Krampus',
+      description:
+          'Iblis Natal yang membawa hukuman bagi mereka yang tersesat dalam kegelapan.',
+      rarity: Rarity.celestial,
+      element: 'Dark',
+      power: 18000,
+      imagePath: 'assets/images/creatures/krampus.png',
+      baseHp: 1500,
+      baseAtk: 300,
+      baseDef: 128,
+      baseSpd: 51,
+      primaryRole: CreatureRole.dps,
+      secondaryRole: CreatureRole.support,
+    ),
+
   ];
 }

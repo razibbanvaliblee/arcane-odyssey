@@ -8,8 +8,8 @@ import 'package:arcane_odyssey/data/limited_event_data.dart';
 
 void main() {
   group('Creature Skill Database Tests', () {
-    test('Semua 30 creature memiliki skill', () {
-      expect(ItemData.creatures.length, 30);
+    test('Semua 33 creature memiliki skill', () {
+      expect(ItemData.creatures.length, 33);
 
       for (final creature in ItemData.creatures) {
         expect(
@@ -39,8 +39,8 @@ void main() {
           .map((skill) => skill.id)
           .toList();
 
-      expect(allSkillIds.length, 72);
-      expect(allSkillIds.toSet().length, 72);
+      expect(allSkillIds.length, 78);
+      expect(allSkillIds.toSet().length, 78);
     });
 
     test('Signature Skill tidak membutuhkan Essence', () {
@@ -48,30 +48,66 @@ void main() {
         expect(skills.first.essenceCost, 0);
       }
     });
-test('Semua Ancient Gods memiliki tepat dua skill', () {
-  for (final creature in LimitedEventData.ancientGodsCreatures) {
-    final skills =
-        CreatureSkillData.getSkillsForCreature(creature.id);
 
-    expect(
-      skills.length,
-      2,
-      reason: '${creature.name} harus memiliki dua skill.',
-    );
+    test('Semua Ancient Gods memiliki tepat dua skill', () {
+      for (final creature in LimitedEventData.ancientGodsCreatures) {
+        final skills =
+            CreatureSkillData.getSkillsForCreature(creature.id);
 
-    expect(
-      skills.first.essenceCost,
-      0,
-      reason: 'Signature ${creature.name} tidak boleh memakai Essence.',
-    );
+        expect(
+          skills.length,
+          2,
+          reason: '${creature.name} harus memiliki dua skill.',
+        );
 
-    expect(
-      skills.last.essenceCost,
-      75,
-      reason: 'Ultimate ${creature.name} harus memakai 75 Essence.',
-    );
-  }
-});
+        expect(
+          skills.first.essenceCost,
+          0,
+          reason: 'Signature ${creature.name} tidak boleh memakai Essence.',
+        );
+
+        expect(
+          skills.last.essenceCost,
+          75,
+          reason: 'Ultimate ${creature.name} harus memakai 75 Essence.',
+        );
+      }
+    });
+
+    test('Semua Christmas Creature memiliki dua skill unik', () {
+      final christmasCreatures = {
+        'creature_031': {
+          'signature': 'noelara_signature',
+          'ultimate': 'noelara_ultimate',
+          'ultimateCost': 50,
+        },
+        'creature_032': {
+          'signature': 'frosthorn_signature',
+          'ultimate': 'frosthorn_ultimate',
+          'ultimateCost': 50,
+        },
+        'creature_033': {
+          'signature': 'krampus_signature',
+          'ultimate': 'krampus_ultimate',
+          'ultimateCost': 75,
+        },
+      };
+
+      for (final entry in christmasCreatures.entries) {
+        final skills =
+            CreatureSkillData.getSkillsForCreature(entry.key);
+
+        expect(skills.length, 2);
+        expect(skills[0].id, entry.value['signature']);
+        expect(skills[0].essenceCost, 0);
+        expect(skills[1].id, entry.value['ultimate']);
+        expect(
+          skills[1].essenceCost,
+          entry.value['ultimateCost'],
+        );
+      }
+    });
+
     test('Ultimate Skill memiliki biaya Essence sesuai rarity', () {
       final expectedCosts = {
         'common': 5,
@@ -99,7 +135,7 @@ test('Semua Ancient Gods memiliki tepat dua skill', () {
       }
     });
 
-    test('Signature dan Ultimate memiliki jenis skill berbeda ID', () {
+    test('Signature dan Ultimate memiliki ID berbeda', () {
       for (final skills in CreatureSkillData.skillsByCreature.values) {
         expect(skills.first.id, isNot(skills.last.id));
       }

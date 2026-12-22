@@ -719,6 +719,85 @@ class CreatureSkillData {
       ),
     ],
 
+
+    // CHRISTMAS CREATURES — REGULAR GOLD SUMMON
+
+    'creature_031': [
+      BattleSkill(
+        id: 'noelara_signature',
+        name: 'Frostfire Rebirth',
+        description:
+            'Api es suci Noelara melemahkan Attack satu musuh.',
+        type: SkillType.debuff,
+        target: SkillTarget.singleEnemy,
+        affectedStat: SkillStat.attack,
+        statMultiplier: -0.4,
+        effectDuration: 2,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'noelara_ultimate',
+        name: 'Divine Winter Ascension',
+        description:
+            'Keajaiban musim dingin memulihkan HP seluruh sekutu.',
+        type: SkillType.heal,
+        target: SkillTarget.allAllies,
+        powerMultiplier: 1.5,
+        cooldown: 4,
+        essenceCost: 50,
+      ),
+    ],
+
+    'creature_032': [
+      BattleSkill(
+        id: 'frosthorn_signature',
+        name: 'Glacial Horn Pierce',
+        description:
+            'Tanduk es Frosthorn menembus pertahanan satu musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 2.8,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'frosthorn_ultimate',
+        name: 'Eternal Blizzard',
+        description:
+            'Badai salju abadi menghantam seluruh musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 3.0,
+        cooldown: 4,
+        essenceCost: 50,
+      ),
+    ],
+
+    'creature_033': [
+      BattleSkill(
+        id: 'krampus_signature',
+        name: 'Punishment of the Wicked',
+        description:
+            'Serangan kegelapan Krampus menghukum satu musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 3.0,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'krampus_ultimate',
+        name: 'Nightmare Before Christmas',
+        description:
+            'Kutukan Krampus melemahkan Attack seluruh musuh.',
+        type: SkillType.debuff,
+        target: SkillTarget.allEnemies,
+        affectedStat: SkillStat.attack,
+        statMultiplier: -0.55,
+        effectDuration: 2,
+        cooldown: 4,
+        essenceCost: 75,
+      ),
+    ],
+
     // LIMITED CREATURES
 
     'limited_001': [

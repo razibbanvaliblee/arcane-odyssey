@@ -10,28 +10,28 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   // UI TEST
-testWidgets('Arcane Odyssey authentication screen loads', (
-  WidgetTester tester,
-) async {
-  SharedPreferences.setMockInitialValues({});
+  testWidgets('Arcane Odyssey authentication screen loads', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
 
-  await tester.pumpWidget(const ArcaneOdysseyApp());
-  await tester.pumpAndSettle();
+    await tester.pumpWidget(const ArcaneOdysseyApp());
+    await tester.pumpAndSettle();
 
-  expect(find.text('ARCANE ODYSSEY'), findsOneWidget);
-  expect(find.text('LOGIN'), findsOneWidget);
-  expect(
-    find.text("Don't have an account? Register"),
-    findsOneWidget,
-  );
-  expect(find.text('Username'), findsOneWidget);
-  expect(find.text('Password'), findsOneWidget);
-});
+    expect(find.text('ARCANE ODYSSEY'), findsOneWidget);
+    expect(find.text('LOGIN'), findsOneWidget);
+    expect(
+      find.text("Don't have an account? Register"),
+      findsOneWidget,
+    );
+    expect(find.text('Username'), findsOneWidget);
+    expect(find.text('Password'), findsOneWidget);
+  });
 
   // DATABASE TEST
   group('Creature Database Tests', () {
-    test('Database contains exactly 30 creatures', () {
-      expect(ItemData.creatures.length, 30);
+    test('Database contains exactly 33 creatures', () {
+      expect(ItemData.creatures.length, 33);
     });
 
     test('Every creature has a unique ID', () {
@@ -50,8 +50,8 @@ testWidgets('Arcane Odyssey authentication screen loads', (
         Rarity.epic: 4,
         Rarity.legendary: 3,
         Rarity.mythical: 2,
-        Rarity.divine: 1,
-        Rarity.celestial: 1,
+        Rarity.divine: 3,
+        Rarity.celestial: 2,
       };
 
       for (final entry in expectedDistribution.entries) {
