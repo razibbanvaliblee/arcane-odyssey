@@ -854,6 +854,155 @@ class CreatureSkillData {
       ),
     ],
 
+    // ARCANE SHOP - NEW LIMITED CREATURES
+
+    // AURELIA - CELESTIAL
+    'limited_004': [
+      BattleSkill(
+        id: 'aurelia_signature',
+        name: 'Divine Restoration',
+        description: 'Cahaya suci Aurelia memulihkan HP seluruh sekutu.',
+        type: SkillType.heal,
+        target: SkillTarget.allAllies,
+        powerMultiplier: 1.5,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'aurelia_ultimate',
+        name: 'Celestial Benediction',
+        description: 'Berkah surgawi Aurelia memulihkan HP seluruh sekutu dengan kekuatan luar biasa.',
+        type: SkillType.heal,
+        target: SkillTarget.allAllies,
+        powerMultiplier: 2.5,
+        cooldown: 4,
+        essenceCost: 175,
+      ),
+    ],
+
+    // GRIFFIN — DIVINE
+    'limited_005': [
+      BattleSkill(
+        id: 'griffin_signature',
+        name: 'Emerald Aegis',
+        description: 'Energi Emerald Core meningkatkan Defense seluruh sekutu sebesar 25% selama 2 giliran.',
+        type: SkillType.buff,
+        target: SkillTarget.allAllies,
+        affectedStat: SkillStat.defense,
+        statMultiplier: 0.25,
+        effectDuration: 2,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'griffin_ultimate',
+        name: "Sovereign's Blessing",
+        description:
+            'Berkah Sang Emerald Sovereign memulihkan HP seluruh sekutu.',
+        type: SkillType.heal,
+        target: SkillTarget.allAllies,
+        powerMultiplier: 1.8,
+        cooldown: 4,
+        essenceCost: 125,
+      ),
+    ],
+
+    // VARKHAZAR — DIVINE
+    'limited_006': [
+      BattleSkill(
+        id: 'varkhazar_signature',
+        name: 'Thunderclap Rend',
+        description:
+            'Petir Varkhazar menghantam seluruh musuh dengan kekuatan dahsyat.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 1.5,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'varkhazar_ultimate',
+        name: 'Cataclysmic Tempest',
+        description: 'Badai petir dahsyat menghantam seluruh musuh dan mengurangi Speed mereka sebesar 20% selama 2 giliran.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 2.2,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.speed,
+            multiplier: -0.20,
+            duration: 2,
+          ),
+        ],
+        cooldown: 4,
+        essenceCost: 125,
+      ),
+    ],
+
+    // NYMIRA — MYTHICAL
+    'limited_007': [
+      BattleSkill(
+        id: 'nymira_signature',
+        name: 'Tidal Embrace',
+        description: 'Arus samudra Nymira memulihkan HP seluruh sekutu.',
+        type: SkillType.heal,
+        target: SkillTarget.allAllies,
+        powerMultiplier: 1.2,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'nymira_ultimate',
+        name: 'Abyssal Tsunami',
+        description: 'Tsunami abyssal menghantam seluruh musuh dan mengurangi Speed mereka sebesar 20% selama 2 giliran.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 1.8,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.speed,
+            multiplier: -0.20,
+            duration: 2,
+          ),
+        ],
+        cooldown: 4,
+        essenceCost: 75,
+      ),
+    ],
+
+    // CRYOVEX — MYTHICAL
+    'limited_008': [
+      BattleSkill(
+        id: 'cryovex_signature',
+        name: 'Glacial Fang',
+        description: 'Taring es Cryovex menyerang satu musuh dan mengurangi Attack mereka sebesar 15% selama 2 giliran.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 1.9,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.attack,
+            multiplier: -0.15,
+            duration: 2,
+          ),
+        ],
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'cryovex_ultimate',
+        name: 'Absolute Zero',
+        description: 'Kekuatan Absolute Zero menghantam seluruh musuh dan mengurangi Attack mereka sebesar 20% selama 2 giliran.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 2.0,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.attack,
+            multiplier: -0.20,
+            duration: 2,
+          ),
+        ],
+        cooldown: 4,
+        essenceCost: 75,
+      ),
+    ],
+
     // ANCIENT GODS — LIMITED EVENT
     'ancient_gods_001': [
       BattleSkill(
