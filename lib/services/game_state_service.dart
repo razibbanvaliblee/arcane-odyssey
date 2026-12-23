@@ -1,13 +1,15 @@
+import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../data/limited_event_data.dart';
+import '../data/region_data.dart';
 import '../models/player_model.dart';
 import '../models/summon_result_model.dart';
 import '../models/shop_package_model.dart';
 import '../models/limited_creature_model.dart';
 import '../models/limited_event_model.dart';
 import '../models/limited_summon_result_model.dart';
-import '../data/region_data.dart';
 
 import 'save_service.dart';
 import 'summon_service.dart';
@@ -30,6 +32,8 @@ class GameStateService extends ChangeNotifier {
   final Set<String> _claimedBattleIds = {};
   final Set<String> _processingBattleIds = {};
 
+  Timer? _eldenRingRuneExpiryTimer;
+
   GameStateService({
     required Player initialPlayer,
     SaveService? saveService,
@@ -38,18 +42,68 @@ class GameStateService extends ChangeNotifier {
     BattleRewardService? battleRewardService,
     ShopService? shopService,
     RegionProgressService? regionProgressService,
-  })  : _player = initialPlayer,
-        _saveService = saveService ?? SaveService(),
-        _summonService = summonService ?? SummonService(),
-        _limitedSummonService =
-            limitedSummonService ?? LimitedSummonService(),
-        _battleRewardService =
-            battleRewardService ?? BattleRewardService(),
-        _shopService = shopService ?? ShopService(),
-        _regionProgressService =
-            regionProgressService ?? RegionProgressService();
+  }) : _player = initialPlayer,
+       _saveService = saveService ?? SaveService(),
+       _summonService = summonService ?? SummonService(),
+       _limitedSummonService = limitedSummonService ?? LimitedSummonService(),
+       _battleRewardService = battleRewardService ?? BattleRewardService(),
+       _shopService = shopService ?? ShopService(),
+       _regionProgressService =
+           regionProgressService ?? RegionProgressService() {
+    _scheduleEldenRingRuneExpiry();
+  }
 
   Player get player => _player;
+
+  // ============================================================
+  // ELDEN RING GREAT RUNE EXPIRY
+  // ============================================================
+
+  /// Menjadwalkan penghapusan Great Rune saat event berakhir.
+  void _scheduleEldenRingRuneExpiry() {
+    final endAt = LimitedEventData.eldenRingEvent.endAt.toUtc();
+    final remaining = endAt.difference(DateTime.now().toUtc());
+
+    _eldenRingRuneExpiryTimer?.cancel();
+
+    _eldenRingRuneExpiryTimer = Timer(
+      remaining.isNegative ? Duration.zero : remaining,
+      () {
+        unawaited(_expireEldenRingRunes());
+      },
+    );
+  }
+
+  /// Menghapus Great Rune tanpa mengganggu Event Token event lain.
+  Future<void> _expireEldenRingRunes() async {
+    final eventId = LimitedEventData.eldenRingId;
+    final endAt = LimitedEventData.eldenRingEvent.endAt.toUtc();
+
+    // Pastikan event benar-benar sudah berakhir.
+    if (DateTime.now().toUtc().isBefore(endAt)) {
+      _scheduleEldenRingRuneExpiry();
+      return;
+    }
+
+    // Tidak ada saldo Great Rune yang perlu dihapus.
+    if (!_player.eventTokens.containsKey(eventId)) {
+      return;
+    }
+
+    final updatedTokens = Map<String, int>.from(_player.eventTokens)
+      ..remove(eventId);
+
+    final updatedPlayer = _player.copyWith(eventTokens: updatedTokens);
+
+    await _saveService.savePlayer(updatedPlayer);
+
+    _player = updatedPlayer;
+    notifyListeners();
+  }
+
+  // ============================================================
+  // PLAYER SAVE
+  // ============================================================
 
   /// Menyimpan lineup battle pemain.
   Future<void> saveLineup(List<String> creatureIds) async {
@@ -67,13 +121,8 @@ class GameStateService extends ChangeNotifier {
   }
 
   /// Menjalankan Normal Summon x1 atau x10.
-  Future<SummonResult> summon({
-    required int quantity,
-  }) async {
-    final result = _summonService.summon(
-      _player,
-      quantity: quantity,
-    );
+  Future<SummonResult> summon({required int quantity}) async {
+    final result = _summonService.summon(_player, quantity: quantity);
 
     await _saveService.savePlayer(result.updatedPlayer);
 
@@ -137,9 +186,7 @@ class GameStateService extends ChangeNotifier {
   }
 
   /// Membeli Limited Creature dari Arcane Shop.
-  Future<void> purchaseLimitedCreature(
-    LimitedCreature limitedCreature,
-  ) async {
+  Future<void> purchaseLimitedCreature(LimitedCreature limitedCreature) async {
     final updatedPlayer = _shopService.purchaseLimitedCreature(
       _player,
       limitedCreature,
@@ -152,13 +199,8 @@ class GameStateService extends ChangeNotifier {
   }
 
   /// Mengklaim paket Gold atau Essence dari Arcane Shop.
-  Future<void> claimShopPackage(
-    ShopPackage package,
-  ) async {
-    final updatedPlayer = _shopService.claimPackage(
-      _player,
-      package,
-    );
+  Future<void> claimShopPackage(ShopPackage package) async {
+    final updatedPlayer = _shopService.claimPackage(_player, package);
 
     await _saveService.savePlayer(updatedPlayer);
 
@@ -174,9 +216,7 @@ class GameStateService extends ChangeNotifier {
 
     if (amount == 0) return true;
 
-    final updatedPlayer = _player.copyWith(
-      essence: _player.essence - amount,
-    );
+    final updatedPlayer = _player.copyWith(essence: _player.essence - amount);
 
     await _saveService.savePlayer(updatedPlayer);
 
@@ -187,9 +227,7 @@ class GameStateService extends ChangeNotifier {
   }
 
   /// Mencatat kemenangan Normal Battle pada Region tertentu.
-  Future<bool> recordRegionNormalWin({
-    required String regionId,
-  }) async {
+  Future<bool> recordRegionNormalWin({required String regionId}) async {
     final region = RegionData.findById(regionId);
 
     if (region == null) return false;
@@ -215,9 +253,7 @@ class GameStateService extends ChangeNotifier {
   ///
   /// Dipertahankan untuk kompatibilitas.
   /// Klaim reward Boss juga menangani pencatatan First Clear.
-  Future<bool> recordRegionBossClear({
-    required String regionId,
-  }) async {
+  Future<bool> recordRegionBossClear({required String regionId}) async {
     final region = RegionData.findById(regionId);
 
     if (region == null) return false;
@@ -262,16 +298,12 @@ class GameStateService extends ChangeNotifier {
       expMap[creatureId] = result.exp;
     }
 
-    return player.copyWith(
-      creatureLevels: levels,
-      creatureExp: expMap,
-    );
+    return player.copyWith(creatureLevels: levels, creatureExp: expMap);
   }
 
   /// Memastikan empat creature yang mengikuti battle valid dan dimiliki.
   bool _hasValidBattleTeam(List<String> creatureIds) {
-    if (creatureIds.length != 4 ||
-        creatureIds.toSet().length != 4) {
+    if (creatureIds.length != 4 || creatureIds.toSet().length != 4) {
       return false;
     }
 
@@ -337,9 +369,7 @@ class GameStateService extends ChangeNotifier {
           ? _battleRewardService.generateBossFirstClearReward(
               regionId: regionId,
             )
-          : _battleRewardService.generateBossRepeatReward(
-              regionId: regionId,
-            );
+          : _battleRewardService.generateBossRepeatReward(regionId: regionId);
 
       updatedPlayer = updatedPlayer.copyWith(
         gold: updatedPlayer.gold + reward.gold,
@@ -389,8 +419,7 @@ class GameStateService extends ChangeNotifier {
     _processingBattleIds.add(battleId);
 
     try {
-      final reward =
-          _battleRewardService.generateNormalBattleReward(regionId);
+      final reward = _battleRewardService.generateNormalBattleReward(regionId);
 
       final updatedPlayer = _player.copyWith(
         gold: _player.gold + reward.gold,
@@ -431,5 +460,12 @@ class GameStateService extends ChangeNotifier {
   /// Menyimpan seluruh data permainan.
   Future<void> saveGame() async {
     await _saveService.savePlayer(_player);
+  }
+
+  /// Membatalkan timer ketika GameStateService tidak digunakan lagi.
+  @override
+  void dispose() {
+    _eldenRingRuneExpiryTimer?.cancel();
+    super.dispose();
   }
 }

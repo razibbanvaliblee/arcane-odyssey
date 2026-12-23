@@ -37,8 +37,8 @@ void main() {
           .map((skill) => skill.id)
           .toList();
 
-      expect(allSkillIds.length, 88);
-      expect(allSkillIds.toSet().length, 88);
+      expect(allSkillIds.length, 98);
+      expect(allSkillIds.toSet().length, 98);
     });
 
     test('Signature Skill tidak membutuhkan Essence', () {
@@ -147,6 +147,45 @@ void main() {
             }
           }
         }
+      }
+    });
+    test('Semua Elden Ring Creature memiliki dua skill unik', () {
+      final expectedSkills = {
+        'elden_ring_001': {
+          'signature': 'malenia_signature',
+          'ultimate': 'malenia_ultimate',
+          'ultimateCost': 175,
+        },
+        'elden_ring_002': {
+          'signature': 'radahn_signature',
+          'ultimate': 'radahn_ultimate',
+          'ultimateCost': 125,
+        },
+        'elden_ring_003': {
+          'signature': 'maliketh_signature',
+          'ultimate': 'maliketh_ultimate',
+          'ultimateCost': 125,
+        },
+        'elden_ring_004': {
+          'signature': 'mohg_signature',
+          'ultimate': 'mohg_ultimate',
+          'ultimateCost': 75,
+        },
+        'elden_ring_005': {
+          'signature': 'ranni_signature',
+          'ultimate': 'ranni_ultimate',
+          'ultimateCost': 75,
+        },
+      };
+
+      for (final entry in expectedSkills.entries) {
+        final skills = CreatureSkillData.getSkillsForCreature(entry.key);
+
+        expect(skills.length, 2);
+        expect(skills[0].id, entry.value['signature']);
+        expect(skills[0].essenceCost, 0);
+        expect(skills[1].id, entry.value['ultimate']);
+        expect(skills[1].essenceCost, entry.value['ultimateCost']);
       }
     });
   });

@@ -3,7 +3,7 @@ import 'dart:math';
 import '../models/player_model.dart';
 import '../models/limited_event_model.dart';
 import '../models/limited_summon_result_model.dart';
-
+import '../data/limited_event_data.dart';
 import 'player_service.dart';
 
 class LimitedSummonService {
@@ -141,6 +141,12 @@ class LimitedSummonService {
 
     if (creature == null) {
       throw StateError('Data creature reward tidak ditemukan.');
+    }
+
+    // Elden Ring: setiap creature hanya boleh ditukar satu kali.
+    if (event.id == LimitedEventData.eldenRingId &&
+        (player.creatureCollection[creature.id] ?? 0) > 0) {
+      throw StateError('Creature ini sudah dimiliki.');
     }
 
     final currentTokens = player.eventTokens[event.id] ?? 0;

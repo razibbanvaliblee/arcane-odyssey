@@ -1108,6 +1108,176 @@ class CreatureSkillData {
         essenceCost: 75,
       ),
     ],
+
+    // ============================================================
+    // ELDEN RING — THE SHATTERED LANDS LIMITED EVENT
+    // ============================================================
+
+    // MALENIA — CELESTIAL
+    'elden_ring_001': [
+      BattleSkill(
+        id: 'malenia_signature',
+        name: 'Waterfowl Dance',
+        description: 'Malenia melakukan tarian pedang mematikan, menyerang satu musuh dan memulihkan 25% damage yang diberikan.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 1.8,
+        selfHealDamageRatio: 0.25,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'malenia_ultimate',
+        name: 'Scarlet Aeonia',
+        description: 'Malenia melepaskan bunga Scarlet Aeonia, menghantam seluruh musuh dan mengurangi Attack mereka sebesar 20% selama 2 giliran.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 2.0,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.attack,
+            multiplier: -0.20,
+            duration: 2,
+          ),
+        ],
+        cooldown: 4,
+        essenceCost: 175,
+      ),
+    ],
+
+    // STARSCOURGE RADAHN — DIVINE
+    'elden_ring_002': [
+      BattleSkill(
+        id: 'radahn_signature',
+        name: 'Gravity Collapse',
+        description: 'Radahn memanipulasi gravitasi dan menghantam seluruh musuh, mengurangi Speed mereka sebesar 15% selama 2 giliran.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 1.4,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.speed,
+            multiplier: -0.15,
+            duration: 2,
+          ),
+        ],
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'radahn_ultimate',
+        name: 'Starscourge Meteor',
+        description: 'Radahn berubah menjadi meteor kosmik dan menghantam seluruh musuh dengan kekuatan bintang.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 2.2,
+        cooldown: 4,
+        essenceCost: 125,
+      ),
+    ],
+
+    // MALIKETH — DIVINE
+    'elden_ring_003': [
+      BattleSkill(
+        id: 'maliketh_signature',
+        name: 'Destined Death',
+        description: 'Maliketh melepaskan kekuatan Destined Death, menyerang satu musuh dan mengurangi Defense mereka sebesar 20% selama 2 giliran.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 1.9,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.defense,
+            multiplier: -0.20,
+            duration: 2,
+          ),
+        ],
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'maliketh_ultimate',
+        name: 'Black Blade Cataclysm',
+        description: 'Maliketh melepaskan kekuatan Black Blade untuk menghantam seluruh musuh dan mengurangi Attack mereka sebesar 15% selama 2 giliran.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 2.0,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.attack,
+            multiplier: -0.15,
+            duration: 2,
+          ),
+        ],
+        cooldown: 4,
+        essenceCost: 125,
+      ),
+    ],
+
+    // MOHG — MYTHICAL
+    'elden_ring_004': [
+      BattleSkill(
+        id: 'mohg_signature',
+        name: 'Bloodflame Talons',
+        description: 'Mohg menciptakan cakar Bloodflame yang menyerang satu musuh dan mengurangi Defense mereka sebesar 15% selama 2 giliran.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 1.7,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.defense,
+            multiplier: -0.15,
+            duration: 2,
+          ),
+        ],
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'mohg_ultimate',
+        name: 'NIHIL!',
+        description: 'Mohg mengucapkan NIHIL dan melepaskan ledakan Bloodflame yang menghantam seluruh musuh, memulihkan 35% dari total damage yang diberikan.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 1.8,
+        selfHealDamageRatio: 0.35,
+        cooldown: 4,
+        essenceCost: 75,
+      ),
+    ],
+
+    // RANNI — MYTHICAL
+    'elden_ring_005': [
+      BattleSkill(
+        id: 'ranni_signature',
+        name: 'Carian Ice Blade',
+        description: 'Ranni menciptakan pedang es Carian untuk menyerang satu musuh dan mengurangi Speed mereka sebesar 20% selama 2 giliran.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 1.6,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.speed,
+            multiplier: -0.20,
+            duration: 2,
+          ),
+        ],
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'ranni_ultimate',
+        name: "Ranni's Dark Moon",
+        description: 'Ranni memanggil Dark Moon yang menghantam seluruh musuh dan mengurangi Attack mereka sebesar 20% selama 2 giliran.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 1.7,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.attack,
+            multiplier: -0.20,
+            duration: 2,
+          ),
+        ],
+        cooldown: 4,
+        essenceCost: 75,
+      ),
+    ],
   };
 
   static List<BattleSkill> getSkillsForCreature(String creatureId) {

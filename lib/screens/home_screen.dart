@@ -89,7 +89,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       MaterialPageRoute(
         builder: (context) => LimitedEventScreen(
           gameState: widget.gameState,
-          event: LimitedEventData.scpFoundationEvent,
+          event: LimitedEventData.eldenRingEvent,
         ),
       ),
     );
@@ -417,10 +417,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   // ==========================================
 
   Widget _buildLimitedEventBanner() {
-    final event = LimitedEventData.scpFoundationEvent;
+    final event = LimitedEventData.eldenRingEvent;
     final now = DateTime.now().toUtc();
     final isActive = event.isActive(now);
-    final isUpcoming = now.isBefore(event.startAt.toUtc());
+    final isUpcoming = now.isBefore(event.startAt);
+
+    final characters = LimitedEventData.eldenRingCreatures;
 
     return Material(
       color: Colors.transparent,
@@ -433,39 +435,46 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: const Color(0xFFD6AD58).withValues(alpha: 0.55),
+              color: const Color(0xFFD6AD58).withValues(alpha: 0.7),
             ),
             gradient: const LinearGradient(
-              colors: [Color(0xFF49316C), Color(0xFF211735), Color(0xFF151126)],
+              colors: [Color(0xFF392A20), Color(0xFF211A18), Color(0xFF100D10)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
           ),
           child: Stack(
             children: [
+              // Five Elden Ring characters
               Positioned(
-                right: -8,
-                top: -12,
-                bottom: -12,
-                width: 135,
-                child: Image.asset(
-                  LimitedEventData.scpFoundationCreatures
-                      .firstWhere(
-                        (creature) => creature.id == 'scp_foundation_003',
-                      )
-                      .imagePath,
-                  fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) {
-                    return const Icon(
-                      Icons.auto_awesome,
-                      color: Color(0xFFFFD166),
-                      size: 55,
-                    );
-                  },
+                right: -5,
+                top: 4,
+                bottom: 4,
+                width: 165,
+                child: Stack(
+                  alignment: Alignment.centerRight,
+                  children: [
+                    for (int i = 0; i < characters.length; i++)
+                      Positioned(
+                        right: i * 24.0,
+                        top: 8,
+                        bottom: 8,
+                        child: Image.asset(
+                          characters[characters.length - 1 - i].imagePath,
+                          width: 65,
+                          fit: BoxFit.contain,
+                          errorBuilder: (context, error, stackTrace) {
+                            return const SizedBox.shrink();
+                          },
+                        ),
+                      ),
+                  ],
                 ),
               ),
+
+              // Event information
               Padding(
-                padding: const EdgeInsets.fromLTRB(14, 12, 110, 12),
+                padding: const EdgeInsets.fromLTRB(14, 12, 145, 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -495,31 +504,27 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     ),
                     const SizedBox(height: 5),
                     const Text(
-                      'SCP FOUNDATION',
+                      'THE SHATTERED LANDS',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w900,
-                        fontSize: 17,
-                        letterSpacing: 0.5,
+                        fontSize: 14,
+                        letterSpacing: 0.3,
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(
-                      isActive
-                          ? 'Containment Breach'
-                          : 'Discover the Anomalies',
+                    const Text(
+                      'Elden Ring Limited Event',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 10,
-                      ),
+                      style: TextStyle(color: Colors.white70, fontSize: 10),
                     ),
                   ],
                 ),
               ),
+
               const Positioned(
                 right: 12,
                 bottom: 9,

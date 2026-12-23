@@ -269,6 +269,183 @@ class LimitedEventData {
     startAt: scpFoundationStartAt,
   );
 
+  // ============================================================
+  // ELDEN RING LIMITED EVENT
+  // THE SHATTERED LANDS
+  // ============================================================
+
+  static const String eldenRingId = 'elden_ring_01';
+
+  // 23 December 2026, 17:42:18 WIB (10:42:18 UTC).
+  // Event berlangsung tepat 48 jam.
+  static final DateTime eldenRingStartAt = DateTime.utc(
+    2026,
+    12,
+    23,
+    10,
+    42,
+    18,
+  );
+
+  static const int eldenRingTicketGoldCost = 1000;
+
+  // ------------------------------------------------------------
+  // MALENIA - CELESTIAL
+  // ------------------------------------------------------------
+
+  static const Creature eldenRingMalenia = Creature(
+    id: 'elden_ring_001',
+    name: 'Malenia, Blade of Miquella',
+    description: 'The Goddess of Rot. An undefeated swordswoman who carries the devastating power of Scarlet Rot.',
+    rarity: Rarity.celestial,
+    element: 'Nature',
+    power: 20500,
+    imagePath: 'assets/images/creatures/elden_ring_malenia.png',
+    baseHp: 1750,
+    baseAtk: 370,
+    baseDef: 145,
+    baseSpd: 62,
+    primaryRole: CreatureRole.dps,
+    secondaryRole: CreatureRole.healer,
+  );
+
+  // ------------------------------------------------------------
+  // STARSCOURGE RADAHN - DIVINE
+  // ------------------------------------------------------------
+
+  static const Creature eldenRingRadahn = Creature(
+    id: 'elden_ring_002',
+    name: 'Starscourge Radahn',
+    description: 'The Conqueror of the Stars. A mighty demigod who commands gravitational magic and holds the stars in place.',
+    rarity: Rarity.divine,
+    element: 'Earth',
+    power: 17500,
+    imagePath: 'assets/images/creatures/elden_ring_radahn.png',
+    baseHp: 1800,
+    baseAtk: 330,
+    baseDef: 160,
+    baseSpd: 48,
+    primaryRole: CreatureRole.dps,
+    secondaryRole: CreatureRole.support,
+  );
+
+  // ------------------------------------------------------------
+  // MALIKETH - DIVINE
+  // ------------------------------------------------------------
+
+  static const Creature eldenRingMaliketh = Creature(
+    id: 'elden_ring_003',
+    name: 'Maliketh, The Black Blade',
+    description: 'The Death Incarnate. The loyal shadowbound beast who wields the Rune of Death.',
+    rarity: Rarity.divine,
+    element: 'Dark',
+    power: 16000,
+    imagePath: 'assets/images/creatures/elden_ring_maliketh.png',
+    baseHp: 1450,
+    baseAtk: 360,
+    baseDef: 125,
+    baseSpd: 72,
+    primaryRole: CreatureRole.dps,
+    secondaryRole: CreatureRole.support,
+  );
+
+  // ------------------------------------------------------------
+  // MOHG - MYTHICAL
+  // ------------------------------------------------------------
+
+  static const Creature eldenRingMohg = Creature(
+    id: 'elden_ring_004',
+    name: 'Mohg, Lord of Blood',
+    description: 'The Lord of Blood. A sinister demigod who commands cursed bloodflame and seeks to establish his own dynasty.',
+    rarity: Rarity.mythical,
+    element: 'Fire',
+    power: 9000,
+    imagePath: 'assets/images/creatures/elden_ring_mohg.png',
+    baseHp: 1350,
+    baseAtk: 290,
+    baseDef: 115,
+    baseSpd: 58,
+    primaryRole: CreatureRole.dps,
+    secondaryRole: CreatureRole.support,
+  );
+
+  // ------------------------------------------------------------
+  // RANNI - MYTHICAL
+  // ------------------------------------------------------------
+
+  static const Creature eldenRingRanni = Creature(
+    id: 'elden_ring_005',
+    name: 'Ranni, the Witch',
+    description: 'The Lunar Princess. A mysterious witch who follows the path of the Dark Moon and seeks a new order.',
+    rarity: Rarity.mythical,
+    element: 'Ice',
+    power: 8000,
+    imagePath: 'assets/images/creatures/elden_ring_ranni.png',
+    baseHp: 1100,
+    baseAtk: 245,
+    baseDef: 105,
+    baseSpd: 68,
+    primaryRole: CreatureRole.support,
+    secondaryRole: CreatureRole.dps,
+  );
+
+  static const List<Creature> eldenRingCreatures = [
+    eldenRingMalenia,
+    eldenRingRadahn,
+    eldenRingMaliketh,
+    eldenRingMohg,
+    eldenRingRanni,
+  ];
+
+  // Summon hanya menghasilkan Great Rune, bukan creature.
+  static const Map<Rarity, int> eldenRingRarityWeights = {};
+
+  // ------------------------------------------------------------
+  // ELDEN RING EVENT CREATION
+  // ------------------------------------------------------------
+
+  static LimitedEvent createEldenRingEvent({required DateTime startAt}) {
+    final utcStart = startAt.toUtc();
+
+    return LimitedEvent(
+      id: eldenRingId,
+      name: 'Elden Ring: The Shattered Lands',
+      description: 'When the Golden Order Falls, a New Age Begins.',
+      startAt: utcStart,
+      endAt: utcStart.add(const Duration(hours: 48)),
+      ticketGoldCost: eldenRingTicketGoldCost,
+      creatures: eldenRingCreatures,
+      rarityWeights: eldenRingRarityWeights,
+      featuredCreatureId: eldenRingMalenia.id,
+      exchangeRewards: const [
+        LimitedEventExchangeReward(
+          creatureId: 'elden_ring_001',
+          tokenCost: 5000,
+        ),
+        LimitedEventExchangeReward(
+          creatureId: 'elden_ring_002',
+          tokenCost: 3000,
+        ),
+        LimitedEventExchangeReward(
+          creatureId: 'elden_ring_003',
+          tokenCost: 2500,
+        ),
+        LimitedEventExchangeReward(
+          creatureId: 'elden_ring_004',
+          tokenCost: 1500,
+        ),
+        LimitedEventExchangeReward(
+          creatureId: 'elden_ring_005',
+          tokenCost: 1000,
+        ),
+      ],
+    );
+  }
+
+  static final LimitedEvent eldenRingEvent = createEldenRingEvent(
+    startAt: eldenRingStartAt,
+  );
+
   // ------------------------------------------------------------
   // ALL EVENT CREATURES
   // ------------------------------------------------------------
@@ -276,5 +453,6 @@ class LimitedEventData {
   static const List<Creature> allEventCreatures = [
     ...ancientGodsCreatures,
     ...scpFoundationCreatures,
+    ...eldenRingCreatures,
   ];
 }

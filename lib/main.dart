@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -12,6 +11,7 @@ import 'services/idle_service.dart';
 import 'services/save_service.dart';
 import 'utils/app_theme.dart';
 import 'services/region_progress_service.dart';
+import 'data/limited_event_data.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -42,8 +42,7 @@ class GameStartupScreen extends StatefulWidget {
   const GameStartupScreen({super.key});
 
   @override
-  State<GameStartupScreen> createState() =>
-      _GameStartupScreenState();
+  State<GameStartupScreen> createState() => _GameStartupScreenState();
 }
 
 class _GameStartupScreenState extends State<GameStartupScreen> {
@@ -70,6 +69,7 @@ class _GameStartupScreenState extends State<GameStartupScreen> {
 
   Future<void> _handleLogout(GameStateService gameState) async {
     await gameState.saveGame();
+    gameState.dispose();
     await _authService.logout();
 
     if (!mounted) return;
@@ -81,61 +81,62 @@ class _GameStartupScreenState extends State<GameStartupScreen> {
     });
   }
 
- Future<GameSession> _initializeGame(UserModel user) async {
-  final saveService = SaveService(userId: user.id);
+  Future<GameSession> _initializeGame(UserModel user) async {
+    final saveService = SaveService(userId: user.id);
 
-  // Migrasikan save lama jika belum pernah dilakukan.
-  await saveService.migrateLegacySave();
+    // Migrasikan save lama jika belum pernah dilakukan.
+    await saveService.migrateLegacySave();
 
-  final savedPlayer = await saveService.loadPlayer();
-  final now = DateTime.now();
+    final savedPlayer = await saveService.loadPlayer();
+    final now = DateTime.now();
 
-  final player = savedPlayer ??
-      Player(
-        playerName: user.playerName,
-        lastActive: now,
+    final player =
+        savedPlayer ?? Player(playerName: user.playerName, lastActive: now);
+
+    // Sinkronisasi region berdasarkan riwayat Boss yang dikalahkan.
+    final synchronizedPlayer = RegionProgressService()
+        .synchronizeUnlockedRegions(player: player);
+    // Hapus Great Rune jika Elden Ring Limited Event sudah berakhir.
+    final eldenRingEndAt = LimitedEventData.eldenRingEvent.endAt.toUtc();
+
+    Player eventCleanedPlayer = synchronizedPlayer;
+
+    if (!DateTime.now().toUtc().isBefore(eldenRingEndAt)) {
+      final updatedTokens = Map<String, int>.from(
+        synchronizedPlayer.eventTokens,
+      )..remove(LimitedEventData.eldenRingId);
+
+      eventCleanedPlayer = synchronizedPlayer.copyWith(
+        eventTokens: updatedTokens,
       );
+    }
+    // Klaim hadiah offline.
+    final updatedPlayer = _idleService.claimOfflineGold(
+      player: eventCleanedPlayer,
+      currentTime: now,
+    );
 
-  // Sinkronisasi region berdasarkan riwayat Boss yang dikalahkan.
-  final synchronizedPlayer =
-      RegionProgressService().synchronizeUnlockedRegions(
-    player: player,
-  );
+    // Simpan progres terbaru.
+    await saveService.savePlayer(updatedPlayer);
 
-  // Klaim hadiah offline.
-  final updatedPlayer = _idleService.claimOfflineGold(
-    player: synchronizedPlayer,
-    currentTime: now,
-  );
+    final gameState = GameStateService(
+      initialPlayer: updatedPlayer,
+      saveService: saveService,
+    );
 
-  // Simpan progres terbaru.
-  await saveService.savePlayer(updatedPlayer);
-
-  final gameState = GameStateService(
-    initialPlayer: updatedPlayer,
-    saveService: saveService,
-  );
-
-  return GameSession(
-    gameState: gameState,
-    offlineGoldEarned: updatedPlayer.gold - player.gold,
-  );
-}
-
-  Widget _buildLoadingScreen() {
-    return const Scaffold(
-      body: Center(
-        child: CircularProgressIndicator(
-          color: Color(0xFF8B5CF6),
-        ),
-      ),
+    return GameSession(
+      gameState: gameState,
+      offlineGoldEarned: updatedPlayer.gold - player.gold,
     );
   }
 
-  Widget _buildErrorScreen(
-    String message,
-    VoidCallback onRetry,
-  ) {
+  Widget _buildLoadingScreen() {
+    return const Scaffold(
+      body: Center(child: CircularProgressIndicator(color: Color(0xFF8B5CF6))),
+    );
+  }
+
+  Widget _buildErrorScreen(String message, VoidCallback onRetry) {
     return Scaffold(
       body: Center(
         child: Padding(
@@ -149,15 +150,9 @@ class _GameStartupScreenState extends State<GameStartupScreen> {
                 size: 50,
               ),
               const SizedBox(height: 16),
-              Text(
-                message,
-                textAlign: TextAlign.center,
-              ),
+              Text(message, textAlign: TextAlign.center),
               const SizedBox(height: 16),
-              FilledButton(
-                onPressed: onRetry,
-                child: const Text('TRY AGAIN'),
-              ),
+              FilledButton(onPressed: onRetry, child: const Text('TRY AGAIN')),
             ],
           ),
         ),
@@ -176,14 +171,11 @@ class _GameStartupScreenState extends State<GameStartupScreen> {
         }
 
         if (snapshot.hasError) {
-          return _buildErrorScreen(
-            'Failed to load game data.',
-            () {
-              setState(() {
-                _gameFuture = _initializeGame(user);
-              });
-            },
-          );
+          return _buildErrorScreen('Failed to load game data.', () {
+            setState(() {
+              _gameFuture = _initializeGame(user);
+            });
+          });
         }
 
         final session = snapshot.data!;
@@ -212,22 +204,17 @@ class _GameStartupScreenState extends State<GameStartupScreen> {
         }
 
         if (snapshot.hasError) {
-          return _buildErrorScreen(
-            'Failed to check login session.',
-            () {
-              setState(() {
-                _authFuture = _authService.getCurrentUser();
-              });
-            },
-          );
+          return _buildErrorScreen('Failed to check login session.', () {
+            setState(() {
+              _authFuture = _authService.getCurrentUser();
+            });
+          });
         }
 
         final user = snapshot.data;
 
         if (user == null) {
-          return AuthScreen(
-            onAuthenticated: _handleAuthenticated,
-          );
+          return AuthScreen(onAuthenticated: _handleAuthenticated);
         }
 
         return _buildGame(user);
@@ -240,8 +227,5 @@ class GameSession {
   final GameStateService gameState;
   final int offlineGoldEarned;
 
-  const GameSession({
-    required this.gameState,
-    required this.offlineGoldEarned,
-  });
+  const GameSession({required this.gameState, required this.offlineGoldEarned});
 }
