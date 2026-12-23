@@ -1,4 +1,3 @@
-
 import '../models/battle_creature.dart';
 import '../models/battle_skill.dart';
 import '../models/boss_model.dart';
@@ -124,8 +123,7 @@ class BossData {
       BossPhase(
         phaseNumber: 1,
         name: 'Molten Guardian',
-        description:
-            'The Colossus guards the volcanic core with molten fury.',
+        description: 'The Colossus guards the volcanic core with molten fury.',
         hpThreshold: 1.0,
         skills: [
           BattleSkill(
@@ -248,8 +246,7 @@ class BossData {
           BattleSkill(
             id: 'frost_dragon_glacial_strike',
             name: 'Glacial Strike',
-            description:
-                'Strikes one creature with devastating frozen energy.',
+            description: 'Strikes one creature with devastating frozen energy.',
             type: SkillType.damage,
             target: SkillTarget.singleEnemy,
             powerMultiplier: 1.5,
@@ -258,8 +255,7 @@ class BossData {
           BattleSkill(
             id: 'frost_dragon_ice_shards',
             name: 'Ice Shards',
-            description:
-                'Launches sharp ice shards against all enemies.',
+            description: 'Launches sharp ice shards against all enemies.',
             type: SkillType.damage,
             target: SkillTarget.allEnemies,
             powerMultiplier: 0.9,
@@ -380,8 +376,7 @@ class BossData {
           BattleSkill(
             id: 'abyssal_overlord_abyssal_rupture',
             name: 'Abyssal Rupture',
-            description:
-                'Tears open the void and damages all enemies.',
+            description: 'Tears open the void and damages all enemies.',
             type: SkillType.damage,
             target: SkillTarget.allEnemies,
             powerMultiplier: 1.25,
@@ -464,7 +459,6 @@ class BossData {
     ],
   );
 
-  
   // ============================================================
   // THE CURSED HOLLOW - THE ETERNAL REAPER
   // ============================================================
@@ -678,16 +672,147 @@ class BossData {
       ),
     ],
   );
-  
-static List<BossDefinition> getAll() {
-  return const [
-    ancientTreant,
-    infernalColossus,
-    frostboundDragon,
-    abyssalOverlord,
-    eternalReaper,
-  ];
-}
+  // ============================================================
+  // ETERNAL AUTUMN - SYLVARION
+  // ============================================================
+
+  static const BossDefinition sylvarion = BossDefinition(
+    id: 'boss_autumn_001',
+    regionId: 'eternal_autumn',
+    title: 'Guardian of the Eternal Grove',
+    creature: BattleCreature(
+      id: 'boss_autumn_001',
+      name: 'Sylvarion',
+      imagePath: 'assets/images/enemies/sylvarion.png',
+      element: 'Nature',
+      rarity: 'Boss',
+      maxHp: 14000,
+      currentHp: 14000,
+      attack: 270,
+      defense: 150,
+      speed: 66,
+    ),
+    phases: [
+      // PHASE 1
+      BossPhase(
+        phaseNumber: 1,
+        name: 'Ancient Guardian',
+        description:
+            'Sylvarion protects the Eternal Grove with '
+            'the ancient power of nature.',
+        hpThreshold: 1.0,
+        attackMultiplier: 1.0,
+        skills: [
+          BattleSkill(
+            id: 'sylvarion_root_slam',
+            name: 'Root Slam',
+            description: 'Strikes one creature with enormous ancient roots.',
+            type: SkillType.damage,
+            target: SkillTarget.singleEnemy,
+            powerMultiplier: 1.8,
+            cooldown: 2,
+          ),
+          BattleSkill(
+            id: 'sylvarion_natures_blessing',
+            name: "Nature's Blessing",
+            description:
+                'Absorbs the life energy of the Eternal Grove '
+                'to restore Sylvarion HP.',
+            type: SkillType.heal,
+            target: SkillTarget.self,
+            powerMultiplier: 0.8,
+            cooldown: 3,
+          ),
+        ],
+      ),
+
+      // PHASE 2
+      BossPhase(
+        phaseNumber: 2,
+        name: 'Wrath of Autumn',
+        description:
+            'The eternal autumn awakens. Golden leaves become '
+            'deadly weapons and ancient roots ensnare intruders.',
+        hpThreshold: 0.6,
+        attackMultiplier: 1.3,
+        skills: [
+          BattleSkill(
+            id: 'sylvarion_falling_leaves',
+            name: 'Falling Leaves',
+            description:
+                'Unleashes a storm of razor-sharp autumn leaves '
+                'against all enemies.',
+            type: SkillType.damage,
+            target: SkillTarget.allEnemies,
+            powerMultiplier: 1.2,
+            cooldown: 2,
+          ),
+          BattleSkill(
+            id: 'sylvarion_entangling_roots',
+            name: 'Entangling Roots',
+            description:
+                'Ancient roots strike all enemies, reducing '
+                'their SPD by 20% for 2 turns.',
+            type: SkillType.damage,
+            target: SkillTarget.allEnemies,
+            powerMultiplier: 0.9,
+            affectedStat: SkillStat.speed,
+            statMultiplier: -0.2,
+            effectDuration: 2,
+            cooldown: 3,
+          ),
+        ],
+      ),
+
+      // PHASE 3
+      BossPhase(
+        phaseNumber: 3,
+        name: 'Eternal Overgrowth',
+        description:
+            'Sylvarion reveals its ultimate form, awakening '
+            'the overwhelming power of the Eternal Grove.',
+        hpThreshold: 0.25,
+        attackMultiplier: 1.7,
+        skills: [
+          BattleSkill(
+            id: 'sylvarion_worldroot_cataclysm',
+            name: 'Worldroot Cataclysm',
+            description:
+                'Unleashes the devastating power of the worldroots '
+                'against all enemies.',
+            type: SkillType.damage,
+            target: SkillTarget.allEnemies,
+            powerMultiplier: 1.8,
+            cooldown: 3,
+          ),
+          BattleSkill(
+            id: 'sylvarion_last_bloom',
+            name: 'Last Bloom',
+            description:
+                'Blooms with ancient energy, increasing '
+                'Sylvarion DEF by 30% for 2 turns.',
+            type: SkillType.buff,
+            target: SkillTarget.self,
+            affectedStat: SkillStat.defense,
+            statMultiplier: 0.3,
+            effectDuration: 2,
+            cooldown: 4,
+          ),
+        ],
+      ),
+    ],
+  );
+
+  static List<BossDefinition> getAll() {
+    return const [
+      ancientTreant,
+      infernalColossus,
+      frostboundDragon,
+      abyssalOverlord,
+      eternalReaper,
+      sylvarion,
+    ];
+  }
 
   static BossDefinition? findById(String id) {
     for (final boss in getAll()) {

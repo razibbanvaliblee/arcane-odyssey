@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:arcane_odyssey/data/enemy_data.dart';
 
@@ -23,30 +22,12 @@ void main() {
     test('Abyssal Realm has correct rarity distribution', () {
       final enemies = EnemyData.abyssalRealmEnemies;
 
-      expect(
-        enemies.where((enemy) => enemy.rarity == 'Uncommon').length,
-        0,
-      );
-      expect(
-        enemies.where((enemy) => enemy.rarity == 'Rare').length,
-        2,
-      );
-      expect(
-        enemies.where((enemy) => enemy.rarity == 'Epic').length,
-        2,
-      );
-      expect(
-        enemies.where((enemy) => enemy.rarity == 'Legendary').length,
-        2,
-      );
-      expect(
-        enemies.where((enemy) => enemy.rarity == 'Mythical').length,
-        2,
-      );
-      expect(
-        enemies.where((enemy) => enemy.rarity == 'Divine').length,
-        2,
-      );
+      expect(enemies.where((enemy) => enemy.rarity == 'Uncommon').length, 0);
+      expect(enemies.where((enemy) => enemy.rarity == 'Rare').length, 2);
+      expect(enemies.where((enemy) => enemy.rarity == 'Epic').length, 2);
+      expect(enemies.where((enemy) => enemy.rarity == 'Legendary').length, 2);
+      expect(enemies.where((enemy) => enemy.rarity == 'Mythical').length, 2);
+      expect(enemies.where((enemy) => enemy.rarity == 'Divine').length, 2);
     });
 
     test('Abyssal Realm has correct enemy IDs', () {
@@ -120,29 +101,14 @@ void main() {
     });
 
     test('Region returns the correct enemy roster', () {
-      expect(
-        EnemyData.getEnemiesForRegion('forest_outskirts').length,
-        6,
-      );
-      expect(
-        EnemyData.getEnemiesForRegion('ashen_volcano').length,
-        10,
-      );
-      expect(
-        EnemyData.getEnemiesForRegion('frozen_abyss').length,
-        10,
-      );
-      expect(
-        EnemyData.getEnemiesForRegion('abyssal_realm').length,
-        10,
-      );
+      expect(EnemyData.getEnemiesForRegion('forest_outskirts').length, 6);
+      expect(EnemyData.getEnemiesForRegion('ashen_volcano').length, 10);
+      expect(EnemyData.getEnemiesForRegion('frozen_abyss').length, 10);
+      expect(EnemyData.getEnemiesForRegion('abyssal_realm').length, 10);
     });
 
     test('Random Abyssal Realm enemies come from correct region', () {
-      final enemies = EnemyData.getRandomEnemies(
-        3,
-        regionId: 'abyssal_realm',
-      );
+      final enemies = EnemyData.getRandomEnemies(3, regionId: 'abyssal_realm');
 
       expect(enemies.length, 3);
 
@@ -157,10 +123,7 @@ void main() {
     });
 
     test('Random Ashen Volcano enemies come from correct region', () {
-      final enemies = EnemyData.getRandomEnemies(
-        2,
-        regionId: 'ashen_volcano',
-      );
+      final enemies = EnemyData.getRandomEnemies(2, regionId: 'ashen_volcano');
 
       expect(enemies.length, 2);
 
@@ -175,18 +138,15 @@ void main() {
     });
 
     test('Random enemies contain no duplicates', () {
-      final enemies = EnemyData.getRandomEnemies(
-        3,
-        regionId: 'ashen_volcano',
-      );
+      final enemies = EnemyData.getRandomEnemies(3, regionId: 'ashen_volcano');
 
       final uniqueIds = enemies.map((enemy) => enemy.id).toSet();
 
       expect(uniqueIds.length, enemies.length);
     });
 
-    test('getAllEnemies contains 36 enemies', () {
-      expect(EnemyData.getAllEnemies().length, 46);
+    test('getAllEnemies contains 56 enemies', () {
+      expect(EnemyData.getAllEnemies().length, 56);
     });
 
     test('findById finds enemies from all regions', () {
@@ -200,6 +160,19 @@ void main() {
         EnemyData.findById('enemy_036')?.name,
         'Luminae, Eternal Radiance',
       );
+      expect(EnemyData.findById('enemy_047')?.name, 'Maple Fox');
+      expect(EnemyData.findById('enemy_056')?.name, 'Crimson Wind Fox');
+      expect(EnemyData.findById('enemy_057'), isNull);
+    });
+    test('Eternal Autumn contains 10 enemies', () {
+      final enemies = EnemyData.getEnemiesForRegion('eternal_autumn');
+
+      expect(enemies.length, 10);
+      expect(enemies.first.id, 'enemy_047');
+      expect(enemies.last.id, 'enemy_056');
+
+      final uniqueIds = enemies.map((enemy) => enemy.id).toSet();
+      expect(uniqueIds.length, 10);
     });
 
     test('Unknown Region throws ArgumentError', () {

@@ -70,9 +70,11 @@ class _BattleScreenState extends State<BattleScreen> {
   void initState() {
     super.initState();
 
+    final enemyCount = widget.regionId == 'eternal_autumn' ? 3 : 2;
+
     final enemyTeam = widget.isBoss
         ? _getBossEnemyTeam()
-        : EnemyData.getRandomEnemies(2, regionId: widget.regionId);
+        : EnemyData.getRandomEnemies(enemyCount, regionId: widget.regionId);
 
     _battle = BattleModel(
       playerTeam: List<BattleCreature>.from(widget.playerTeam),

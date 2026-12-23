@@ -1,4 +1,3 @@
-
 import '../models/battle_creature.dart';
 
 class EnemyData {
@@ -451,8 +450,7 @@ class EnemyData {
     BattleCreature(
       id: 'enemy_036',
       name: 'Luminae, Eternal Radiance',
-      imagePath:
-          'assets/images/enemies/luminae_eternal_radiance.png',
+      imagePath: 'assets/images/enemies/luminae_eternal_radiance.png',
       element: 'Light',
       rarity: 'Divine',
       maxHp: 2350,
@@ -590,8 +588,133 @@ class EnemyData {
     ),
   ];
 
+  // ============================================================
+  // ETERNAL AUTUMN
+  // ============================================================
 
-  
+  static const List<BattleCreature> eternalAutumnEnemies = [
+    BattleCreature(
+      id: 'enemy_047',
+      name: 'Maple Fox',
+      imagePath: 'assets/images/enemies/maple_fox.png',
+      element: 'Nature',
+      rarity: 'Common',
+      maxHp: 2000,
+      currentHp: 2000,
+      attack: 235,
+      defense: 100,
+      speed: 88,
+    ),
+    BattleCreature(
+      id: 'enemy_048',
+      name: 'Pumpkin Golem',
+      imagePath: 'assets/images/enemies/pumpkin_golem.png',
+      element: 'Earth',
+      rarity: 'Common',
+      maxHp: 2500,
+      currentHp: 2500,
+      attack: 220,
+      defense: 150,
+      speed: 50,
+    ),
+    BattleCreature(
+      id: 'enemy_049',
+      name: 'Autumn Spirit',
+      imagePath: 'assets/images/enemies/autumn_spirit.png',
+      element: 'Wind',
+      rarity: 'Uncommon',
+      maxHp: 2450,
+      currentHp: 2450,
+      attack: 275,
+      defense: 135,
+      speed: 105,
+    ),
+    BattleCreature(
+      id: 'enemy_050',
+      name: 'Golden Owl',
+      imagePath: 'assets/images/enemies/golden_owl.png',
+      element: 'Light',
+      rarity: 'Uncommon',
+      maxHp: 2300,
+      currentHp: 2300,
+      attack: 290,
+      defense: 125,
+      speed: 112,
+    ),
+    BattleCreature(
+      id: 'enemy_051',
+      name: 'Acorn Knight',
+      imagePath: 'assets/images/enemies/acorn_knight.png',
+      element: 'Earth',
+      rarity: 'Rare',
+      maxHp: 3250,
+      currentHp: 3250,
+      attack: 335,
+      defense: 185,
+      speed: 76,
+    ),
+    BattleCreature(
+      id: 'enemy_052',
+      name: 'Amber Stag',
+      imagePath: 'assets/images/enemies/amber_stag.png',
+      element: 'Nature',
+      rarity: 'Rare',
+      maxHp: 3100,
+      currentHp: 3100,
+      attack: 350,
+      defense: 165,
+      speed: 100,
+    ),
+    BattleCreature(
+      id: 'enemy_053',
+      name: 'Leafblade Lynx',
+      imagePath: 'assets/images/enemies/leafblade_lynx.png',
+      element: 'Wind',
+      rarity: 'Epic',
+      maxHp: 3850,
+      currentHp: 3850,
+      attack: 405,
+      defense: 195,
+      speed: 118,
+    ),
+    BattleCreature(
+      id: 'enemy_054',
+      name: 'Blooming Mushroom',
+      imagePath: 'assets/images/enemies/blooming_mushroom.png',
+      element: 'Nature',
+      rarity: 'Epic',
+      maxHp: 4200,
+      currentHp: 4200,
+      attack: 380,
+      defense: 245,
+      speed: 62,
+    ),
+    BattleCreature(
+      id: 'enemy_055',
+      name: 'Harvest Treant',
+      imagePath: 'assets/images/enemies/harvest_treant.png',
+      element: 'Earth',
+      rarity: 'Legendary',
+      maxHp: 5200,
+      currentHp: 5200,
+      attack: 470,
+      defense: 285,
+      speed: 72,
+    ),
+    BattleCreature(
+      id: 'enemy_056',
+      name: 'Crimson Wind Fox',
+      imagePath: 'assets/images/enemies/crimson_wind_fox.png',
+      element: 'Fire',
+      rarity: 'Legendary',
+      maxHp: 4900,
+      currentHp: 4900,
+      attack: 495,
+      defense: 250,
+      speed: 125,
+    ),
+  ];
+
   // ============================================================
   // REGION HELPERS
   // ============================================================
@@ -613,6 +736,9 @@ class EnemyData {
       case 'the_cursed_hollow':
         return cursedHollowEnemies;
 
+      case 'eternal_autumn':
+        return eternalAutumnEnemies;
+
       default:
         throw ArgumentError('Region tidak dikenal: $regionId');
     }
@@ -625,6 +751,7 @@ class EnemyData {
       ...frozenAbyssEnemies,
       ...abyssalRealmEnemies,
       ...cursedHollowEnemies,
+      ...eternalAutumnEnemies,
     ];
   }
 
@@ -642,9 +769,7 @@ class EnemyData {
     int count, {
     String regionId = 'forest_outskirts',
   }) {
-    final enemies = List<BattleCreature>.from(
-      getEnemiesForRegion(regionId),
-    );
+    final enemies = List<BattleCreature>.from(getEnemiesForRegion(regionId));
 
     enemies.shuffle();
 
@@ -653,4 +778,3 @@ class EnemyData {
     return enemies.take(selectedCount).toList();
   }
 }
-

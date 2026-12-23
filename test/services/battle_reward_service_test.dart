@@ -1,4 +1,3 @@
-
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -45,14 +44,12 @@ void main() {
     });
 
     test('Normal Battle reward uses the correct Region', () {
-      final forestReward =
-          service.generateNormalBattleReward('forest_outskirts');
-      final volcanoReward =
-          service.generateNormalBattleReward('ashen_volcano');
-      final frozenReward =
-          service.generateNormalBattleReward('frozen_abyss');
-      final abyssalReward =
-          service.generateNormalBattleReward('abyssal_realm');
+      final forestReward = service.generateNormalBattleReward(
+        'forest_outskirts',
+      );
+      final volcanoReward = service.generateNormalBattleReward('ashen_volcano');
+      final frozenReward = service.generateNormalBattleReward('frozen_abyss');
+      final abyssalReward = service.generateNormalBattleReward('abyssal_realm');
 
       expect(forestReward.gold, inInclusiveRange(100, 150));
       expect(forestReward.essence, inInclusiveRange(2, 4));
@@ -103,9 +100,7 @@ void main() {
 
     test('Unknown Region Boss First Clear throws ArgumentError', () {
       expect(
-        () => service.generateBossFirstClearReward(
-          regionId: 'unknown_region',
-        ),
+        () => service.generateBossFirstClearReward(regionId: 'unknown_region'),
         throwsArgumentError,
       );
     });
@@ -150,24 +145,20 @@ void main() {
 
     test('Unknown Region Boss Repeat throws ArgumentError', () {
       expect(
-        () => service.generateBossRepeatReward(
-          regionId: 'unknown_region',
-        ),
+        () => service.generateBossRepeatReward(regionId: 'unknown_region'),
         throwsArgumentError,
       );
     });
 
     test('Cursed Hollow Normal reward stays within expected range', () {
       for (var i = 0; i < 100; i++) {
-        final reward =
-            service.generateNormalBattleReward('the_cursed_hollow');
+        final reward = service.generateNormalBattleReward('the_cursed_hollow');
         expect(reward.gold, inInclusiveRange(300, 400));
         expect(reward.essence, inInclusiveRange(7, 10));
       }
     });
 
-    test('Cursed Hollow Boss First Clear gives 5000 Gold and 200 Essence',
-        () {
+    test('Cursed Hollow Boss First Clear gives 5000 Gold and 200 Essence', () {
       final reward = service.generateBossFirstClearReward(
         regionId: 'the_cursed_hollow',
       );
@@ -182,6 +173,45 @@ void main() {
         );
         expect(reward.gold, inInclusiveRange(2000, 2500));
         expect(reward.essence, inInclusiveRange(60, 80));
+      }
+    });
+    // ============================================================
+    // ETERNAL AUTUMN
+    // ============================================================
+
+    test('Eternal Autumn EXP reward is 125', () {
+      expect(service.getRegionExp('eternal_autumn'), 125);
+    });
+
+    test('Eternal Autumn Normal reward stays within expected range', () {
+      for (var i = 0; i < 100; i++) {
+        final reward = service.generateNormalBattleReward('eternal_autumn');
+
+        expect(reward.gold, inInclusiveRange(400, 500));
+        expect(reward.essence, inInclusiveRange(9, 12));
+        expect(reward.exp, 125);
+      }
+    });
+
+    test('Eternal Autumn Boss First Clear gives 6500 Gold and 250 Essence', () {
+      final reward = service.generateBossFirstClearReward(
+        regionId: 'eternal_autumn',
+      );
+
+      expect(reward.gold, 6500);
+      expect(reward.essence, 250);
+      expect(reward.exp, 625);
+    });
+
+    test('Eternal Autumn Boss Repeat reward stays within expected range', () {
+      for (var i = 0; i < 100; i++) {
+        final reward = service.generateBossRepeatReward(
+          regionId: 'eternal_autumn',
+        );
+
+        expect(reward.gold, inInclusiveRange(2500, 3000));
+        expect(reward.essence, inInclusiveRange(80, 100));
+        expect(reward.exp, 625);
       }
     });
   });

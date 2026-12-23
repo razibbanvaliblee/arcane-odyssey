@@ -1,16 +1,16 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:arcane_odyssey/data/region_data.dart';
 
 void main() {
   group('RegionData', () {
-    test('Contains all five regions', () {
-      expect(RegionData.getAll().length, 5);
+    test('Contains all six regions', () {
+      expect(RegionData.getAll().length, 6);
       expect(RegionData.findById('forest_outskirts'), isNotNull);
       expect(RegionData.findById('ashen_volcano'), isNotNull);
       expect(RegionData.findById('frozen_abyss'), isNotNull);
       expect(RegionData.findById('abyssal_realm'), isNotNull);
       expect(RegionData.findById('the_cursed_hollow'), isNotNull);
+      expect(RegionData.findById('eternal_autumn'), isNotNull);
     });
 
     test('Forest Outskirts has correct configuration', () {
@@ -68,13 +68,22 @@ void main() {
       expect(region.difficulty, 'Nightmare');
       expect(region.bossId, 'boss_cursed_001');
       expect(region.bossName, 'The Eternal Reaper');
+      expect(region.nextRegionId, 'eternal_autumn');
+      expect(region.normalEnemyCount, 10);
+      expect(region.winsRequiredForBoss, 10);
+      expect(region.imagePath, 'assets/images/regions/the_cursed_hollow.png');
+    });
+    test('Eternal Autumn has correct configuration', () {
+      final region = RegionData.findById('eternal_autumn')!;
+
+      expect(region.name, 'Eternal Autumn');
+      expect(region.difficulty, 'Nightmare+');
+      expect(region.bossId, 'boss_autumn_001');
+      expect(region.bossName, 'Sylvarion');
       expect(region.nextRegionId, isNull);
       expect(region.normalEnemyCount, 10);
       expect(region.winsRequiredForBoss, 10);
-      expect(
-        region.imagePath,
-        'assets/images/regions/the_cursed_hollow.png',
-      );
+      expect(region.imagePath, 'assets/images/regions/eternal_autumn.png');
     });
 
     test('Unknown Region returns null', () {
@@ -83,9 +92,7 @@ void main() {
 
     test('getAll returns an unmodifiable list', () {
       expect(
-        () => RegionData.getAll().add(
-          RegionData.findById('forest_outskirts')!,
-        ),
+        () => RegionData.getAll().add(RegionData.findById('forest_outskirts')!),
         throwsUnsupportedError,
       );
     });

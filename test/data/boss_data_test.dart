@@ -1,17 +1,17 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:arcane_odyssey/data/boss_data.dart';
 import 'package:arcane_odyssey/models/battle_skill.dart';
 
 void main() {
   group('BossData', () {
-    test('Contains all five regional Bosses', () {
-      expect(BossData.getAll().length, 5);
+    test('Contains all six regional Bosses', () {
+      expect(BossData.getAll().length, 6);
       expect(BossData.findById('boss_forest_001'), isNotNull);
       expect(BossData.findById('boss_volcano_001'), isNotNull);
       expect(BossData.findById('boss_frozen_001'), isNotNull);
       expect(BossData.findById('boss_abyssal_001'), isNotNull);
       expect(BossData.findById('boss_cursed_001'), isNotNull);
+      expect(BossData.findById('boss_autumn_001'), isNotNull);
     });
 
     test('Ancient Treant has correct configuration', () {
@@ -182,8 +182,7 @@ void main() {
       );
 
       final annihilationJudgment = boss.phases[2].skills.firstWhere(
-        (skill) =>
-            skill.id == 'abyssal_overlord_annihilation_judgment',
+        (skill) => skill.id == 'abyssal_overlord_annihilation_judgment',
       );
 
       expect(eternalOblivion.type, SkillType.damage);
@@ -241,13 +240,16 @@ void main() {
       final skillIds = skills.map((skill) => skill.id).toSet();
 
       expect(skillIds.length, 5);
-      expect(skillIds, containsAll([
-        'eternal_reaper_soul_rend',
-        'eternal_reaper_soul_harvest',
-        'eternal_reaper_deathly_chains',
-        'eternal_reaper_reapers_judgment',
-        'eternal_reaper_eternal_oblivion',
-      ]));
+      expect(
+        skillIds,
+        containsAll([
+          'eternal_reaper_soul_rend',
+          'eternal_reaper_soul_harvest',
+          'eternal_reaper_deathly_chains',
+          'eternal_reaper_reapers_judgment',
+          'eternal_reaper_eternal_oblivion',
+        ]),
+      );
     });
 
     test('Eternal Oblivion is only available in Phase 3', () {
@@ -257,18 +259,9 @@ void main() {
       final phase2Ids = boss.phases[1].skills.map((skill) => skill.id);
       final phase3Ids = boss.phases[2].skills.map((skill) => skill.id);
 
-      expect(
-        phase1Ids,
-        isNot(contains('eternal_reaper_eternal_oblivion')),
-      );
-      expect(
-        phase2Ids,
-        isNot(contains('eternal_reaper_eternal_oblivion')),
-      );
-      expect(
-        phase3Ids,
-        contains('eternal_reaper_eternal_oblivion'),
-      );
+      expect(phase1Ids, isNot(contains('eternal_reaper_eternal_oblivion')));
+      expect(phase2Ids, isNot(contains('eternal_reaper_eternal_oblivion')));
+      expect(phase3Ids, contains('eternal_reaper_eternal_oblivion'));
     });
 
     test('The Eternal Reaper has correct skill cooldowns', () {
@@ -278,6 +271,134 @@ void main() {
         for (final skill in phase.skills) {
           expect(skill.cooldown, greaterThan(0));
         }
+      }
+    });
+    // ============================================================
+    // SYLVARION - ETERNAL AUTUMN
+    // ============================================================
+
+    test('Sylvarion has correct configuration', () {
+      final boss = BossData.sylvarion;
+
+      expect(boss.id, 'boss_autumn_001');
+      expect(boss.regionId, 'eternal_autumn');
+      expect(boss.title, 'Guardian of the Eternal Grove');
+      expect(boss.creature.name, 'Sylvarion');
+      expect(boss.creature.element, 'Nature');
+      expect(boss.creature.rarity, 'Boss');
+      expect(boss.creature.maxHp, 14000);
+      expect(boss.creature.currentHp, 14000);
+      expect(boss.creature.attack, 270);
+      expect(boss.creature.defense, 150);
+      expect(boss.creature.speed, 66);
+      expect(boss.phases.length, 3);
+    });
+
+    test('Sylvarion has correct phase progression', () {
+      final boss = BossData.sylvarion;
+
+      expect(boss.getPhaseForHp(14000).name, 'Ancient Guardian');
+      expect(boss.getPhaseForHp(8000).name, 'Wrath of Autumn');
+      expect(boss.getPhaseForHp(3000).name, 'Eternal Overgrowth');
+    });
+
+    test('Sylvarion has correct phase attack multipliers', () {
+      final boss = BossData.sylvarion;
+
+      expect(boss.phases[0].attackMultiplier, 1.0);
+      expect(boss.phases[1].attackMultiplier, 1.3);
+      expect(boss.phases[2].attackMultiplier, 1.7);
+    });
+
+    test('Sylvarion has six unique skills', () {
+      final boss = BossData.sylvarion;
+      final skills = boss.phases.expand((phase) => phase.skills).toList();
+      final skillIds = skills.map((skill) => skill.id).toSet();
+
+      expect(skills.length, 6);
+      expect(skillIds.length, 6);
+    });
+
+    test('Sylvarion has correct Phase 1 skills', () {
+      final boss = BossData.sylvarion;
+
+      final rootSlam = boss.phases[0].skills.firstWhere(
+        (skill) => skill.id == 'sylvarion_root_slam',
+      );
+
+      final naturesBlessing = boss.phases[0].skills.firstWhere(
+        (skill) => skill.id == 'sylvarion_natures_blessing',
+      );
+
+      expect(rootSlam.type, SkillType.damage);
+      expect(rootSlam.target, SkillTarget.singleEnemy);
+      expect(rootSlam.powerMultiplier, 1.8);
+      expect(rootSlam.cooldown, 2);
+
+      expect(naturesBlessing.type, SkillType.heal);
+      expect(naturesBlessing.target, SkillTarget.self);
+      expect(naturesBlessing.powerMultiplier, 0.8);
+      expect(naturesBlessing.cooldown, 3);
+    });
+
+    test('Sylvarion has correct Phase 2 skills', () {
+      final boss = BossData.sylvarion;
+
+      final fallingLeaves = boss.phases[1].skills.firstWhere(
+        (skill) => skill.id == 'sylvarion_falling_leaves',
+      );
+
+      final entanglingRoots = boss.phases[1].skills.firstWhere(
+        (skill) => skill.id == 'sylvarion_entangling_roots',
+      );
+
+      expect(fallingLeaves.type, SkillType.damage);
+      expect(fallingLeaves.target, SkillTarget.allEnemies);
+      expect(fallingLeaves.powerMultiplier, 1.2);
+      expect(fallingLeaves.cooldown, 2);
+
+      expect(entanglingRoots.type, SkillType.damage);
+      expect(entanglingRoots.target, SkillTarget.allEnemies);
+      expect(entanglingRoots.powerMultiplier, 0.9);
+      expect(entanglingRoots.affectedStat, SkillStat.speed);
+      expect(entanglingRoots.statMultiplier, -0.2);
+      expect(entanglingRoots.effectDuration, 2);
+      expect(entanglingRoots.cooldown, 3);
+    });
+
+    test('Sylvarion has correct Phase 3 skills', () {
+      final boss = BossData.sylvarion;
+
+      final worldrootCataclysm = boss.phases[2].skills.firstWhere(
+        (skill) => skill.id == 'sylvarion_worldroot_cataclysm',
+      );
+
+      final lastBloom = boss.phases[2].skills.firstWhere(
+        (skill) => skill.id == 'sylvarion_last_bloom',
+      );
+
+      expect(worldrootCataclysm.type, SkillType.damage);
+      expect(worldrootCataclysm.target, SkillTarget.allEnemies);
+      expect(worldrootCataclysm.powerMultiplier, 1.8);
+      expect(worldrootCataclysm.cooldown, 3);
+
+      expect(lastBloom.type, SkillType.buff);
+      expect(lastBloom.target, SkillTarget.self);
+      expect(lastBloom.affectedStat, SkillStat.defense);
+      expect(lastBloom.statMultiplier, 0.3);
+      expect(lastBloom.effectDuration, 2);
+      expect(lastBloom.cooldown, 4);
+    });
+
+    test('Sylvarion skills have unique IDs and positive cooldowns', () {
+      final boss = BossData.sylvarion;
+      final skills = boss.phases.expand((phase) => phase.skills).toList();
+      final skillIds = skills.map((skill) => skill.id).toSet();
+
+      expect(skillIds.length, skills.length);
+
+      for (final skill in skills) {
+        expect(skill.cooldown, greaterThan(0));
       }
     });
 
@@ -309,6 +430,10 @@ void main() {
       expect(
         BossData.findByRegion('the_cursed_hollow')?.creature.name,
         'The Eternal Reaper',
+      );
+      expect(
+        BossData.findByRegion('eternal_autumn')?.creature.name,
+        'Sylvarion',
       );
 
       expect(BossData.findByRegion('unknown_region'), isNull);

@@ -1,4 +1,3 @@
-
 import '../models/region_model.dart';
 
 class RegionData {
@@ -69,10 +68,25 @@ class RegionData {
       difficulty: 'Nightmare',
       bossId: 'boss_cursed_001',
       bossName: 'The Eternal Reaper',
-      nextRegionId: null,
+      nextRegionId: 'eternal_autumn',
       normalEnemyCount: 10,
       winsRequiredForBoss: 10,
       imagePath: 'assets/images/regions/the_cursed_hollow.png',
+    ),
+    Region(
+      id: 'eternal_autumn',
+      name: 'Eternal Autumn',
+      description:
+          'An enchanted forest trapped in eternal autumn, '
+          'where ancient nature spirits, golden beasts, '
+          'and powerful guardians protect the eternal grove.',
+      difficulty: 'Nightmare+',
+      bossId: 'boss_autumn_001',
+      bossName: 'Sylvarion',
+      nextRegionId: null,
+      normalEnemyCount: 10,
+      winsRequiredForBoss: 10,
+      imagePath: 'assets/images/regions/eternal_autumn.png',
     ),
   ];
 
