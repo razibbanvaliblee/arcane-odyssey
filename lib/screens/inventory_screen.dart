@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../data/item_data.dart';
 import '../data/limited_creature_data.dart';
+import '../data/limited_event_data.dart';
+import '../data/nexus_exchange_data.dart';
 import '../models/item_model.dart';
 import '../models/rarity_model.dart';
 import '../services/game_state_service.dart';
-import '../data/limited_event_data.dart';
-import '../widgets/creature_role_icons.dart';
 import '../services/creature_progression_service.dart';
+import '../widgets/creature_role_icons.dart';
 
 class InventoryScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -25,11 +26,13 @@ class _InventoryScreenState extends State<InventoryScreen> {
   static const Color _panel = Color(0xFF211B38);
   static const Color _gold = Color(0xFFFFD166);
   static const Color _purple = Color(0xFFB388FF);
+  static const Color _nexusColor = Color(0xFF80DEEA);
 
   List<Creature> get _allCreatures => [
     ...ItemData.creatures,
     ...LimitedCreatureData.creatures.map((item) => item.creature),
     ...LimitedEventData.allEventCreatures,
+    ...NexusExchangeData.rewards.map((item) => item.creature),
   ];
 
   bool _isLimited(String creatureId) {
@@ -39,6 +42,12 @@ class _InventoryScreenState extends State<InventoryScreen> {
         LimitedEventData.allEventCreatures.any(
           (creature) => creature.id == creatureId,
         );
+  }
+
+  bool _isNexusExclusive(String creatureId) {
+    return NexusExchangeData.rewards.any(
+      (item) => item.creature.id == creatureId,
+    );
   }
 
   Color _rarityColor(Rarity rarity) {
@@ -195,12 +204,9 @@ class _InventoryScreenState extends State<InventoryScreen> {
               ),
             ],
           ),
-
           const SizedBox(height: 18),
-
           _buildSectionLabel('COLLECTION STATUS'),
           const SizedBox(height: 9),
-
           _InventoryStatCard(
             icon: Icons.pets,
             label: 'Total Creatures',
@@ -214,9 +220,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
             value: uniqueOwned.toString(),
             accentColor: _purple,
           ),
-
           const SizedBox(height: 20),
-
           Row(
             children: [
               const Icon(Icons.filter_list_rounded, color: _gold, size: 15),
@@ -224,9 +228,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
               _buildSectionLabel('FILTER BY RARITY'),
             ],
           ),
-
           const SizedBox(height: 10),
-
           Expanded(
             child: Scrollbar(
               thumbVisibility: true,
@@ -424,9 +426,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
               ),
             ],
           ),
-
           const SizedBox(height: 13),
-
           Expanded(
             child: creatures.isEmpty
                 ? _buildEmptyState(totalUnique == 0)
@@ -442,18 +442,19 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     itemCount: creatures.length,
                     itemBuilder: (context, index) {
                       final creature = creatures[index];
-
                       final count = collection[creature.id] ?? 0;
                       final level = creatureLevels[creature.id] ?? 1;
                       final exp = creatureExp[creature.id] ?? 0;
 
                       final isLimited = _isLimited(creature.id);
+                      final isNexusExclusive = _isNexusExclusive(creature.id);
 
                       return _CreatureInventoryCard(
                         creature: creature,
                         count: count,
                         rarityColor: _rarityColor(creature.rarity),
                         isLimited: isLimited,
+                        isNexusExclusive: isNexusExclusive,
                         level: level,
                         exp: exp,
                         onTap: () {
@@ -462,6 +463,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                             creature,
                             count,
                             isLimited,
+                            isNexusExclusive,
                             level,
                             exp,
                           );
@@ -535,6 +537,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
     Creature creature,
     int count,
     bool isLimited,
+    bool isNexusExclusive,
     int level,
     int exp,
   ) {
@@ -572,7 +575,6 @@ class _InventoryScreenState extends State<InventoryScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-
                     if (isLandscape)
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
@@ -585,6 +587,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                               count,
                               rarityColor,
                               isLimited,
+                              isNexusExclusive,
                               level,
                               exp,
                             ),
@@ -604,6 +607,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                         count,
                         rarityColor,
                         isLimited,
+                        isNexusExclusive,
                         level,
                         exp,
                       ),
@@ -658,6 +662,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
     int count,
     Color rarityColor,
     bool isLimited,
+    bool isNexusExclusive,
     int level,
     int exp,
   ) {
@@ -677,9 +682,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
             letterSpacing: 0.3,
           ),
         ),
-
         const SizedBox(height: 10),
-
         Wrap(
           alignment: WrapAlignment.center,
           spacing: 7,
@@ -689,14 +692,16 @@ class _InventoryScreenState extends State<InventoryScreen> {
               creature.rarity.displayName.toUpperCase(),
               rarityColor,
             ),
-            if (isLimited) _detailBadge('LIMITED', _purple),
+            if (isNexusExclusive)
+              _detailBadge('SHATTERED NEXUS', _nexusColor)
+            else if (isLimited)
+              _detailBadge('LIMITED', _purple),
             CreatureRoleIcons(
               primaryRole: creature.primaryRole,
               secondaryRole: creature.secondaryRole,
             ),
           ],
         ),
-
         const SizedBox(height: 15),
         Container(
           width: double.infinity,
@@ -751,7 +756,6 @@ class _InventoryScreenState extends State<InventoryScreen> {
             ],
           ),
         ),
-
         const SizedBox(height: 13),
         Container(
           width: double.infinity,
@@ -771,9 +775,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
             ),
           ),
         ),
-
         const SizedBox(height: 13),
-
         Row(
           children: [
             Expanded(
@@ -831,10 +833,12 @@ class _InventoryScreenState extends State<InventoryScreen> {
 // ============================================================
 
 class _CreatureInventoryCard extends StatelessWidget {
+  static const Color _nexusColor = Color(0xFF80DEEA);
   final Creature creature;
   final int count;
   final Color rarityColor;
   final bool isLimited;
+  final bool isNexusExclusive;
   final VoidCallback onTap;
   final int level;
   final int exp;
@@ -844,6 +848,7 @@ class _CreatureInventoryCard extends StatelessWidget {
     required this.count,
     required this.rarityColor,
     required this.isLimited,
+    required this.isNexusExclusive,
     required this.onTap,
     required this.level,
     required this.exp,
@@ -882,7 +887,6 @@ class _CreatureInventoryCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // CREATURE IMAGE
               Expanded(
                 child: Stack(
                   fit: StackFit.expand,
@@ -901,7 +905,6 @@ class _CreatureInventoryCard extends StatelessWidget {
                         );
                       },
                     ),
-
                     const DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
@@ -916,14 +919,18 @@ class _CreatureInventoryCard extends StatelessWidget {
                         ),
                       ),
                     ),
-
-                    if (isLimited)
+                    if (isNexusExclusive)
+                      Positioned(
+                        top: 6,
+                        left: 6,
+                        child: _cardBadge('NEXUS', _nexusColor),
+                      )
+                    else if (isLimited)
                       Positioned(
                         top: 6,
                         left: 6,
                         child: _cardBadge('LIMITED', const Color(0xFF7B2CBF)),
                       ),
-
                     Positioned(
                       bottom: 7,
                       left: 7,
@@ -932,7 +939,6 @@ class _CreatureInventoryCard extends StatelessWidget {
                         secondaryRole: creature.secondaryRole,
                       ),
                     ),
-
                     Positioned(
                       top: 6,
                       right: 6,
@@ -958,7 +964,6 @@ class _CreatureInventoryCard extends StatelessWidget {
                         ),
                       ),
                     ),
-
                     Positioned(
                       bottom: 7,
                       right: 7,
@@ -978,8 +983,6 @@ class _CreatureInventoryCard extends StatelessWidget {
                   ],
                 ),
               ),
-
-              // CREATURE INFORMATION
               Container(
                 padding: const EdgeInsets.fromLTRB(9, 8, 9, 9),
                 decoration: const BoxDecoration(
@@ -993,7 +996,6 @@ class _CreatureInventoryCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // NAME
                     Text(
                       creature.name,
                       maxLines: 1,
@@ -1004,10 +1006,7 @@ class _CreatureInventoryCard extends StatelessWidget {
                         fontSize: 11,
                       ),
                     ),
-
                     const SizedBox(height: 4),
-
-                    // RARITY
                     Row(
                       children: [
                         Container(
@@ -1033,10 +1032,7 @@ class _CreatureInventoryCard extends StatelessWidget {
                         ),
                       ],
                     ),
-
                     const SizedBox(height: 6),
-
-                    // ELEMENT AND POWER
                     Row(
                       children: [
                         const Icon(
@@ -1066,10 +1062,7 @@ class _CreatureInventoryCard extends StatelessWidget {
                         ),
                       ],
                     ),
-
                     const SizedBox(height: 7),
-
-                    // LEVEL AND EXP
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -1090,10 +1083,7 @@ class _CreatureInventoryCard extends StatelessWidget {
                         ),
                       ],
                     ),
-
                     const SizedBox(height: 4),
-
-                    // EXP PROGRESS BAR
                     ClipRRect(
                       borderRadius: BorderRadius.circular(5),
                       child: LinearProgressIndicator(
@@ -1126,7 +1116,7 @@ class _CreatureInventoryCard extends StatelessWidget {
       child: Text(
         label,
         style: const TextStyle(
-          color: Colors.white,
+          color: Color(0xFF171329),
           fontSize: 8,
           fontWeight: FontWeight.bold,
           letterSpacing: 0.5,

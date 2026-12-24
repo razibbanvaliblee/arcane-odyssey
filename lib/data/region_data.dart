@@ -83,10 +83,25 @@ class RegionData {
       difficulty: 'Nightmare+',
       bossId: 'boss_autumn_001',
       bossName: 'Sylvarion',
-      nextRegionId: null,
+      nextRegionId: 'shattered_nexus',
       normalEnemyCount: 10,
       winsRequiredForBoss: 10,
       imagePath: 'assets/images/regions/eternal_autumn.png',
+    ),
+    Region(
+      id: 'shattered_nexus',
+      name: 'Shattered Nexus',
+      description:
+          'A fractured ancient dimension filled with floating '
+          'islands, shattered ruins, and powerful creatures '
+          'born from unstable space and time.',
+      difficulty: 'Transcendent',
+      bossId: 'boss_nexus_001',
+      bossName: 'Nexarion',
+      nextRegionId: null,
+      normalEnemyCount: 10,
+      winsRequiredForBoss: 10,
+      imagePath: 'assets/images/regions/shattered_nexus.png',
     ),
   ];
 

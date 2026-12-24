@@ -4,14 +4,15 @@ import 'package:arcane_odyssey/models/battle_skill.dart';
 
 void main() {
   group('BossData', () {
-    test('Contains all six regional Bosses', () {
-      expect(BossData.getAll().length, 6);
+    test('Contains all seven regional Bosses', () {
+      expect(BossData.getAll().length, 7);
       expect(BossData.findById('boss_forest_001'), isNotNull);
       expect(BossData.findById('boss_volcano_001'), isNotNull);
       expect(BossData.findById('boss_frozen_001'), isNotNull);
       expect(BossData.findById('boss_abyssal_001'), isNotNull);
       expect(BossData.findById('boss_cursed_001'), isNotNull);
       expect(BossData.findById('boss_autumn_001'), isNotNull);
+      expect(BossData.findById('boss_nexus_001'), isNotNull);
     });
 
     test('Ancient Treant has correct configuration', () {
@@ -401,7 +402,80 @@ void main() {
         expect(skill.cooldown, greaterThan(0));
       }
     });
+    // ============================================================
+    // NEXARION - SHATTERED NEXUS
+    // ============================================================
 
+    test('Nexarion has correct configuration', () {
+      final boss = BossData.nexarion;
+
+      expect(boss.id, 'boss_nexus_001');
+      expect(boss.regionId, 'shattered_nexus');
+      expect(boss.title, 'The Fractured God');
+      expect(boss.creature.name, 'Nexarion');
+      expect(boss.creature.element, 'Dark');
+      expect(boss.creature.rarity, 'Boss');
+      expect(boss.creature.maxHp, 50000);
+      expect(boss.creature.currentHp, 50000);
+      expect(boss.creature.attack, 850);
+      expect(boss.creature.defense, 450);
+      expect(boss.creature.speed, 115);
+      expect(boss.phases.length, 1);
+    });
+
+    test('Nexarion has correct single phase', () {
+      final boss = BossData.nexarion;
+
+      expect(boss.phases[0].phaseNumber, 1);
+      expect(boss.phases[0].name, 'Fractured God');
+      expect(boss.phases[0].hpThreshold, 1.0);
+      expect(boss.phases[0].attackMultiplier, 1.0);
+
+      expect(boss.getPhaseForHp(50000).name, 'Fractured God');
+      expect(boss.getPhaseForHp(25000).name, 'Fractured God');
+      expect(boss.getPhaseForHp(1000).name, 'Fractured God');
+    });
+
+    test('Nexarion has two correct skills', () {
+      final boss = BossData.nexarion;
+      final skills = boss.phases[0].skills;
+
+      expect(skills.length, 2);
+
+      final fracturedStrike = skills.firstWhere(
+        (skill) => skill.id == 'nexarion_fractured_strike',
+      );
+
+      expect(fracturedStrike.name, 'Fractured Strike');
+      expect(fracturedStrike.type, SkillType.damage);
+      expect(fracturedStrike.target, SkillTarget.singleEnemy);
+      expect(fracturedStrike.powerMultiplier, 1.8);
+      expect(fracturedStrike.cooldown, 2);
+
+      final realityCollapse = skills.firstWhere(
+        (skill) => skill.id == 'nexarion_reality_collapse',
+      );
+
+      expect(realityCollapse.name, 'Reality Collapse');
+      expect(realityCollapse.type, SkillType.damage);
+      expect(realityCollapse.target, SkillTarget.allEnemies);
+      expect(realityCollapse.powerMultiplier, 1.3);
+      expect(realityCollapse.cooldown, 3);
+    });
+
+    test('Nexarion skills have unique IDs and positive cooldowns', () {
+      final skills = BossData.nexarion.phases
+          .expand((phase) => phase.skills)
+          .toList();
+
+      final skillIds = skills.map((skill) => skill.id).toSet();
+
+      expect(skillIds.length, skills.length);
+
+      for (final skill in skills) {
+        expect(skill.cooldown, greaterThan(0));
+      }
+    });
     // ============================================================
     // LOOKUP
     // ============================================================
@@ -434,6 +508,10 @@ void main() {
       expect(
         BossData.findByRegion('eternal_autumn')?.creature.name,
         'Sylvarion',
+      );
+      expect(
+        BossData.findByRegion('shattered_nexus')?.creature.name,
+        'Nexarion',
       );
 
       expect(BossData.findByRegion('unknown_region'), isNull);

@@ -24,6 +24,9 @@ class Player {
   final Map<String, int> eventTokens;
   final Map<String, int> eventSummons;
 
+  // Shattered Nexus progression.
+  final int nexusTokens;
+
   // Boss Raid progression.
   final int highestBossRaidLevelCleared;
 
@@ -46,6 +49,7 @@ class Player {
     this.eventTickets = 0,
     this.eventTokens = const {},
     this.eventSummons = const {},
+    this.nexusTokens = 0,
     this.highestBossRaidLevelCleared = 0,
   });
 
@@ -68,6 +72,7 @@ class Player {
     int? eventTickets,
     Map<String, int>? eventTokens,
     Map<String, int>? eventSummons,
+    int? nexusTokens,
     int? highestBossRaidLevelCleared,
   }) {
     return Player(
@@ -89,6 +94,7 @@ class Player {
       eventTickets: eventTickets ?? this.eventTickets,
       eventTokens: eventTokens ?? this.eventTokens,
       eventSummons: eventSummons ?? this.eventSummons,
+      nexusTokens: nexusTokens ?? this.nexusTokens,
       highestBossRaidLevelCleared:
           highestBossRaidLevelCleared ?? this.highestBossRaidLevelCleared,
     );
@@ -114,6 +120,7 @@ class Player {
       'eventTickets': eventTickets,
       'eventTokens': eventTokens,
       'eventSummons': eventSummons,
+      'nexusTokens': nexusTokens,
       'highestBossRaidLevelCleared': highestBossRaidLevelCleared,
     };
   }
@@ -148,6 +155,7 @@ class Player {
       eventTickets: (json['eventTickets'] as num?)?.toInt() ?? 0,
       eventTokens: _parseIntMap(json['eventTokens']),
       eventSummons: _parseIntMap(json['eventSummons']),
+      nexusTokens: (json['nexusTokens'] as num?)?.toInt() ?? 0,
       highestBossRaidLevelCleared:
           (json['highestBossRaidLevelCleared'] as num?)?.toInt() ?? 0,
     );

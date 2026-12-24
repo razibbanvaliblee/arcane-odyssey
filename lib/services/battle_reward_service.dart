@@ -4,11 +4,13 @@ class BattleReward {
   final int gold;
   final int essence;
   final int exp;
+  final int nexusTokens;
 
   const BattleReward({
     required this.gold,
     required this.essence,
     required this.exp,
+    this.nexusTokens = 0,
   });
 }
 
@@ -32,12 +34,13 @@ class BattleRewardService {
         return 100;
       case 'eternal_autumn':
         return 125;
+      case 'shattered_nexus':
+        return 150;
       default:
         throw ArgumentError('Region tidak dikenal: $regionId');
     }
   }
 
-  /// Random reward Normal Battle Forest Outskirts.
   BattleReward generateForestOutskirtsReward() {
     return BattleReward(
       gold: 100 + _random.nextInt(51),
@@ -46,7 +49,6 @@ class BattleRewardService {
     );
   }
 
-  /// Random reward Normal Battle Ashen Volcano.
   BattleReward generateAshenVolcanoReward() {
     return BattleReward(
       gold: 150 + _random.nextInt(51),
@@ -55,7 +57,6 @@ class BattleRewardService {
     );
   }
 
-  /// Random reward Normal Battle Frozen Abyss.
   BattleReward generateFrozenAbyssReward() {
     return BattleReward(
       gold: 200 + _random.nextInt(51),
@@ -64,7 +65,6 @@ class BattleRewardService {
     );
   }
 
-  /// Random reward Normal Battle Abyssal Realm.
   BattleReward generateAbyssalRealmReward() {
     return BattleReward(
       gold: 250 + _random.nextInt(101),
@@ -73,7 +73,6 @@ class BattleRewardService {
     );
   }
 
-  /// Random reward Normal Battle The Cursed Hollow.
   BattleReward generateCursedHollowReward() {
     return BattleReward(
       gold: 300 + _random.nextInt(101),
@@ -82,12 +81,21 @@ class BattleRewardService {
     );
   }
 
-  /// Random reward Normal Battle Eternal Autumn.
   BattleReward generateEternalAutumnReward() {
     return BattleReward(
       gold: 400 + _random.nextInt(101),
       essence: 9 + _random.nextInt(4),
       exp: 125,
+    );
+  }
+
+  /// Reward Normal Battle Shattered Nexus.
+  BattleReward generateShatteredNexusReward() {
+    return BattleReward(
+      gold: 500 + _random.nextInt(151),
+      essence: 12 + _random.nextInt(5),
+      exp: 150,
+      nexusTokens: 10 + _random.nextInt(11),
     );
   }
 
@@ -106,6 +114,8 @@ class BattleRewardService {
         return generateCursedHollowReward();
       case 'eternal_autumn':
         return generateEternalAutumnReward();
+      case 'shattered_nexus':
+        return generateShatteredNexusReward();
       default:
         throw ArgumentError('Region tidak dikenal: $regionId');
     }
@@ -128,6 +138,13 @@ class BattleRewardService {
         return const BattleReward(gold: 5000, essence: 200, exp: 500);
       case 'eternal_autumn':
         return const BattleReward(gold: 6500, essence: 250, exp: 625);
+      case 'shattered_nexus':
+        return const BattleReward(
+          gold: 10000,
+          essence: 350,
+          exp: 750,
+          nexusTokens: 500,
+        );
       default:
         throw ArgumentError('Region tidak dikenal: $regionId');
     }
@@ -173,6 +190,13 @@ class BattleRewardService {
           gold: 2500 + _random.nextInt(501),
           essence: 80 + _random.nextInt(21),
           exp: 625,
+        );
+      case 'shattered_nexus':
+        return BattleReward(
+          gold: 4000 + _random.nextInt(1001),
+          essence: 120 + _random.nextInt(31),
+          exp: 750,
+          nexusTokens: 100 + _random.nextInt(101),
         );
       default:
         throw ArgumentError('Region tidak dikenal: $regionId');

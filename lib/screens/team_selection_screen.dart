@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../data/item_data.dart';
+import '../data/limited_creature_data.dart';
+import '../data/limited_event_data.dart';
+import '../data/nexus_exchange_data.dart';
 import '../models/battle_creature.dart';
 import '../models/item_model.dart';
 import '../models/rarity_model.dart';
 import '../services/game_state_service.dart';
-import '../data/limited_creature_data.dart';
-import '../data/limited_event_data.dart';
 import '../widgets/creature_role_icons.dart';
 
 class TeamSelectionScreen extends StatefulWidget {
@@ -32,15 +33,12 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
   void initState() {
     super.initState();
 
-    // Ambil creature yang masih dimiliki pemain.
     final ownedIds = _getOwnedCreatures()
         .map((creature) => creature.id)
         .toSet();
 
-    // Muat lineup yang tersimpan.
     final savedLineup = widget.gameState.player.savedLineup;
 
-    // Hanya pilih creature yang masih dimiliki.
     _selectedIds.addAll(
       savedLineup.where((id) => ownedIds.contains(id)).take(maxTeamSize),
     );
@@ -70,11 +68,13 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
   List<Creature> _getOwnedCreatures() {
     final collection = widget.gameState.player.creatureCollection;
 
-    // Gabungkan creature reguler, Limited Shop, dan semua Limited Event.
+    // Gabungkan creature reguler, Limited Shop,
+    // Limited Event, dan Shattered Nexus Exchange.
     final allCreatures = [
       ...ItemData.creatures,
       ...LimitedCreatureData.creatures.map((limited) => limited.creature),
       ...LimitedEventData.allEventCreatures,
+      ...NexusExchangeData.rewards.map((reward) => reward.creature),
     ];
 
     final creatures = allCreatures
@@ -128,7 +128,6 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
       return BattleCreature.fromCreature(creature, level: level);
     }).toList();
 
-    // Simpan lineup sebelum masuk Battle.
     await widget.gameState.saveLineup(selectedIds);
 
     if (!mounted) return;
@@ -148,6 +147,7 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
     final rarityColor = creature == null
         ? Colors.white24
         : _rarityColor(creature.rarity);
+
     final level = creature == null
         ? 1
         : widget.gameState.player.creatureLevels[creature.id] ?? 1;
@@ -423,8 +423,6 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
             style: const TextStyle(color: Colors.white60, fontSize: 11),
           ),
           const SizedBox(height: 8),
-
-          // Area slot dapat digulir jika ruang layar terbatas.
           Expanded(
             child: GridView.builder(
               padding: const EdgeInsets.only(bottom: 4),
@@ -441,7 +439,6 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
               },
             ),
           ),
-
           const SizedBox(height: 8),
           SizedBox(
             width: double.infinity,

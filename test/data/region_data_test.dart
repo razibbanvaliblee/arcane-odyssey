@@ -3,14 +3,15 @@ import 'package:arcane_odyssey/data/region_data.dart';
 
 void main() {
   group('RegionData', () {
-    test('Contains all six regions', () {
-      expect(RegionData.getAll().length, 6);
+    test('Contains all seven regions', () {
+      expect(RegionData.getAll().length, 7);
       expect(RegionData.findById('forest_outskirts'), isNotNull);
       expect(RegionData.findById('ashen_volcano'), isNotNull);
       expect(RegionData.findById('frozen_abyss'), isNotNull);
       expect(RegionData.findById('abyssal_realm'), isNotNull);
       expect(RegionData.findById('the_cursed_hollow'), isNotNull);
       expect(RegionData.findById('eternal_autumn'), isNotNull);
+      expect(RegionData.findById('shattered_nexus'), isNotNull);
     });
 
     test('Forest Outskirts has correct configuration', () {
@@ -80,7 +81,7 @@ void main() {
       expect(region.difficulty, 'Nightmare+');
       expect(region.bossId, 'boss_autumn_001');
       expect(region.bossName, 'Sylvarion');
-      expect(region.nextRegionId, isNull);
+      expect(region.nextRegionId, 'shattered_nexus');
       expect(region.normalEnemyCount, 10);
       expect(region.winsRequiredForBoss, 10);
       expect(region.imagePath, 'assets/images/regions/eternal_autumn.png');
@@ -95,6 +96,18 @@ void main() {
         () => RegionData.getAll().add(RegionData.findById('forest_outskirts')!),
         throwsUnsupportedError,
       );
+    });
+    test('Shattered Nexus has correct configuration', () {
+      final region = RegionData.findById('shattered_nexus')!;
+
+      expect(region.name, 'Shattered Nexus');
+      expect(region.difficulty, 'Transcendent');
+      expect(region.bossId, 'boss_nexus_001');
+      expect(region.bossName, 'Nexarion');
+      expect(region.nextRegionId, isNull);
+      expect(region.normalEnemyCount, 10);
+      expect(region.winsRequiredForBoss, 10);
+      expect(region.imagePath, 'assets/images/regions/shattered_nexus.png');
     });
   });
 }

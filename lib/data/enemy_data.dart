@@ -714,7 +714,132 @@ class EnemyData {
       speed: 125,
     ),
   ];
+  // ============================================================
+  // REGION 7 - SHATTERED NEXUS
+  // ============================================================
 
+  static final List<BattleCreature> shatteredNexusEnemies = [
+    BattleCreature(
+      id: 'enemy_057',
+      name: 'Shardling',
+      imagePath: 'assets/images/enemies/shardling.png',
+      element: 'Earth',
+      rarity: 'Common',
+      maxHp: 2800,
+      currentHp: 2800,
+      attack: 270,
+      defense: 120,
+      speed: 75,
+    ),
+    BattleCreature(
+      id: 'enemy_058',
+      name: 'Voidglass Stalker',
+      imagePath: 'assets/images/enemies/voidglass_stalker.png',
+      element: 'Dark',
+      rarity: 'Common',
+      maxHp: 2600,
+      currentHp: 2600,
+      attack: 295,
+      defense: 105,
+      speed: 110,
+    ),
+    BattleCreature(
+      id: 'enemy_059',
+      name: 'Prismfang',
+      imagePath: 'assets/images/enemies/prismfang.png',
+      element: 'Lightning',
+      rarity: 'Uncommon',
+      maxHp: 3300,
+      currentHp: 3300,
+      attack: 335,
+      defense: 140,
+      speed: 115,
+    ),
+    BattleCreature(
+      id: 'enemy_060',
+      name: 'Nexus Wraith',
+      imagePath: 'assets/images/enemies/nexus_wraith.png',
+      element: 'Dark',
+      rarity: 'Uncommon',
+      maxHp: 3100,
+      currentHp: 3100,
+      attack: 350,
+      defense: 125,
+      speed: 120,
+    ),
+    BattleCreature(
+      id: 'enemy_061',
+      name: 'Crystalis Guardian',
+      imagePath: 'assets/images/enemies/crystalis_guardian.png',
+      element: 'Earth',
+      rarity: 'Rare',
+      maxHp: 4300,
+      currentHp: 4300,
+      attack: 370,
+      defense: 230,
+      speed: 65,
+    ),
+    BattleCreature(
+      id: 'enemy_062',
+      name: 'Riftwing Harpy',
+      imagePath: 'assets/images/enemies/riftwing_harpy.png',
+      element: 'Wind',
+      rarity: 'Rare',
+      maxHp: 3900,
+      currentHp: 3900,
+      attack: 410,
+      defense: 175,
+      speed: 130,
+    ),
+    BattleCreature(
+      id: 'enemy_063',
+      name: 'Astral Shard Serpent',
+      imagePath: 'assets/images/enemies/astral_shard_serpent.png',
+      element: 'Light',
+      rarity: 'Epic',
+      maxHp: 5000,
+      currentHp: 5000,
+      attack: 465,
+      defense: 220,
+      speed: 115,
+    ),
+    BattleCreature(
+      id: 'enemy_064',
+      name: 'Chaosbound Knight',
+      imagePath: 'assets/images/enemies/chaosbound_knight.png',
+      element: 'Dark',
+      rarity: 'Epic',
+      maxHp: 5500,
+      currentHp: 5500,
+      attack: 440,
+      defense: 275,
+      speed: 80,
+    ),
+    BattleCreature(
+      id: 'enemy_065',
+      name: 'Prismatic Phoenix',
+      imagePath: 'assets/images/enemies/prismatic_phoenix.png',
+      element: 'Fire',
+      rarity: 'Legendary',
+      maxHp: 6500,
+      currentHp: 6500,
+      attack: 540,
+      defense: 260,
+      speed: 135,
+    ),
+    BattleCreature(
+      id: 'enemy_066',
+      name: 'Reality Devourer',
+      imagePath: 'assets/images/enemies/reality_devourer.png',
+      element: 'Dark',
+      rarity: 'Mythical',
+      maxHp: 8000,
+      currentHp: 8000,
+      attack: 620,
+      defense: 320,
+      speed: 105,
+    ),
+  ];
   // ============================================================
   // REGION HELPERS
   // ============================================================
@@ -739,6 +864,9 @@ class EnemyData {
       case 'eternal_autumn':
         return eternalAutumnEnemies;
 
+      case 'shattered_nexus':
+        return shatteredNexusEnemies;
+
       default:
         throw ArgumentError('Region tidak dikenal: $regionId');
     }
@@ -752,6 +880,7 @@ class EnemyData {
       ...abyssalRealmEnemies,
       ...cursedHollowEnemies,
       ...eternalAutumnEnemies,
+      ...shatteredNexusEnemies,
     ];
   }
 

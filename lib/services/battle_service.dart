@@ -245,16 +245,18 @@ class BattleService {
       battle: battle,
     );
 
-    final newDefender = defender.copyWith(
-      currentHp: (defender.currentHp - damage).clamp(0, defender.maxHp),
-      isDefending: false,
+    final damageResult = _applyDamageWithShield(
+      battle: battle,
+      targetId: defenderId,
+      damage: damage,
     );
 
-    final updatedBattle = _replaceCreature(battle, newDefender);
+    final updatedBattle = damageResult.battle;
 
     return _updateStatus(
       updatedBattle,
-      '${attacker.name} menyerang ${defender.name} sebesar $damage damage!',
+      '${attacker.name} menyerang ${defender.name} sebesar '
+      '$damage damage!',
     );
   }
 
@@ -334,7 +336,13 @@ class BattleService {
         return false;
       }
     }
+    if (skill.shieldMaxHpRatio < 0 || skill.shieldMaxHpRatio > 1) {
+      return false;
+    }
 
+    if (skill.shieldMaxHpRatio > 0 && skill.shieldDuration <= 0) {
+      return false;
+    }
     // Damage skill masih boleh menggunakan legacy debuff.
     if (skill.type == SkillType.damage && skill.affectedStat != null) {
       if (skill.statMultiplier == 0 || skill.effectDuration <= 0) {
@@ -516,23 +524,24 @@ class BattleService {
           requiredMarkId: skill.requiredMarkId,
         );
 
-        final actualDamage = damage.clamp(0, currentTarget.currentHp).toInt();
-
-        currentTarget = currentTarget.copyWith(
-          currentHp: (currentTarget.currentHp - damage).clamp(
-            0,
-            currentTarget.maxHp,
-          ),
-          isDefending: false,
+        final damageResult = _applyDamageWithShield(
+          battle: updatedBattle,
+          targetId: currentTarget.id,
+          damage: damage,
         );
 
-        updatedBattle = _replaceCreature(updatedBattle, currentTarget);
+        updatedBattle = damageResult.battle;
 
-        totalDamageDealt += actualDamage;
+        currentTarget =
+            _findCreature(updatedBattle, currentTarget.id) ?? currentTarget;
+
+        totalDamageDealt += damageResult.hpDamage;
 
         logs.add(
           '${currentAttacker.name} menggunakan ${skill.name} kepada '
-          '${currentTarget.name}, menghasilkan $actualDamage damage!',
+          '${currentTarget.name}, menghasilkan $damage damage '
+          '(HP berkurang ${damageResult.hpDamage}, '
+          'Shield menyerap ${damageResult.absorbed})!',
         );
       }
 
@@ -728,7 +737,52 @@ class BattleService {
           'pengurangan damage $percentage%!',
         );
       }
+      // SHIELD
+      if (skill.shieldMaxHpRatio > 0 && currentTarget.isAlive) {
+        final shieldAmount = (currentTarget.maxHp * skill.shieldMaxHpRatio)
+            .round();
 
+        if (shieldAmount > 0) {
+          final shieldTargetId = currentTarget.id;
+
+          currentTarget = currentTarget.copyWith(shieldHp: shieldAmount);
+
+          updatedBattle = _replaceCreature(updatedBattle, currentTarget);
+
+          // Satu target hanya memiliki satu Shield aktif.
+          final remainingEffects = updatedBattle.statusEffects
+              .where(
+                (effect) =>
+                    effect.targetCreatureId != shieldTargetId ||
+                    effect.effectType != BattleEffectType.shield,
+              )
+              .toList();
+
+          updatedBattle = updatedBattle.copyWith(
+            statusEffects: remainingEffects,
+          );
+
+          final shieldEffect = BattleStatusEffect(
+            id: '${skill.id}_${shieldTargetId}_shield',
+            targetCreatureId: shieldTargetId,
+            sourceCreatureId: attackerId,
+            skillName: skill.name,
+            effectType: BattleEffectType.shield,
+            type: SkillType.buff,
+            remainingTurns: skill.shieldDuration,
+          );
+
+          updatedBattle = _addOrRefreshEffect(
+            battle: updatedBattle,
+            effect: shieldEffect,
+          );
+
+          logs.add(
+            '${currentTarget.name} mendapatkan Shield $shieldAmount '
+            'selama ${skill.shieldDuration} giliran!',
+          );
+        }
+      }
       // REMOVE DEBUFF
       if (skill.removeDebuffCount > 0) {
         final beforeCount = updatedBattle.statusEffects
@@ -904,6 +958,47 @@ class BattleService {
     );
   }
 
+  static ({BattleModel battle, int hpDamage, int absorbed})
+  _applyDamageWithShield({
+    required BattleModel battle,
+    required String targetId,
+    required int damage,
+  }) {
+    final target = _findCreature(battle, targetId);
+
+    if (target == null || !target.isAlive || damage <= 0) {
+      return (battle: battle, hpDamage: 0, absorbed: 0);
+    }
+
+    final absorbed = damage.clamp(0, target.shieldHp).toInt();
+    final remainingDamage = damage - absorbed;
+
+    final hpDamage = remainingDamage.clamp(0, target.currentHp).toInt();
+
+    final updatedTarget = target.copyWith(
+      currentHp: target.currentHp - hpDamage,
+      shieldHp: target.shieldHp - absorbed,
+      isDefending: false,
+    );
+
+    var updatedBattle = _replaceCreature(battle, updatedTarget);
+
+    // Hapus efek Shield ketika kapasitasnya habis.
+    if (updatedTarget.shieldHp <= 0 && absorbed > 0) {
+      updatedBattle = updatedBattle.copyWith(
+        statusEffects: updatedBattle.statusEffects
+            .where(
+              (effect) =>
+                  effect.targetCreatureId != targetId ||
+                  effect.effectType != BattleEffectType.shield,
+            )
+            .toList(),
+      );
+    }
+
+    return (battle: updatedBattle, hpDamage: hpDamage, absorbed: absorbed);
+  }
+
   /// Memasang atau memperbarui status effect.
   /// Efek dengan jenis dan key yang sama pada target yang sama
   /// akan diperbarui, bukan ditumpuk.
@@ -964,6 +1059,7 @@ class BattleService {
     required String creatureId,
   }) {
     final updatedEffects = <BattleStatusEffect>[];
+    final expiredShieldTargets = <String>{};
 
     for (final effect in battle.statusEffects) {
       if (effect.targetCreatureId != creatureId) {
@@ -975,10 +1071,35 @@ class BattleService {
 
       if (remaining > 0) {
         updatedEffects.add(effect.copyWith(remainingTurns: remaining));
+      } else if (effect.effectType == BattleEffectType.shield) {
+        expiredShieldTargets.add(effect.targetCreatureId);
       }
     }
 
-    return battle.copyWith(statusEffects: updatedEffects);
+    var updatedBattle = battle.copyWith(statusEffects: updatedEffects);
+
+    // Bersihkan kapasitas Shield setelah durasinya habis.
+    for (final targetId in expiredShieldTargets) {
+      final hasRemainingShield = updatedBattle.statusEffects.any(
+        (effect) =>
+            effect.targetCreatureId == targetId &&
+            effect.effectType == BattleEffectType.shield &&
+            effect.remainingTurns > 0,
+      );
+
+      if (hasRemainingShield) continue;
+
+      final target = _findCreature(updatedBattle, targetId);
+
+      if (target != null && target.shieldHp > 0) {
+        updatedBattle = _replaceCreature(
+          updatedBattle,
+          target.copyWith(clearShield: true),
+        );
+      }
+    }
+
+    return updatedBattle;
   }
 
   static bool _isPlayerCreature(BattleModel battle, String creatureId) {

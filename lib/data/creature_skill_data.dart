@@ -1427,6 +1427,98 @@ class CreatureSkillData {
         essenceCost: 75,
       ),
     ],
+
+    // SHATTERED NEXUS — ELYNDRA (DIVINE)
+    'nexus_001': [
+      BattleSkill(
+        id: 'elyndra_signature',
+        name: 'Celestial Crystal Restoration',
+        description: 'Elyndra memancarkan cahaya kristal suci yang memulihkan seluruh sekutu.',
+        type: SkillType.heal,
+        target: SkillTarget.allAllies,
+        powerMultiplier: 1.6,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'elyndra_ultimate',
+        name: 'Sanctuary of Eternal Light',
+        description: 'Elyndra memulihkan seluruh sekutu sebesar 2.2x ATK dan memberikan Shield sebesar 20% Max HP selama 2 giliran.',
+        type: SkillType.heal,
+        target: SkillTarget.allAllies,
+        powerMultiplier: 2.2,
+        shieldMaxHpRatio: 0.20,
+        shieldDuration: 2,
+        cooldown: 4,
+        essenceCost: 125,
+      ),
+    ],
+
+    // SHATTERED NEXUS — VORTHAK (LEGENDARY)
+    'nexus_002': [
+      BattleSkill(
+        id: 'vorthak_signature',
+        name: 'Riftstorm Claw',
+        description: 'Vorthak melepaskan badai petir melalui cakarnya dan menghantam seluruh musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 1.5,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'vorthak_ultimate',
+        name: 'Devourer of the Rift',
+        description: 'Vorthak menghancurkan seluruh musuh dengan energi Rift dan mengurangi Speed mereka sebesar 20% selama 2 giliran.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 2.2,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.speed,
+            multiplier: -0.20,
+            duration: 2,
+          ),
+        ],
+        cooldown: 4,
+        essenceCost: 75,
+      ),
+    ],
+
+    // SHATTERED NEXUS — NYXARA (MYTHICAL)
+    'nexus_003': [
+      BattleSkill(
+        id: 'nyxara_signature',
+        name: 'Fractured Reality',
+        description: 'Nyxara merobek realitas dan menyerang satu musuh, mengurangi Defense target sebesar 15% selama 2 giliran.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 1.9,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.defense,
+            multiplier: -0.15,
+            duration: 2,
+          ),
+        ],
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'nyxara_ultimate',
+        name: 'Oblivion of Shattered Worlds',
+        description: 'Nyxara melepaskan kehancuran dimensi kepada seluruh musuh dan mengurangi Defense mereka sebesar 25% selama 2 giliran.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 2.0,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.defense,
+            multiplier: -0.25,
+            duration: 2,
+          ),
+        ],
+        cooldown: 4,
+        essenceCost: 75,
+      ),
+    ],
   };
 
   static List<BattleSkill> getSkillsForCreature(String creatureId) {

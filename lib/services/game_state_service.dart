@@ -21,6 +21,7 @@ import 'region_progress_service.dart';
 import 'creature_progression_service.dart';
 import 'boss_raid_progress_service.dart';
 import 'boss_raid_reward_service.dart';
+import '../models/nexus_exchange_model.dart';
 
 class GameStateService extends ChangeNotifier {
   Player _player;
@@ -114,6 +115,15 @@ class GameStateService extends ChangeNotifier {
     );
   }
 
+  /// Menukar Nexus Token dengan creature Shattered Nexus.
+  Future<void> exchangeNexusCreature(NexusExchangeReward reward) async {
+    final updatedPlayer = _shopService.exchangeNexusCreature(_player, reward);
+
+    await _saveService.savePlayer(updatedPlayer);
+
+    _player = updatedPlayer;
+    notifyListeners();
+  }
   // ============================================================
   // ELDEN RING GREAT RUNE EXPIRY
   // ============================================================
@@ -445,6 +455,7 @@ class GameStateService extends ChangeNotifier {
       updatedPlayer = updatedPlayer.copyWith(
         gold: updatedPlayer.gold + reward.gold,
         essence: updatedPlayer.essence + reward.essence,
+        nexusTokens: updatedPlayer.nexusTokens + reward.nexusTokens,
       );
 
       final rewardedPlayer = _applyCreatureExp(
@@ -575,6 +586,7 @@ class GameStateService extends ChangeNotifier {
       final updatedPlayer = _player.copyWith(
         gold: _player.gold + reward.gold,
         essence: _player.essence + reward.essence,
+        nexusTokens: _player.nexusTokens + reward.nexusTokens,
       );
 
       final rewardedPlayer = _applyCreatureExp(

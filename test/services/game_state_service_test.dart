@@ -8,6 +8,7 @@ import 'package:arcane_odyssey/data/limited_event_data.dart';
 import 'package:arcane_odyssey/services/game_state_service.dart';
 import 'package:arcane_odyssey/services/save_service.dart';
 import 'package:arcane_odyssey/services/limited_summon_service.dart';
+import 'package:arcane_odyssey/services/battle_reward_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -60,6 +61,31 @@ void main() {
     );
   }
 
+  const region7Team = [
+    'creature_001',
+    'creature_002',
+    'creature_003',
+    'creature_004',
+  ];
+
+  Player createRegion7Player({
+    bool bossUnlocked = false,
+    bool bossAlreadyCleared = false,
+  }) {
+    return createTestPlayer().copyWith(
+      creatureCollection: const {
+        'creature_001': 5,
+        'creature_002': 2,
+        'creature_003': 1,
+        'creature_004': 1,
+      },
+      savedLineup: region7Team,
+      unlockedRegions: const ['shattered_nexus'],
+      regionWins: {'shattered_nexus': bossUnlocked ? 10 : 0},
+      clearedBosses: bossAlreadyCleared ? const ['boss_nexus_001'] : const [],
+    );
+  }
+
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
 
@@ -71,6 +97,19 @@ void main() {
   tearDown(() {
     gameState.dispose();
   });
+  void createRegion7GameState({
+    bool bossUnlocked = false,
+    bool bossAlreadyCleared = false,
+  }) {
+    gameState = GameStateService(
+      initialPlayer: createRegion7Player(
+        bossUnlocked: bossUnlocked,
+        bossAlreadyCleared: bossAlreadyCleared,
+      ),
+      saveService: saveService,
+      battleRewardService: BattleRewardService(random: Random(42)),
+    );
+  }
 
   group('GameStateService - SCP Foundation Limited Event', () {
     test('Summon x1 mengurangi 1000 Gold', () async {
@@ -90,7 +129,150 @@ void main() {
       expect(savedPlayer?.eventTokens[event.id], result.tokensGained);
       expect(savedPlayer?.eventSummons[event.id], 1);
     });
+    group('GameStateService - Shattered Nexus Rewards', () {
+      test('Normal Battle memberikan reward dan EXP Region 7', () async {
+        createRegion7GameState();
 
+        final initialGold = gameState.player.gold;
+        final initialEssence = gameState.player.essence;
+
+        final reward = await gameState.claimNormalBattleReward(
+          battleId: 'region7_normal_001',
+          regionId: 'shattered_nexus',
+          creatureIds: region7Team,
+        );
+
+        expect(reward, isNotNull);
+        expect(reward!.gold, inInclusiveRange(500, 650));
+        expect(reward.essence, inInclusiveRange(12, 16));
+        expect(reward.exp, 150);
+
+        expect(gameState.player.gold, initialGold + reward.gold);
+        expect(gameState.player.essence, initialEssence + reward.essence);
+
+        for (final creatureId in region7Team) {
+          expect(gameState.player.creatureExp[creatureId], 15);
+          expect(gameState.player.creatureLevels[creatureId], 10);
+        }
+
+        final savedPlayer = await saveService.loadPlayer();
+
+        expect(savedPlayer?.gold, gameState.player.gold);
+        expect(savedPlayer?.essence, gameState.player.essence);
+        expect(savedPlayer?.creatureExp[region7Team.first], 15);
+        expect(savedPlayer?.creatureLevels[region7Team.first], 10);
+      });
+
+      test('Normal Battle tidak dapat diklaim dua kali', () async {
+        createRegion7GameState();
+
+        final firstReward = await gameState.claimNormalBattleReward(
+          battleId: 'region7_duplicate_normal',
+          regionId: 'shattered_nexus',
+          creatureIds: region7Team,
+        );
+
+        final goldAfterFirstClaim = gameState.player.gold;
+
+        final secondReward = await gameState.claimNormalBattleReward(
+          battleId: 'region7_duplicate_normal',
+          regionId: 'shattered_nexus',
+          creatureIds: region7Team,
+        );
+
+        expect(firstReward, isNotNull);
+        expect(secondReward, isNull);
+        expect(gameState.player.gold, goldAfterFirstClaim);
+      });
+
+      test(
+        'Boss First Clear memberikan reward dan menyimpan progress',
+        () async {
+          createRegion7GameState(bossUnlocked: true);
+
+          final initialGold = gameState.player.gold;
+          final initialEssence = gameState.player.essence;
+
+          final reward = await gameState.claimBossReward(
+            battleId: 'region7_boss_first_clear',
+            regionId: 'shattered_nexus',
+            creatureIds: region7Team,
+          );
+
+          expect(reward, isNotNull);
+          expect(reward!.gold, 10000);
+          expect(reward.essence, 350);
+          expect(reward.exp, 750);
+
+          expect(gameState.player.gold, initialGold + 10000);
+          expect(gameState.player.essence, initialEssence + 350);
+
+          expect(gameState.player.clearedBosses, contains('boss_nexus_001'));
+
+          expect(gameState.player.unlockedRegions, contains('shattered_nexus'));
+
+          for (final creatureId in region7Team) {
+            expect(gameState.player.creatureExp[creatureId], 25);
+            expect(gameState.player.creatureLevels[creatureId], 30);
+          }
+
+          final savedPlayer = await saveService.loadPlayer();
+
+          expect(savedPlayer?.clearedBosses, contains('boss_nexus_001'));
+
+          expect(savedPlayer?.gold, gameState.player.gold);
+          expect(savedPlayer?.essence, gameState.player.essence);
+        },
+      );
+
+      test('Boss Repeat memberikan reward dalam rentang yang benar', () async {
+        createRegion7GameState(bossUnlocked: true, bossAlreadyCleared: true);
+
+        final reward = await gameState.claimBossReward(
+          battleId: 'region7_boss_repeat',
+          regionId: 'shattered_nexus',
+          creatureIds: region7Team,
+        );
+
+        expect(reward, isNotNull);
+        expect(reward!.gold, inInclusiveRange(4000, 5000));
+        expect(reward.essence, inInclusiveRange(120, 150));
+        expect(reward.exp, 750);
+
+        expect(
+          gameState.player.clearedBosses
+              .where((id) => id == 'boss_nexus_001')
+              .length,
+          1,
+        );
+      });
+
+      test('Boss Region 7 ditolak jika belum memenuhi 10 kemenangan', () async {
+        createRegion7GameState(bossUnlocked: false);
+
+        final reward = await gameState.claimBossReward(
+          battleId: 'region7_boss_locked',
+          regionId: 'shattered_nexus',
+          creatureIds: region7Team,
+        );
+
+        expect(reward, isNull);
+        expect(gameState.player.clearedBosses, isEmpty);
+      });
+
+      test('Normal Battle menolak tim yang tidak valid', () async {
+        createRegion7GameState();
+
+        final reward = await gameState.claimNormalBattleReward(
+          battleId: 'region7_invalid_team',
+          regionId: 'shattered_nexus',
+          creatureIds: const ['creature_001', 'creature_002', 'creature_003'],
+        );
+
+        expect(reward, isNull);
+        expect(gameState.player.gold, 5000);
+      });
+    });
     test('Summon x10 mengurangi 10000 Gold', () async {
       gameState.dispose();
 

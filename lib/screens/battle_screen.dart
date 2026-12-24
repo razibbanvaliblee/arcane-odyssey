@@ -81,7 +81,11 @@ class _BattleScreenState extends State<BattleScreen> {
   void initState() {
     super.initState();
 
-    final enemyCount = widget.regionId == 'eternal_autumn' ? 3 : 2;
+    final enemyCount =
+        widget.regionId == 'eternal_autumn' ||
+            widget.regionId == 'shattered_nexus'
+        ? 3
+        : 2;
 
     final List<BattleCreature> enemyTeam;
 
@@ -1411,6 +1415,17 @@ class _BattleScreenState extends State<BattleScreen> {
                                 color: const Color(0xFF69F0AE),
                               ),
                             ),
+                            if (_battleReward!.nexusTokens > 0) ...[
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: _buildRewardItem(
+                                  icon: Icons.diamond,
+                                  amount: '+${_battleReward!.nexusTokens}',
+                                  label: 'NEXUS TOKEN',
+                                  color: const Color(0xFF80DEEA),
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                         const SizedBox(height: 12),

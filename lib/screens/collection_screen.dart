@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../data/item_data.dart';
 import '../data/limited_creature_data.dart';
+import '../data/limited_event_data.dart';
+import '../data/nexus_exchange_data.dart';
 import '../models/item_model.dart';
 import '../models/rarity_model.dart';
 import '../services/game_state_service.dart';
-import '../data/limited_event_data.dart';
 import '../widgets/creature_role_icons.dart';
 
 class CollectionScreen extends StatefulWidget {
@@ -29,6 +30,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
     ...ItemData.creatures,
     ...LimitedCreatureData.creatures.map((item) => item.creature),
     ...LimitedEventData.allEventCreatures,
+    ...NexusExchangeData.rewards.map((item) => item.creature),
   ];
 
   bool _isLimited(String creatureId) {
@@ -38,6 +40,12 @@ class _CollectionScreenState extends State<CollectionScreen> {
         LimitedEventData.allEventCreatures.any(
           (creature) => creature.id == creatureId,
         );
+  }
+
+  bool _isNexusExclusive(String creatureId) {
+    return NexusExchangeData.rewards.any(
+      (item) => item.creature.id == creatureId,
+    );
   }
 
   Color _rarityColor(Rarity rarity) {
@@ -208,8 +216,6 @@ class _CollectionScreenState extends State<CollectionScreen> {
             ],
           ),
           const SizedBox(height: 10),
-
-          // Filter dapat di-scroll, header dan footer tetap.
           Expanded(
             child: Scrollbar(
               thumbVisibility: true,
@@ -533,17 +539,20 @@ class _CollectionScreenState extends State<CollectionScreen> {
                       final creature = creatures[index];
                       final isDiscovered = (collection[creature.id] ?? 0) > 0;
                       final isLimited = _isLimited(creature.id);
+                      final isNexusExclusive = _isNexusExclusive(creature.id);
 
                       return _CollectionCreatureCard(
                         creature: creature,
                         isDiscovered: isDiscovered,
                         isLimited: isLimited,
+                        isNexusExclusive: isNexusExclusive,
                         rarityColor: _rarityColor(creature.rarity),
                         onTap: isDiscovered
                             ? () => _showCreatureDetails(
                                 context,
                                 creature,
                                 isLimited: isLimited,
+                                isNexusExclusive: isNexusExclusive,
                               )
                             : null,
                       );
@@ -563,6 +572,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
     BuildContext context,
     Creature creature, {
     required bool isLimited,
+    required bool isNexusExclusive,
   }) {
     final rarityColor = _rarityColor(creature.rarity);
 
@@ -645,6 +655,8 @@ class _CollectionScreenState extends State<CollectionScreen> {
                               rarityColor,
                             ),
                             if (isLimited) _detailBadge('LIMITED', _accent),
+                            if (isNexusExclusive)
+                              _detailBadge('SHATTERED NEXUS', _purple),
                             CreatureRoleIcons(
                               primaryRole: creature.primaryRole,
                               secondaryRole: creature.secondaryRole,
@@ -725,6 +737,7 @@ class _CollectionCreatureCard extends StatelessWidget {
   final Creature creature;
   final bool isDiscovered;
   final bool isLimited;
+  final bool isNexusExclusive;
   final Color rarityColor;
   final VoidCallback? onTap;
 
@@ -732,6 +745,7 @@ class _CollectionCreatureCard extends StatelessWidget {
     required this.creature,
     required this.isDiscovered,
     required this.isLimited,
+    required this.isNexusExclusive,
     required this.rarityColor,
     this.onTap,
   });
@@ -843,7 +857,17 @@ class _CollectionCreatureCard extends StatelessWidget {
                         Colors.white,
                       ),
                     ),
-                    if (isLimited)
+                    if (isNexusExclusive)
+                      Positioned(
+                        top: 6,
+                        right: 6,
+                        child: _cardBadge(
+                          'NEXUS',
+                          const Color(0xFF6A3D9A),
+                          Colors.white,
+                        ),
+                      )
+                    else if (isLimited)
                       Positioned(
                         top: 6,
                         right: 6,

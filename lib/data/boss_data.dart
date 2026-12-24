@@ -802,7 +802,63 @@ class BossData {
       ),
     ],
   );
+  // ============================================================
+  // REGION 7 - SHATTERED NEXUS
+  // ============================================================
 
+  static const BossDefinition nexarion = BossDefinition(
+    id: 'boss_nexus_001',
+    regionId: 'shattered_nexus',
+    title: 'The Fractured God',
+    creature: BattleCreature(
+      id: 'boss_nexus_001',
+      name: 'Nexarion',
+      imagePath: 'assets/images/enemies/nexarion.png',
+      element: 'Dark',
+      rarity: 'Boss',
+      maxHp: 50000,
+      currentHp: 50000,
+      attack: 850,
+      defense: 450,
+      speed: 115,
+    ),
+    phases: [
+      BossPhase(
+        phaseNumber: 1,
+        name: 'Fractured God',
+        description:
+            'Nexarion unleashes the unstable power of the '
+            'shattered dimension, distorting reality around '
+            'its enemies.',
+        hpThreshold: 1.0,
+        attackMultiplier: 1.0,
+        skills: [
+          BattleSkill(
+            id: 'nexarion_fractured_strike',
+            name: 'Fractured Strike',
+            description:
+                'Strikes one creature with the destructive '
+                'power of fractured reality.',
+            type: SkillType.damage,
+            target: SkillTarget.singleEnemy,
+            powerMultiplier: 1.8,
+            cooldown: 2,
+          ),
+          BattleSkill(
+            id: 'nexarion_reality_collapse',
+            name: 'Reality Collapse',
+            description:
+                'Unleashes a collapsing dimension against '
+                'all enemies.',
+            type: SkillType.damage,
+            target: SkillTarget.allEnemies,
+            powerMultiplier: 1.3,
+            cooldown: 3,
+          ),
+        ],
+      ),
+    ],
+  );
   static List<BossDefinition> getAll() {
     return const [
       ancientTreant,
@@ -811,6 +867,7 @@ class BossData {
       abyssalOverlord,
       eternalReaper,
       sylvarion,
+      nexarion,
     ];
   }
 

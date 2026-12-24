@@ -175,6 +175,7 @@ void main() {
         expect(reward.essence, inInclusiveRange(60, 80));
       }
     });
+
     // ============================================================
     // ETERNAL AUTUMN
     // ============================================================
@@ -212,6 +213,49 @@ void main() {
         expect(reward.gold, inInclusiveRange(2500, 3000));
         expect(reward.essence, inInclusiveRange(80, 100));
         expect(reward.exp, 625);
+      }
+    });
+
+    // ============================================================
+    // SHATTERED NEXUS
+    // ============================================================
+
+    test('Shattered Nexus EXP reward is 150', () {
+      expect(service.getRegionExp('shattered_nexus'), 150);
+    });
+
+    test('Shattered Nexus Normal reward stays within expected range', () {
+      for (var i = 0; i < 100; i++) {
+        final reward = service.generateNormalBattleReward('shattered_nexus');
+
+        expect(reward.gold, inInclusiveRange(500, 650));
+        expect(reward.essence, inInclusiveRange(12, 16));
+        expect(reward.exp, 150);
+      }
+    });
+
+    test(
+      'Shattered Nexus Boss First Clear gives 10000 Gold and 350 Essence',
+      () {
+        final reward = service.generateBossFirstClearReward(
+          regionId: 'shattered_nexus',
+        );
+
+        expect(reward.gold, 10000);
+        expect(reward.essence, 350);
+        expect(reward.exp, 750);
+      },
+    );
+
+    test('Shattered Nexus Boss Repeat reward stays within expected range', () {
+      for (var i = 0; i < 100; i++) {
+        final reward = service.generateBossRepeatReward(
+          regionId: 'shattered_nexus',
+        );
+
+        expect(reward.gold, inInclusiveRange(4000, 5000));
+        expect(reward.essence, inInclusiveRange(120, 150));
+        expect(reward.exp, 750);
       }
     });
   });

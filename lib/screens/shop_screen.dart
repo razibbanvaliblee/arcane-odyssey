@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../data/limited_creature_data.dart';
@@ -6,14 +5,13 @@ import '../data/shop_data.dart';
 import '../models/limited_creature_model.dart';
 import '../models/shop_package_model.dart';
 import '../services/game_state_service.dart';
+import '../data/nexus_exchange_data.dart';
+import '../models/nexus_exchange_model.dart';
 
 class ShopScreen extends StatefulWidget {
   final GameStateService gameState;
 
-  const ShopScreen({
-    super.key,
-    required this.gameState,
-  });
+  const ShopScreen({super.key, required this.gameState});
 
   @override
   State<ShopScreen> createState() => _ShopScreenState();
@@ -62,9 +60,7 @@ class _ShopScreenState extends State<ShopScreen> {
     }
   }
 
-  Future<void> _purchaseCreature(
-    LimitedCreature limitedCreature,
-  ) async {
+  Future<void> _purchaseCreature(LimitedCreature limitedCreature) async {
     final creature = limitedCreature.creature;
     final id = creature.id;
 
@@ -73,9 +69,7 @@ class _ShopScreenState extends State<ShopScreen> {
     setState(() => _processingIds.add(id));
 
     try {
-      await widget.gameState.purchaseLimitedCreature(
-        limitedCreature,
-      );
+      await widget.gameState.purchaseLimitedCreature(limitedCreature);
 
       if (!mounted) return;
 
@@ -112,6 +106,41 @@ class _ShopScreenState extends State<ShopScreen> {
     return (widget.gameState.player.creatureCollection[creatureId] ?? 0) > 0;
   }
 
+  Future<void> _exchangeNexusCreature(NexusExchangeReward reward) async {
+    final creature = reward.creature;
+    final processingId = 'nexus_${creature.id}';
+
+    if (_processingIds.contains(processingId)) return;
+
+    setState(() => _processingIds.add(processingId));
+
+    try {
+      await widget.gameState.exchangeNexusCreature(reward);
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${creature.name} berhasil direkrut!'),
+          backgroundColor: const Color(0xFF276749),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Penukaran gagal: $error'),
+          backgroundColor: Colors.red.shade900,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _processingIds.remove(processingId));
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -126,7 +155,7 @@ class _ShopScreenState extends State<ShopScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildHeader(player.gold, player.essence),
+                _buildHeader(player.gold, player.essence, player.nexusTokens),
                 const SizedBox(height: 28),
                 _buildSectionTitle(
                   'CURRENCY PACKAGES',
@@ -160,6 +189,20 @@ class _ShopScreenState extends State<ShopScreen> {
                     child: _buildLimitedCreatureCard(limited),
                   ),
                 ),
+                const SizedBox(height: 32),
+                _buildSectionTitle(
+                  'NEXUS EXCHANGE',
+                  'Exchange your Nexus Tokens for powerful creatures.',
+                  Icons.diamond,
+                ),
+                const SizedBox(height: 16),
+                ...NexusExchangeData.rewards.map(
+                  (reward) => Padding(
+                    padding: const EdgeInsets.only(bottom: 18),
+                    child: _buildNexusExchangeCard(reward),
+                  ),
+                ),
+
                 const SizedBox(height: 20),
                 const Center(
                   child: Text(
@@ -179,24 +222,18 @@ class _ShopScreenState extends State<ShopScreen> {
     );
   }
 
-  Widget _buildHeader(int gold, int essence) {
+  Widget _buildHeader(int gold, int essence, int nexusTokens) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         gradient: const LinearGradient(
-          colors: [
-            Color(0xFF452477),
-            Color(0xFF211735),
-            Color(0xFF171329),
-          ],
+          colors: [Color(0xFF452477), Color(0xFF211735), Color(0xFF171329)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        border: Border.all(
-          color: _purple.withValues(alpha: 0.5),
-        ),
+        border: Border.all(color: _purple.withValues(alpha: 0.5)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -212,10 +249,7 @@ class _ShopScreenState extends State<ShopScreen> {
           const SizedBox(height: 6),
           const Text(
             'Acquire treasures and recruit extraordinary creatures.',
-            style: TextStyle(
-              color: Colors.white70,
-              height: 1.4,
-            ),
+            style: TextStyle(color: Colors.white70, height: 1.4),
           ),
           const SizedBox(height: 20),
           Row(
@@ -235,6 +269,15 @@ class _ShopScreenState extends State<ShopScreen> {
                   'ESSENCE',
                   _formatNumber(essence),
                   const Color(0xFF60A5FA),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildBalance(
+                  Icons.diamond,
+                  'NEXUS TOKEN',
+                  _formatNumber(nexusTokens),
+                  const Color(0xFF67E8F9),
                 ),
               ),
             ],
@@ -288,11 +331,7 @@ class _ShopScreenState extends State<ShopScreen> {
     );
   }
 
-  Widget _buildSectionTitle(
-    String title,
-    String subtitle,
-    IconData icon,
-  ) {
+  Widget _buildSectionTitle(String title, String subtitle, IconData icon) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -313,10 +352,7 @@ class _ShopScreenState extends State<ShopScreen> {
               const SizedBox(height: 5),
               Text(
                 subtitle,
-                style: const TextStyle(
-                  color: Colors.white54,
-                  fontSize: 12,
-                ),
+                style: const TextStyle(color: Colors.white54, fontSize: 12),
               ),
             ],
           ),
@@ -361,18 +397,11 @@ class _ShopScreenState extends State<ShopScreen> {
     );
   }
 
-  Widget _buildPackageTile(
-    ShopPackage package,
-    IconData icon,
-    Color color,
-  ) {
+  Widget _buildPackageTile(ShopPackage package, IconData icon, Color color) {
     final isProcessing = _processingIds.contains(package.id);
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 13,
-        vertical: 12,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(12),
@@ -387,40 +416,28 @@ class _ShopScreenState extends State<ShopScreen> {
               children: [
                 Text(
                   package.name,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 Text(
                   '+${_formatNumber(package.amount)} '
                   '${package.rewardType.name.toUpperCase()}',
-                  style: TextStyle(
-                    color: color,
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: color, fontSize: 12),
                 ),
               ],
             ),
           ),
           FilledButton(
-            onPressed: isProcessing
-                ? null
-                : () => _claimPackage(package),
+            onPressed: isProcessing ? null : () => _claimPackage(package),
             style: FilledButton.styleFrom(
               backgroundColor: color.withValues(alpha: 0.2),
               foregroundColor: color,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 15,
-                vertical: 10,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
             ),
             child: isProcessing
                 ? const SizedBox(
                     width: 16,
                     height: 16,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                    ),
+                    child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Text('CLAIM'),
           ),
@@ -429,9 +446,7 @@ class _ShopScreenState extends State<ShopScreen> {
     );
   }
 
-  Widget _buildLimitedCreatureCard(
-    LimitedCreature limited,
-  ) {
+  Widget _buildLimitedCreatureCard(LimitedCreature limited) {
     final creature = limited.creature;
     final owned = _isOwned(creature.id);
     final processing = _processingIds.contains(creature.id);
@@ -473,18 +488,11 @@ class _ShopScreenState extends State<ShopScreen> {
                   ),
                 ),
               ),
-              Positioned(
-                top: 12,
-                left: 12,
-                child: _tag('LIMITED', _purple),
-              ),
+              Positioned(top: 12, left: 12, child: _tag('LIMITED', _purple)),
               Positioned(
                 top: 12,
                 right: 12,
-                child: _tag(
-                  creature.rarity.name.toUpperCase(),
-                  _gold,
-                ),
+                child: _tag(creature.rarity.name.toUpperCase(), _gold),
               ),
               if (owned)
                 Positioned.fill(
@@ -516,10 +524,7 @@ class _ShopScreenState extends State<ShopScreen> {
                 const SizedBox(height: 5),
                 Text(
                   '${creature.element} Element  •  Power ${_formatNumber(creature.power)}',
-                  style: const TextStyle(
-                    color: Colors.white60,
-                    fontSize: 12,
-                  ),
+                  style: const TextStyle(color: Colors.white60, fontSize: 12),
                 ),
                 const SizedBox(height: 10),
                 Text(
@@ -533,11 +538,7 @@ class _ShopScreenState extends State<ShopScreen> {
                 const SizedBox(height: 16),
                 Row(
                   children: [
-                    const Icon(
-                      Icons.monetization_on,
-                      color: _gold,
-                      size: 23,
-                    ),
+                    const Icon(Icons.monetization_on, color: _gold, size: 23),
                     const SizedBox(width: 7),
                     Expanded(
                       child: Text(
@@ -590,18 +591,166 @@ class _ShopScreenState extends State<ShopScreen> {
     );
   }
 
+  Widget _buildNexusExchangeCard(NexusExchangeReward reward) {
+    final creature = reward.creature;
+    final owned = _isOwned(creature.id);
+    final processingId = 'nexus_${creature.id}';
+    final processing = _processingIds.contains(processingId);
+    final affordable = widget.gameState.player.nexusTokens >= reward.tokenCost;
+
+    const nexusColor = Color(0xFF67E8F9);
+
+    return Container(
+      decoration: BoxDecoration(
+        color: _panel,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: owned
+              ? Colors.greenAccent.withValues(alpha: 0.5)
+              : nexusColor.withValues(alpha: 0.4),
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Stack(
+            children: [
+              SizedBox(
+                width: double.infinity,
+                height: 165,
+                child: ColoredBox(
+                  color: const Color(0xFF171329),
+                  child: Image.asset(
+                    creature.imagePath,
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) {
+                      return const Center(
+                        child: Icon(
+                          Icons.broken_image,
+                          size: 55,
+                          color: Colors.white38,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+              Positioned(
+                top: 12,
+                left: 12,
+                child: _tag('NEXUS EXCLUSIVE', nexusColor),
+              ),
+              Positioned(
+                top: 12,
+                right: 12,
+                child: _tag(creature.rarity.name.toUpperCase(), _gold),
+              ),
+              if (owned)
+                Positioned.fill(
+                  child: Container(
+                    color: Colors.black.withValues(alpha: 0.55),
+                    child: const Center(
+                      child: Icon(
+                        Icons.check_circle,
+                        color: Colors.greenAccent,
+                        size: 55,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.all(17),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  creature.name,
+                  style: const TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  '${creature.element} Element • '
+                  'Power ${_formatNumber(creature.power)}',
+                  style: const TextStyle(color: Colors.white60, fontSize: 12),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  creature.description,
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    height: 1.4,
+                    fontSize: 12,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    const Icon(Icons.diamond, color: nexusColor, size: 23),
+                    const SizedBox(width: 7),
+                    Expanded(
+                      child: Text(
+                        '${_formatNumber(reward.tokenCost)} Nexus Token',
+                        style: const TextStyle(
+                          color: nexusColor,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                    if (owned)
+                      const Text(
+                        'OWNED',
+                        style: TextStyle(
+                          color: Colors.greenAccent,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 1,
+                        ),
+                      )
+                    else
+                      FilledButton(
+                        onPressed: processing || !affordable
+                            ? null
+                            : () => _exchangeNexusCreature(reward),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: nexusColor,
+                          foregroundColor: const Color(0xFF101827),
+                        ),
+                        child: processing
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : Text(
+                                affordable ? 'EXCHANGE' : 'NOT ENOUGH TOKENS',
+                                style: const TextStyle(fontSize: 11),
+                              ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _tag(String text, Color color) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 6,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: 0.75),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: color.withValues(alpha: 0.7),
-        ),
+        border: Border.all(color: color.withValues(alpha: 0.7)),
       ),
       child: Text(
         text,

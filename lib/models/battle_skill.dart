@@ -4,13 +4,9 @@ enum SkillTarget { singleEnemy, allEnemies, self, singleAlly, allAllies }
 
 enum SkillStat { attack, defense, speed }
 
-/// Satu efek perubahan statistik yang bisa diterapkan pada target tertentu.
 class SkillStatEffect {
   final SkillStat stat;
-
-  /// 0.25 = +25%, -0.20 = -20%.
   final double multiplier;
-
   final int duration;
 
   const SkillStatEffect({
@@ -28,46 +24,35 @@ class BattleSkill {
   final SkillType type;
   final SkillTarget target;
 
-  // Pengali damage atau heal berbasis Attack.
   final double powerMultiplier;
 
-  // Properti lama untuk kompatibilitas skill yang sudah ada.
   final SkillStat? affectedStat;
   final double statMultiplier;
   final int effectDuration;
 
-  // Lifesteal berdasarkan damage aktual.
   final double selfHealDamageRatio;
-
-  // Pengabaian Defense target.
-  // 0.30 berarti mengabaikan 30% Defense.
   final double defenseIgnoreRatio;
-
-  // Bonus damage terhadap target yang memiliki Mark.
   final double bonusDamageAgainstMarked;
 
-  // ID Mark yang harus dimiliki target agar bonus damage aktif.
   final String? requiredMarkId;
 
-  // Mark yang diberikan kepada target.
   final bool applyMark;
   final String? markId;
   final int markDuration;
 
-  // Menghapus sejumlah debuff dari target.
   final int removeDebuffCount;
 
-  // Heal berdasarkan persentase Max HP target.
   final double healMaxHpRatio;
 
-  // Pengurangan damage yang diterima.
   final double damageReductionRatio;
   final int damageReductionDuration;
 
-  // Efek statistik tambahan kepada pengguna skill sendiri.
-  final List<SkillStatEffect> selfStatEffects;
+  // Shield berdasarkan persentase Max HP target.
+  // 0.20 = Shield sebesar 20% Max HP.
+  final double shieldMaxHpRatio;
+  final int shieldDuration;
 
-  // Efek statistik tambahan kepada target skill.
+  final List<SkillStatEffect> selfStatEffects;
   final List<SkillStatEffect> additionalStatEffects;
 
   final int cooldown;
@@ -94,6 +79,8 @@ class BattleSkill {
     this.healMaxHpRatio = 0.0,
     this.damageReductionRatio = 0.0,
     this.damageReductionDuration = 2,
+    this.shieldMaxHpRatio = 0.0,
+    this.shieldDuration = 2,
     this.selfStatEffects = const [],
     this.additionalStatEffects = const [],
     this.cooldown = 0,

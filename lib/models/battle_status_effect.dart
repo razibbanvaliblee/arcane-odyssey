@@ -1,6 +1,6 @@
 import 'battle_skill.dart';
 
-enum BattleEffectType { statModifier, mark, damageReduction }
+enum BattleEffectType { statModifier, mark, damageReduction, shield }
 
 class BattleStatusEffect {
   final String id;
@@ -13,16 +13,12 @@ class BattleStatusEffect {
   // Tetap dipertahankan untuk kompatibilitas.
   final SkillType type;
 
-  // Nullable karena Mark dan Damage Reduction tidak memakai statistik.
   final SkillStat? affectedStat;
 
-  // 0.30 = +30%, -0.25 = -25%.
   final double statMultiplier;
 
-  // Identitas efek khusus, terutama untuk Mark.
   final String? effectKey;
 
-  // 0.25 = mengurangi damage sebesar 25%.
   final double damageReductionRatio;
 
   final int remainingTurns;

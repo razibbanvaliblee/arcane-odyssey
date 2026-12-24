@@ -105,6 +105,9 @@ void main() {
       expect(EnemyData.getEnemiesForRegion('ashen_volcano').length, 10);
       expect(EnemyData.getEnemiesForRegion('frozen_abyss').length, 10);
       expect(EnemyData.getEnemiesForRegion('abyssal_realm').length, 10);
+      expect(EnemyData.getEnemiesForRegion('the_cursed_hollow').length, 10);
+      expect(EnemyData.getEnemiesForRegion('eternal_autumn').length, 10);
+      expect(EnemyData.getEnemiesForRegion('shattered_nexus').length, 10);
     });
 
     test('Random Abyssal Realm enemies come from correct region', () {
@@ -145,8 +148,8 @@ void main() {
       expect(uniqueIds.length, enemies.length);
     });
 
-    test('getAllEnemies contains 56 enemies', () {
-      expect(EnemyData.getAllEnemies().length, 56);
+    test('getAllEnemies contains 66 enemies', () {
+      expect(EnemyData.getAllEnemies().length, 66);
     });
 
     test('findById finds enemies from all regions', () {
@@ -162,7 +165,9 @@ void main() {
       );
       expect(EnemyData.findById('enemy_047')?.name, 'Maple Fox');
       expect(EnemyData.findById('enemy_056')?.name, 'Crimson Wind Fox');
-      expect(EnemyData.findById('enemy_057'), isNull);
+      expect(EnemyData.findById('enemy_057')?.name, 'Shardling');
+      expect(EnemyData.findById('enemy_066')?.name, 'Reality Devourer');
+      expect(EnemyData.findById('enemy_067'), isNull);
     });
     test('Eternal Autumn contains 10 enemies', () {
       final enemies = EnemyData.getEnemiesForRegion('eternal_autumn');
@@ -174,7 +179,36 @@ void main() {
       final uniqueIds = enemies.map((enemy) => enemy.id).toSet();
       expect(uniqueIds.length, 10);
     });
+    test('Shattered Nexus contains 10 enemies with correct IDs', () {
+      final enemies = EnemyData.shatteredNexusEnemies;
 
+      expect(enemies.length, 10);
+
+      final expectedIds = List.generate(
+        10,
+        (index) => 'enemy_${(index + 57).toString().padLeft(3, '0')}',
+      );
+
+      expect(enemies.map((enemy) => enemy.id).toList(), expectedIds);
+    });
+
+    test('Random Shattered Nexus enemies come from correct region', () {
+      final enemies = EnemyData.getRandomEnemies(
+        3,
+        regionId: 'shattered_nexus',
+      );
+
+      expect(enemies.length, 3);
+
+      for (final enemy in enemies) {
+        expect(
+          EnemyData.shatteredNexusEnemies.any(
+            (nexusEnemy) => nexusEnemy.id == enemy.id,
+          ),
+          isTrue,
+        );
+      }
+    });
     test('Unknown Region throws ArgumentError', () {
       expect(
         () => EnemyData.getEnemiesForRegion('unknown_region'),
