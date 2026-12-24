@@ -9,6 +9,7 @@ import 'profile_screen.dart';
 import 'region_selection_screen.dart';
 import 'shop_screen.dart';
 import 'summon_screen.dart';
+import 'boss_raid_screen.dart';
 
 import 'dart:async';
 
@@ -121,6 +122,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       context,
       MaterialPageRoute(
         builder: (context) => RegionSelectionScreen(
+          gameState: widget.gameState,
+          audioService: _audioService,
+        ),
+      ),
+    );
+  }
+
+  void _openBossRaid() {
+    unawaited(_audioService.playUiSfx('audio/sfx/menu_open.mp3'));
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => BossRaidScreen(
           gameState: widget.gameState,
           audioService: _audioService,
         ),
@@ -355,6 +370,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         // LIMITED EVENT BANNER
                         const SizedBox(height: 20),
                         _buildLimitedEventBanner(),
+
+                        if (widget.gameState.isBossRaidUnlocked) ...[
+                          const SizedBox(height: 16),
+                          _buildBossRaidBanner(),
+                        ],
                       ],
                     ),
                   ),
@@ -412,6 +432,97 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
+  Widget _buildBossRaidBanner() {
+    final cleared = widget.gameState.bossRaidClearedLevelCount;
+
+    return Material(
+      color: const Color(0xFF211832),
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: _openBossRaid,
+        child: Container(
+          height: 145,
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: const Color(0xFFB56BFF).withValues(alpha: 0.65),
+            ),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Stack(
+            children: [
+              Positioned(
+                right: -15,
+                top: -12,
+                bottom: -12,
+                width: 165,
+                child: Opacity(
+                  opacity: 0.48,
+                  child: Image.asset(
+                    'assets/images/bosses/world_devourer.png',
+                    fit: BoxFit.cover,
+                    alignment: Alignment.center,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(15),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text(
+                      'NEW CHALLENGE',
+                      style: TextStyle(
+                        color: Color(0xFFCE93D8),
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    const Text(
+                      'THE WORLD DEVOURER',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    const Text(
+                      'THE EATER OF WORLDS',
+                      style: TextStyle(
+                        color: Color(0xFFB56BFF),
+                        fontSize: 10,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      '$cleared / 10 RAID LEVELS CLEARED',
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 10,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    const Text(
+                      'ENTER BOSS RAID  →',
+                      style: TextStyle(
+                        color: Color(0xFFFFD166),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
   // ==========================================
   // LIMITED EVENT BANNER
   // ==========================================

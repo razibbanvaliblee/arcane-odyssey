@@ -19,6 +19,7 @@ import '../services/boss_ai_service.dart';
 import '../widgets/battle_card_animation.dart';
 import '../widgets/skill_effect_animation.dart';
 import '../services/boss_phase_service.dart';
+import '../services/boss_raid_battle_service.dart';
 
 class BattleScreen extends StatefulWidget {
   final List<BattleCreature> playerTeam;
@@ -26,6 +27,8 @@ class BattleScreen extends StatefulWidget {
   final AudioService audioService;
   final String regionId;
   final bool isBoss;
+  final bool isBossRaid;
+  final int? raidLevel;
 
   const BattleScreen({
     super.key,
@@ -34,6 +37,8 @@ class BattleScreen extends StatefulWidget {
     required this.audioService,
     this.regionId = 'forest_outskirts',
     this.isBoss = false,
+    this.isBossRaid = false,
+    this.raidLevel,
   });
 
   @override
@@ -65,16 +70,37 @@ class _BattleScreenState extends State<BattleScreen> {
 
   late final String _battleId = DateTime.now().microsecondsSinceEpoch
       .toString();
+  final BossRaidBattleService _bossRaidBattleService = BossRaidBattleService();
 
+  int _bossRaidTurnNumber = 0;
+
+  bool _isBossRaidWarningActive = false;
+  bool _isBossRaidImpactActive = false;
+  int _lastBossRaidLifesteal = 0;
   @override
   void initState() {
     super.initState();
 
     final enemyCount = widget.regionId == 'eternal_autumn' ? 3 : 2;
 
-    final enemyTeam = widget.isBoss
-        ? _getBossEnemyTeam()
-        : EnemyData.getRandomEnemies(enemyCount, regionId: widget.regionId);
+    final List<BattleCreature> enemyTeam;
+
+    if (widget.isBossRaid) {
+      final level = widget.raidLevel;
+
+      if (level == null) {
+        throw StateError('Boss Raid level tidak boleh kosong.');
+      }
+
+      enemyTeam = [_bossRaidBattleService.createBossCreature(level)];
+    } else if (widget.isBoss) {
+      enemyTeam = _getBossEnemyTeam();
+    } else {
+      enemyTeam = EnemyData.getRandomEnemies(
+        enemyCount,
+        regionId: widget.regionId,
+      );
+    }
 
     _battle = BattleModel(
       playerTeam: List<BattleCreature>.from(widget.playerTeam),
@@ -415,6 +441,321 @@ class _BattleScreenState extends State<BattleScreen> {
                       );
                     }).toList(),
                   ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBossRaidPanel() {
+    final boss = _battle.enemyTeam.first;
+    final hpPercentage = boss.maxHp > 0 ? boss.currentHp / boss.maxHp : 0.0;
+
+    final turnsUntilSpecial = 3 - (_bossRaidTurnNumber % 3);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(9),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF28133F), Color(0xFF160E29), Color(0xFF32152F)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFF9C4DCC), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF9C27B0).withValues(alpha: 0.2),
+            blurRadius: 15,
+            spreadRadius: 2,
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          // RAID LEVEL HEADER
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'BOSS RAID',
+                style: TextStyle(
+                  color: Color(0xFFE1BEE7),
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 2,
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF7134A5),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  'LEVEL ${widget.raidLevel}',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 11,
+                  ),
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 5),
+
+          // BOSS ARTWORK
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 500),
+            height: 85,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: _isBossRaidImpactActive
+                      ? const Color(0xFFCE93D8).withValues(alpha: 0.8)
+                      : const Color(0xFF9C27B0).withValues(alpha: 0.25),
+                  blurRadius: _isBossRaidImpactActive ? 35 : 15,
+                  spreadRadius: _isBossRaidImpactActive ? 8 : 2,
+                ),
+              ],
+            ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Image.asset(
+                  'assets/images/bosses/world_devourer.png',
+                  height: 85,
+                  width: double.infinity,
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) {
+                    return const Icon(
+                      Icons.crisis_alert,
+                      size: 90,
+                      color: Color(0xFFAB47BC),
+                    );
+                  },
+                ),
+
+                // SPECIAL ATTACK IMPACT
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 400),
+                  height: _isBossRaidImpactActive ? 90 : 0,
+                  width: _isBossRaidImpactActive ? 90 : 0,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: const Color(0xFFE1BEE7)
+                          .withValues(alpha: _isBossRaidImpactActive ? 0.9 : 0),
+                      width: 4,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            child: _isBossRaidWarningActive
+                ? Container(
+                    key: const ValueKey('boss_raid_warning'),
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(top: 8),
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF7B1FA2).withValues(alpha: 0.35),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: const Color(0xFFE1BEE7),
+                        width: 1.5,
+                      ),
+                    ),
+                    child: const Text(
+                      '⚠️ THE WORLD DEVOURER IS CONSUMING ESSENCE!',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Color(0xFFE1BEE7),
+                        fontWeight: FontWeight.w900,
+                        fontSize: 11,
+                      ),
+                    ),
+                  )
+                : const SizedBox.shrink(key: ValueKey('boss_raid_no_warning')),
+          ),
+          const SizedBox(height: 8),
+
+          // BOSS NAME
+          const Text(
+            'THE WORLD DEVOURER',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Color(0xFFE1BEE7),
+              fontSize: 15,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 1.2,
+            ),
+          ),
+
+          const SizedBox(height: 3),
+
+          const Text(
+            'THE EATER OF WORLDS',
+            style: TextStyle(
+              color: Colors.white60,
+              fontSize: 10,
+              letterSpacing: 2,
+            ),
+          ),
+
+          const SizedBox(height: 14),
+
+          // ELEMENT AND BOSS STATUS
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.dark_mode, color: Color(0xFFCE93D8), size: 16),
+              const SizedBox(width: 5),
+              const Text(
+                'DARK ELEMENT',
+                style: TextStyle(
+                  color: Color(0xFFCE93D8),
+                  fontWeight: FontWeight.bold,
+                  fontSize: 11,
+                ),
+              ),
+              const SizedBox(width: 14),
+              const Icon(Icons.favorite, color: Colors.redAccent, size: 15),
+              const SizedBox(width: 5),
+              Text(
+                boss.isAlive ? 'ALIVE' : 'DEFEATED',
+                style: TextStyle(
+                  color: boss.isAlive ? Colors.greenAccent : Colors.redAccent,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 11,
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 7),
+
+          // BOSS HP
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'BOSS HP',
+                style: TextStyle(
+                  color: Colors.white70,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 11,
+                ),
+              ),
+              Text(
+                '${boss.currentHp} / ${boss.maxHp}',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 7),
+
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: LinearProgressIndicator(
+              value: hpPercentage.clamp(0.0, 1.0),
+              minHeight: 9,
+              backgroundColor: Colors.white12,
+              valueColor: const AlwaysStoppedAnimation<Color>(
+                Color(0xFFAB47BC),
+              ),
+            ),
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 300),
+            child: _lastBossRaidLifesteal > 0
+                ? Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(top: 10),
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF7B1FA2).withValues(alpha: 0.25),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0xFFCE93D8)),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.favorite,
+                          color: Color(0xFFE1BEE7),
+                          size: 17,
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            'LIFESTEAL +$_lastBossRaidLifesteal HP',
+                            style: const TextStyle(
+                              color: Color(0xFFE1BEE7),
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : const SizedBox.shrink(),
+          ),
+          const SizedBox(height: 7),
+
+          // SPECIAL ATTACK COUNTDOWN
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(11),
+            decoration: BoxDecoration(
+              color: const Color(0xFF4A1768).withValues(alpha: 0.5),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: const Color(0xFF9C27B0).withValues(alpha: 0.6),
+              ),
+            ),
+            child: Column(
+              children: [
+                const Text(
+                  'ESSENCE DEVOURER',
+                  style: TextStyle(
+                    color: Color(0xFFE1BEE7),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                    letterSpacing: 1,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  'Next special attack in $turnsUntilSpecial boss turn(s)',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white, fontSize: 11),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  '20% Lifesteal • Maximum recovery 5% Max HP',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Color(0xFFCE93D8), fontSize: 10),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -1456,6 +1797,8 @@ class _BattleScreenState extends State<BattleScreen> {
     BattleSkill? usedSkill,
     String? skillTargetId,
     String? skillElement,
+    bool isBossRaidSpecialAttack = false,
+    int bossRaidLifesteal = 0,
   }) async {
     if (!mounted) return;
 
@@ -1574,9 +1917,15 @@ class _BattleScreenState extends State<BattleScreen> {
       _animatingAttackerId = attackerId;
       _selectingTarget = false;
       _pendingSkill = null;
+
+      _isBossRaidWarningActive = false;
+      _isBossRaidImpactActive = isBossRaidSpecialAttack;
+      _lastBossRaidLifesteal = bossRaidLifesteal;
     });
 
-    final animationDuration = usedSkill == null
+    final animationDuration = isBossRaidSpecialAttack
+        ? 2000
+        : usedSkill == null
         ? (hasHpChanged
               ? 700
               : attackerId != null
@@ -1616,6 +1965,9 @@ class _BattleScreenState extends State<BattleScreen> {
       _battle = BattleTurnManager.nextTurn(_battle);
       _animatingAttackerId = null;
       _activeSkillEffects.clear();
+
+      _isBossRaidImpactActive = false;
+      _lastBossRaidLifesteal = 0;
     });
 
     _playDefeatSfxIfNeeded();
@@ -1657,7 +2009,40 @@ class _BattleScreenState extends State<BattleScreen> {
     bool claimSucceeded = false;
 
     try {
-      if (widget.isBoss) {
+      if (widget.isBossRaid) {
+        final level = widget.raidLevel;
+
+        if (level == null) {
+          throw StateError('Boss Raid level tidak ditemukan.');
+        }
+
+        final reward = await widget.gameState.claimBossRaidReward(
+          battleId: _battleId,
+          raidLevel: level,
+          creatureIds: _battle.playerTeam
+              .map((creature) => creature.id)
+              .toList(),
+        );
+
+        if (!mounted) return;
+
+        if (reward != null) {
+          setState(() {
+            _battleReward = BattleReward(
+              gold: reward.gold,
+              essence: reward.essence,
+              exp: reward.creatureExp,
+            );
+            _rewardError = null;
+          });
+
+          claimSucceeded = true;
+        } else {
+          setState(() {
+            _rewardError = 'Boss Raid reward could not be claimed.';
+          });
+        }
+      } else if (widget.isBoss) {
         final reward = await widget.gameState.claimBossReward(
           battleId: _battleId,
           regionId: widget.regionId,
@@ -1759,7 +2144,47 @@ class _BattleScreenState extends State<BattleScreen> {
 
           BattleModel updatedBattle = _battle;
 
-          if (widget.isBoss) {
+          var isBossRaidSpecialAttack = false;
+          var bossRaidLifesteal = 0;
+
+          if (widget.isBossRaid) {
+            // BOSS RAID: THE WORLD DEVOURER
+            final nextBossTurn = _bossRaidTurnNumber + 1;
+
+            // Peringatan sebelum Essence Devourer.
+            if (_bossRaidBattleService.willUseSpecialAttack(nextBossTurn)) {
+              if (!mounted) break;
+
+              setState(() {
+                _isBossRaidWarningActive = true;
+
+                _battle = _battle.copyWith(
+                  battleLogs: [
+                    ..._battle.battleLogs,
+                    '[WARNING]',
+                    '⚠️ THE WORLD DEVOURER IS CONSUMING ESSENCE!',
+                  ],
+                );
+              });
+
+              // Beri waktu pemain membaca peringatan.
+              await Future.delayed(const Duration(milliseconds: 1500));
+
+              if (!mounted || _battle.isFinished) break;
+            }
+
+            final result = _bossRaidBattleService.executeTurn(
+              battle: _battle,
+              bossTurnNumber: _bossRaidTurnNumber,
+            );
+
+            _bossRaidTurnNumber = result.bossTurnNumber;
+            updatedBattle = result.battle;
+
+            isBossRaidSpecialAttack = result.isSpecialAttack;
+            bossRaidLifesteal = result.lifesteal;
+          } else if (widget.isBoss) {
+            // REGIONAL BOSS: gunakan AI yang sudah ada.
             final boss = BossData.findByRegion(widget.regionId);
 
             if (boss == null) {
@@ -1786,6 +2211,7 @@ class _BattleScreenState extends State<BattleScreen> {
               );
             }
           } else {
+            // NORMAL ENEMY.
             final targets = _battle.livingPlayerTeam;
 
             if (targets.isEmpty) break;
@@ -1805,7 +2231,12 @@ class _BattleScreenState extends State<BattleScreen> {
 
           if (!mounted) break;
 
-          await _animateAndAdvanceTurn(updatedBattle, attackerId: actor.id);
+          await _animateAndAdvanceTurn(
+            updatedBattle,
+            attackerId: actor.id,
+            isBossRaidSpecialAttack: isBossRaidSpecialAttack,
+            bossRaidLifesteal: bossRaidLifesteal,
+          );
 
           await _processVictoryReward();
 
@@ -1992,12 +2423,20 @@ class _BattleScreenState extends State<BattleScreen> {
                 child: Column(
                   children: [
                     SizedBox(
-                      height: screenHeight * (widget.isBoss ? 0.40 : 0.34),
-                      child: _buildTeamSection(
-                        title: 'ENEMY TEAM',
-                        creatures: _battle.enemyTeam,
-                        isEnemy: true,
-                      ),
+                      height:
+                          screenHeight *
+                          (widget.isBossRaid
+                              ? 0.60
+                              : widget.isBoss
+                              ? 0.40
+                              : 0.34),
+                      child: widget.isBossRaid
+                          ? SingleChildScrollView(child: _buildBossRaidPanel())
+                          : _buildTeamSection(
+                              title: 'ENEMY TEAM',
+                              creatures: _battle.enemyTeam,
+                              isEnemy: true,
+                            ),
                     ),
 
                     const SizedBox(height: 8),

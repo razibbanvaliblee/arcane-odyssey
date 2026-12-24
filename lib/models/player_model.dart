@@ -1,4 +1,3 @@
-
 class Player {
   final String playerName;
   final int gold;
@@ -25,6 +24,9 @@ class Player {
   final Map<String, int> eventTokens;
   final Map<String, int> eventSummons;
 
+  // Boss Raid progression.
+  final int highestBossRaidLevelCleared;
+
   Player({
     this.playerName = 'Summoner',
     this.gold = 1000,
@@ -44,6 +46,7 @@ class Player {
     this.eventTickets = 0,
     this.eventTokens = const {},
     this.eventSummons = const {},
+    this.highestBossRaidLevelCleared = 0,
   });
 
   Player copyWith({
@@ -65,6 +68,7 @@ class Player {
     int? eventTickets,
     Map<String, int>? eventTokens,
     Map<String, int>? eventSummons,
+    int? highestBossRaidLevelCleared,
   }) {
     return Player(
       playerName: playerName ?? this.playerName,
@@ -85,6 +89,8 @@ class Player {
       eventTickets: eventTickets ?? this.eventTickets,
       eventTokens: eventTokens ?? this.eventTokens,
       eventSummons: eventSummons ?? this.eventSummons,
+      highestBossRaidLevelCleared:
+          highestBossRaidLevelCleared ?? this.highestBossRaidLevelCleared,
     );
   }
 
@@ -108,6 +114,7 @@ class Player {
       'eventTickets': eventTickets,
       'eventTokens': eventTokens,
       'eventSummons': eventSummons,
+      'highestBossRaidLevelCleared': highestBossRaidLevelCleared,
     };
   }
 
@@ -122,18 +129,16 @@ class Player {
       epicPity: json['epicPity'] ?? 0,
       legendaryPity: json['legendaryPity'] ?? 0,
       luckLevel: json['luckLevel'] ?? 0,
-      creatureCollection:
-          Map<String, int>.from(json['creatureCollection'] ?? {}),
+      creatureCollection: Map<String, int>.from(
+        json['creatureCollection'] ?? {},
+      ),
       savedLineup: List<String>.from(json['savedLineup'] ?? []),
       lastActive: DateTime.parse(json['lastActive']),
       creatureLevels: _parseIntMap(json['creatureLevels']),
       creatureExp: _parseIntMap(json['creatureExp']),
       regionWins: rawRegionWins is Map
           ? rawRegionWins.map(
-              (key, value) => MapEntry(
-                key.toString(),
-                (value as num).toInt(),
-              ),
+              (key, value) => MapEntry(key.toString(), (value as num).toInt()),
             )
           : const {},
       unlockedRegions: List<String>.from(
@@ -143,6 +148,8 @@ class Player {
       eventTickets: (json['eventTickets'] as num?)?.toInt() ?? 0,
       eventTokens: _parseIntMap(json['eventTokens']),
       eventSummons: _parseIntMap(json['eventSummons']),
+      highestBossRaidLevelCleared:
+          (json['highestBossRaidLevelCleared'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -150,10 +157,7 @@ class Player {
     if (value is! Map) return const {};
 
     return value.map(
-      (key, amount) => MapEntry(
-        key.toString(),
-        (amount as num).toInt(),
-      ),
+      (key, amount) => MapEntry(key.toString(), (amount as num).toInt()),
     );
   }
 }

@@ -10,6 +10,7 @@ import '../models/shop_package_model.dart';
 import '../models/limited_creature_model.dart';
 import '../models/limited_event_model.dart';
 import '../models/limited_summon_result_model.dart';
+import '../models/boss_raid_model.dart';
 
 import 'save_service.dart';
 import 'summon_service.dart';
@@ -18,6 +19,8 @@ import 'battle_reward_service.dart';
 import 'shop_service.dart';
 import 'region_progress_service.dart';
 import 'creature_progression_service.dart';
+import 'boss_raid_progress_service.dart';
+import 'boss_raid_reward_service.dart';
 
 class GameStateService extends ChangeNotifier {
   Player _player;
@@ -28,6 +31,8 @@ class GameStateService extends ChangeNotifier {
   final BattleRewardService _battleRewardService;
   final ShopService _shopService;
   final RegionProgressService _regionProgressService;
+  final BossRaidProgressService _bossRaidProgressService;
+  final BossRaidRewardService _bossRaidRewardService;
 
   final Set<String> _claimedBattleIds = {};
   final Set<String> _processingBattleIds = {};
@@ -42,6 +47,8 @@ class GameStateService extends ChangeNotifier {
     BattleRewardService? battleRewardService,
     ShopService? shopService,
     RegionProgressService? regionProgressService,
+    BossRaidProgressService? bossRaidProgressService,
+    BossRaidRewardService? bossRaidRewardService,
   }) : _player = initialPlayer,
        _saveService = saveService ?? SaveService(),
        _summonService = summonService ?? SummonService(),
@@ -49,11 +56,63 @@ class GameStateService extends ChangeNotifier {
        _battleRewardService = battleRewardService ?? BattleRewardService(),
        _shopService = shopService ?? ShopService(),
        _regionProgressService =
-           regionProgressService ?? RegionProgressService() {
+           regionProgressService ?? RegionProgressService(),
+       _bossRaidProgressService =
+           bossRaidProgressService ?? BossRaidProgressService(),
+       _bossRaidRewardService =
+           bossRaidRewardService ?? BossRaidRewardService() {
     _scheduleEldenRingRuneExpiry();
   }
 
   Player get player => _player;
+
+  // ============================================================
+  // BOSS RAID PROGRESS
+  // ============================================================
+
+  /// Memeriksa apakah Boss Raid sudah terbuka.
+  bool get isBossRaidUnlocked {
+    return _bossRaidProgressService.isBossRaidUnlocked(_player);
+  }
+
+  /// Mendapatkan level Boss Raid tertinggi yang pernah diselesaikan.
+  int get highestBossRaidLevelCleared {
+    return _bossRaidProgressService.getHighestClearedLevel(_player);
+  }
+
+  /// Mendapatkan jumlah level Boss Raid yang sudah diselesaikan.
+  int get bossRaidClearedLevelCount {
+    return _bossRaidProgressService.getClearedLevelCount(_player);
+  }
+
+  /// Mendapatkan level Boss Raid berikutnya yang tersedia.
+  int? get nextBossRaidLevel {
+    return _bossRaidProgressService.getNextAvailableLevel(_player);
+  }
+
+  /// Memeriksa apakah level Boss Raid dapat dimainkan.
+  bool isBossRaidLevelUnlocked(int level) {
+    return _bossRaidProgressService.isLevelUnlocked(
+      player: _player,
+      level: level,
+    );
+  }
+
+  /// Memeriksa apakah level Boss Raid sudah pernah diselesaikan.
+  bool isBossRaidLevelCleared(int level) {
+    return _bossRaidProgressService.isLevelCleared(
+      player: _player,
+      level: level,
+    );
+  }
+
+  /// Mengambil data level Boss Raid yang dapat dimainkan.
+  BossRaidLevel? getBossRaidLevel(int level) {
+    return _bossRaidProgressService.getAvailableLevel(
+      player: _player,
+      level: level,
+    );
+  }
 
   // ============================================================
   // ELDEN RING GREAT RUNE EXPIRY
@@ -226,6 +285,10 @@ class GameStateService extends ChangeNotifier {
     return true;
   }
 
+  // ============================================================
+  // REGION PROGRESS
+  // ============================================================
+
   /// Mencatat kemenangan Normal Battle pada Region tertentu.
   Future<bool> recordRegionNormalWin({required String regionId}) async {
     final region = RegionData.findById(regionId);
@@ -275,7 +338,11 @@ class GameStateService extends ChangeNotifier {
     return true;
   }
 
-  /// Memberikan EXP kepada empat creature yang mengikuti battle.
+  // ============================================================
+  // CREATURE EXP PROGRESSION
+  // ============================================================
+
+  /// Memberikan EXP kepada creature yang mengikuti battle.
   ///
   /// Level dan EXP disimpan berdasarkan Creature ID.
   /// Duplicate creature dengan ID sama berbagi progression.
@@ -317,7 +384,11 @@ class GameStateService extends ChangeNotifier {
     return true;
   }
 
-  /// Mengklaim reward kemenangan Boss.
+  // ============================================================
+  // REGIONAL BOSS REWARD
+  // ============================================================
+
+  /// Mengklaim reward kemenangan Boss Region.
   ///
   /// First Clear membuka Region berikutnya dan memberikan reward tetap.
   /// Repeat Clear memberikan reward random.
@@ -395,6 +466,86 @@ class GameStateService extends ChangeNotifier {
     }
   }
 
+  // ============================================================
+  // BOSS RAID REWARD
+  // ============================================================
+
+  /// Mengklaim reward kemenangan Boss Raid.
+  ///
+  /// First Clear memberikan bonus reward 50%.
+  /// Repeat Clear memberikan reward normal.
+  /// Empat anggota tim mendapatkan EXP penuh.
+  /// Progress Boss Raid disimpan melalui Player.
+  Future<BossRaidReward?> claimBossRaidReward({
+    required String battleId,
+    required int raidLevel,
+    required List<String> creatureIds,
+  }) async {
+    if (battleId.trim().isEmpty ||
+        _claimedBattleIds.contains(battleId) ||
+        _processingBattleIds.contains(battleId)) {
+      return null;
+    }
+
+    if (!_hasValidBattleTeam(creatureIds)) {
+      return null;
+    }
+
+    if (!_bossRaidProgressService.isLevelUnlocked(
+      player: _player,
+      level: raidLevel,
+    )) {
+      return null;
+    }
+
+    final isFirstClear = _bossRaidProgressService.isFirstClear(
+      player: _player,
+      level: raidLevel,
+    );
+
+    final reward = _bossRaidRewardService.getReward(
+      level: raidLevel,
+      isFirstClear: isFirstClear,
+    );
+
+    if (reward == null) return null;
+
+    _processingBattleIds.add(battleId);
+
+    try {
+      final updatedPlayer = _bossRaidProgressService.recordLevelClear(
+        player: _player,
+        level: raidLevel,
+      );
+
+      final playerWithCurrency = updatedPlayer.copyWith(
+        gold: updatedPlayer.gold + reward.gold,
+        essence: updatedPlayer.essence + reward.essence,
+      );
+
+      final rewardedPlayer = _applyCreatureExp(
+        player: playerWithCurrency,
+        creatureIds: creatureIds,
+        gainedExp: reward.creatureExp,
+      );
+
+      await _saveService.savePlayer(rewardedPlayer);
+
+      _player = rewardedPlayer;
+      _claimedBattleIds.add(battleId);
+
+      notifyListeners();
+
+      return reward;
+    } finally {
+      _processingBattleIds.remove(battleId);
+    }
+  }
+
+  // ============================================================
+  // NORMAL BATTLE REWARD
+  // ============================================================
+
   /// Mengklaim reward kemenangan Normal Battle.
   /// Empat anggota tim mendapatkan EXP penuh.
   Future<BattleReward?> claimNormalBattleReward({
@@ -456,6 +607,10 @@ class GameStateService extends ChangeNotifier {
       creatureIds: creatureIds,
     );
   }
+
+  // ============================================================
+  // SAVE GAME
+  // ============================================================
 
   /// Menyimpan seluruh data permainan.
   Future<void> saveGame() async {
