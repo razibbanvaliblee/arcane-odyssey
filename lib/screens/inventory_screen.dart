@@ -4,6 +4,7 @@ import '../data/item_data.dart';
 import '../data/limited_creature_data.dart';
 import '../data/limited_event_data.dart';
 import '../data/nexus_exchange_data.dart';
+import '../data/collaboration_badge_data.dart';
 import '../models/item_model.dart';
 import '../models/rarity_model.dart';
 import '../services/game_state_service.dart';
@@ -448,6 +449,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
                       final isLimited = _isLimited(creature.id);
                       final isNexusExclusive = _isNexusExclusive(creature.id);
+                      final collaborationBadge =
+                          CollaborationBadgeData.getBadge(creature.id);
 
                       return _CreatureInventoryCard(
                         creature: creature,
@@ -455,6 +458,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                         rarityColor: _rarityColor(creature.rarity),
                         isLimited: isLimited,
                         isNexusExclusive: isNexusExclusive,
+                        collaborationBadge: collaborationBadge,
                         level: level,
                         exp: exp,
                         onTap: () {
@@ -464,6 +468,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                             count,
                             isLimited,
                             isNexusExclusive,
+                            collaborationBadge,
                             level,
                             exp,
                           );
@@ -538,6 +543,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
     int count,
     bool isLimited,
     bool isNexusExclusive,
+    CollaborationBadge? collaborationBadge,
     int level,
     int exp,
   ) {
@@ -588,6 +594,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                               rarityColor,
                               isLimited,
                               isNexusExclusive,
+                              collaborationBadge,
                               level,
                               exp,
                             ),
@@ -608,6 +615,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                         rarityColor,
                         isLimited,
                         isNexusExclusive,
+                        collaborationBadge,
                         level,
                         exp,
                       ),
@@ -663,6 +671,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
     Color rarityColor,
     bool isLimited,
     bool isNexusExclusive,
+    CollaborationBadge? collaborationBadge,
     int level,
     int exp,
   ) {
@@ -694,8 +703,14 @@ class _InventoryScreenState extends State<InventoryScreen> {
             ),
             if (isNexusExclusive)
               _detailBadge('SHATTERED NEXUS', _nexusColor)
-            else if (isLimited)
-              _detailBadge('LIMITED', _purple),
+            else ...[
+              if (isLimited) _detailBadge('LIMITED', _purple),
+              if (collaborationBadge != null)
+                _detailBadge(
+                  collaborationBadge.label,
+                  collaborationBadge.textColor,
+                ),
+            ],
             CreatureRoleIcons(
               primaryRole: creature.primaryRole,
               secondaryRole: creature.secondaryRole,
@@ -834,11 +849,13 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
 class _CreatureInventoryCard extends StatelessWidget {
   static const Color _nexusColor = Color(0xFF80DEEA);
+
   final Creature creature;
   final int count;
   final Color rarityColor;
   final bool isLimited;
   final bool isNexusExclusive;
+  final CollaborationBadge? collaborationBadge;
   final VoidCallback onTap;
   final int level;
   final int exp;
@@ -849,6 +866,7 @@ class _CreatureInventoryCard extends StatelessWidget {
     required this.rarityColor,
     required this.isLimited,
     required this.isNexusExclusive,
+    required this.collaborationBadge,
     required this.onTap,
     required this.level,
     required this.exp,
@@ -919,18 +937,40 @@ class _CreatureInventoryCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (isNexusExclusive)
-                      Positioned(
-                        top: 6,
-                        left: 6,
-                        child: _cardBadge('NEXUS', _nexusColor),
-                      )
-                    else if (isLimited)
-                      Positioned(
-                        top: 6,
-                        left: 6,
-                        child: _cardBadge('LIMITED', const Color(0xFF7B2CBF)),
+
+                    // LIMITED / NEXUS + COLLABORATION BADGE
+                    Positioned(
+                      top: 6,
+                      left: 6,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (isNexusExclusive)
+                            _cardBadge(
+                              'NEXUS',
+                              _nexusColor,
+                              const Color(0xFF171329),
+                            )
+                          else if (isLimited)
+                            _cardBadge(
+                              'LIMITED',
+                              const Color(0xFF7B2CBF),
+                              Colors.white,
+                            ),
+                          if (!isNexusExclusive &&
+                              collaborationBadge != null) ...[
+                            const SizedBox(height: 4),
+                            _cardBadge(
+                              collaborationBadge!.label,
+                              collaborationBadge!.backgroundColor,
+                              collaborationBadge!.textColor,
+                            ),
+                          ],
+                        ],
                       ),
+                    ),
+
                     Positioned(
                       bottom: 7,
                       left: 7,
@@ -1105,7 +1145,7 @@ class _CreatureInventoryCard extends StatelessWidget {
     );
   }
 
-  Widget _cardBadge(String label, Color background) {
+  Widget _cardBadge(String label, Color background, Color textColor) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
       decoration: BoxDecoration(
@@ -1115,8 +1155,8 @@ class _CreatureInventoryCard extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: const TextStyle(
-          color: Color(0xFF171329),
+        style: TextStyle(
+          color: textColor,
           fontSize: 8,
           fontWeight: FontWeight.bold,
           letterSpacing: 0.5,

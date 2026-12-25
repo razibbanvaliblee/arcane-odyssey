@@ -1,0 +1,68 @@
+import 'package:flutter/material.dart';
+
+class CollaborationBadge {
+  final String label;
+  final Color backgroundColor;
+  final Color textColor;
+
+  const CollaborationBadge({
+    required this.label,
+    required this.backgroundColor,
+    required this.textColor,
+  });
+}
+
+class CollaborationBadgeData {
+  static const CollaborationBadge ancientGods = CollaborationBadge(
+    label: 'ANCIENT GODS',
+    backgroundColor: Color(0xFF6B4F19),
+    textColor: Color(0xFFFFD166),
+  );
+
+  static const CollaborationBadge scpFoundation = CollaborationBadge(
+    label: 'SCP FOUNDATION',
+    backgroundColor: Color(0xFF263B35),
+    textColor: Color(0xFFB9E4C9),
+  );
+
+  static const CollaborationBadge eldenRing = CollaborationBadge(
+    label: 'ELDEN RING',
+    backgroundColor: Color(0xFF8C2635),
+    textColor: Color(0xFFFFDCA8),
+  );
+
+  static const CollaborationBadge soloLeveling = CollaborationBadge(
+    label: 'SOLO LEVELING',
+    backgroundColor: Color(0xFF39205C),
+    textColor: Color(0xFFD7B8FF),
+  );
+
+  static const Map<String, CollaborationBadge> badgesByCreatureId = {
+    'ancient_gods_001': ancientGods,
+    'ancient_gods_002': ancientGods,
+    'ancient_gods_003': ancientGods,
+
+    'scp_foundation_001': scpFoundation,
+    'scp_foundation_002': scpFoundation,
+    'scp_foundation_003': scpFoundation,
+    'scp_foundation_004': scpFoundation,
+    'scp_foundation_005': scpFoundation,
+
+    'elden_ring_001': eldenRing,
+    'elden_ring_002': eldenRing,
+    'elden_ring_003': eldenRing,
+    'elden_ring_004': eldenRing,
+    'elden_ring_005': eldenRing,
+
+    'solo_leveling_001': soloLeveling,
+    'solo_leveling_002': soloLeveling,
+    'solo_leveling_003': soloLeveling,
+    'solo_leveling_004': soloLeveling,
+    'solo_leveling_005': soloLeveling,
+    'solo_leveling_006': soloLeveling,
+  };
+
+  static CollaborationBadge? getBadge(String creatureId) {
+    return badgesByCreatureId[creatureId];
+  }
+}

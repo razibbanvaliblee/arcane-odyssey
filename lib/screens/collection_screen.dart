@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/collaboration_badge_data.dart';
 import '../data/item_data.dart';
 import '../data/limited_creature_data.dart';
 import '../data/limited_event_data.dart';
@@ -540,12 +541,15 @@ class _CollectionScreenState extends State<CollectionScreen> {
                       final isDiscovered = (collection[creature.id] ?? 0) > 0;
                       final isLimited = _isLimited(creature.id);
                       final isNexusExclusive = _isNexusExclusive(creature.id);
+                      final collaborationBadge =
+                          CollaborationBadgeData.getBadge(creature.id);
 
                       return _CollectionCreatureCard(
                         creature: creature,
                         isDiscovered: isDiscovered,
                         isLimited: isLimited,
                         isNexusExclusive: isNexusExclusive,
+                        collaborationBadge: collaborationBadge,
                         rarityColor: _rarityColor(creature.rarity),
                         onTap: isDiscovered
                             ? () => _showCreatureDetails(
@@ -553,6 +557,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
                                 creature,
                                 isLimited: isLimited,
                                 isNexusExclusive: isNexusExclusive,
+                                collaborationBadge: collaborationBadge,
                               )
                             : null,
                       );
@@ -573,6 +578,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
     Creature creature, {
     required bool isLimited,
     required bool isNexusExclusive,
+    required CollaborationBadge? collaborationBadge,
   }) {
     final rarityColor = _rarityColor(creature.rarity);
 
@@ -654,9 +660,20 @@ class _CollectionScreenState extends State<CollectionScreen> {
                               creature.rarity.displayName.toUpperCase(),
                               rarityColor,
                             ),
-                            if (isLimited) _detailBadge('LIMITED', _accent),
                             if (isNexusExclusive)
-                              _detailBadge('SHATTERED NEXUS', _purple),
+                              _detailBadge('SHATTERED NEXUS', _purple)
+                            else ...[
+                              if (isLimited) _detailBadge('LIMITED', _accent),
+                              if (collaborationBadge != null)
+                                _detailBadge(
+                                  collaborationBadge.label,
+                                  collaborationBadge.backgroundColor,
+                                  textColor: collaborationBadge.textColor,
+                                  backgroundColor: collaborationBadge
+                                      .backgroundColor
+                                      .withValues(alpha: 0.2),
+                                ),
+                            ],
                             CreatureRoleIcons(
                               primaryRole: creature.primaryRole,
                               secondaryRole: creature.secondaryRole,
@@ -708,18 +725,23 @@ class _CollectionScreenState extends State<CollectionScreen> {
     );
   }
 
-  Widget _detailBadge(String label, Color color) {
+  Widget _detailBadge(
+    String label,
+    Color color, {
+    Color? textColor,
+    Color? backgroundColor,
+  }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
+        color: backgroundColor ?? color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: color),
       ),
       child: Text(
         label,
         style: TextStyle(
-          color: color,
+          color: textColor ?? color,
           fontSize: 10,
           fontWeight: FontWeight.bold,
           letterSpacing: 1,
@@ -738,6 +760,7 @@ class _CollectionCreatureCard extends StatelessWidget {
   final bool isDiscovered;
   final bool isLimited;
   final bool isNexusExclusive;
+  final CollaborationBadge? collaborationBadge;
   final Color rarityColor;
   final VoidCallback? onTap;
 
@@ -746,6 +769,7 @@ class _CollectionCreatureCard extends StatelessWidget {
     required this.isDiscovered,
     required this.isLimited,
     required this.isNexusExclusive,
+    required this.collaborationBadge,
     required this.rarityColor,
     this.onTap,
   });
@@ -857,6 +881,8 @@ class _CollectionCreatureCard extends StatelessWidget {
                         Colors.white,
                       ),
                     ),
+
+                    // COLLABORATION BADGES
                     if (isNexusExclusive)
                       Positioned(
                         top: 6,
@@ -867,16 +893,32 @@ class _CollectionCreatureCard extends StatelessWidget {
                           Colors.white,
                         ),
                       )
-                    else if (isLimited)
+                    else if (isLimited || collaborationBadge != null)
                       Positioned(
                         top: 6,
                         right: 6,
-                        child: _cardBadge(
-                          'LIMITED',
-                          const Color(0xFF7B2CBF),
-                          Colors.white,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (isLimited)
+                              _cardBadge(
+                                'LIMITED',
+                                const Color(0xFF7B2CBF),
+                                Colors.white,
+                              ),
+                            if (isLimited && collaborationBadge != null)
+                              const SizedBox(height: 4),
+                            if (collaborationBadge != null)
+                              _cardBadge(
+                                collaborationBadge!.label,
+                                collaborationBadge!.backgroundColor,
+                                collaborationBadge!.textColor,
+                              ),
+                          ],
                         ),
                       ),
+
                     if (isDiscovered)
                       Positioned(
                         bottom: 7,
