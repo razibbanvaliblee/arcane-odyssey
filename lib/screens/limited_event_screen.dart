@@ -34,6 +34,10 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
   static const Color _purple = Color(0xFF8B5CF6);
 
   bool get _isScpEvent => widget.event.id == LimitedEventData.scpFoundationId;
+  bool get _isSoloLevelingEvent =>
+      widget.event.id == LimitedEventData.soloLevelingId;
+
+  bool get _isEldenRingEvent => widget.event.id == LimitedEventData.eldenRingId;
 
   @override
   void initState() {
@@ -469,19 +473,31 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
         : 'EVENT ENDED';
 
     final featuredCreature = widget.event.creatures.firstWhere(
-      (creature) => _isScpEvent
-          ? creature.id == 'scp_001_scarlet_king'
-          : creature.id == 'ancient_gods_001',
+      (creature) => creature.id == widget.event.featuredCreatureId,
       orElse: () => widget.event.creatures.first,
     );
 
-    final title = _isScpEvent ? 'SCP FOUNDATION' : 'ANCIENT GODS';
+    final String title;
+    final String subtitle;
+    final String description;
 
-    final subtitle = _isScpEvent ? 'CONTAINMENT BREACH' : 'PRIMORDIAL COVENANT';
-
-    final description = _isScpEvent
-        ? 'Five anomalous entities have entered the Aetherion world.'
-        : 'Awaken the primordial beings who shaped the world.';
+    if (_isScpEvent) {
+      title = 'SCP FOUNDATION';
+      subtitle = 'CONTAINMENT BREACH';
+      description = 'Five anomalous entities have entered the Aetherion world.';
+    } else if (_isSoloLevelingEvent) {
+      title = 'SOLO LEVELING';
+      subtitle = 'RISE OF THE SHADOW MONARCH';
+      description = 'Gather Shadow Tokens and recruit the legendary shadows and Monarchs.';
+    } else if (_isEldenRingEvent) {
+      title = 'ELDEN RING';
+      subtitle = 'THE SHATTERED LANDS';
+      description = 'When the Golden Order Falls, a New Age Begins.';
+    } else {
+      title = 'ANCIENT GODS';
+      subtitle = 'PRIMORDIAL COVENANT';
+      description = 'Awaken the primordial beings who shaped the world.';
+    }
 
     return Container(
       height: 260,
@@ -507,11 +523,13 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
               fit: BoxFit.contain,
               alignment: Alignment.centerRight,
               errorBuilder: (context, error, stackTrace) {
+                debugPrint(
+                  'Event hero artwork failed: ${featuredCreature.imagePath} | $error',
+                );
                 return const Icon(Icons.auto_awesome, color: _gold, size: 100);
               },
             ),
           ),
-
           Positioned(
             left: 22,
             top: 20,
@@ -530,9 +548,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                     letterSpacing: 2,
                   ),
                 ),
-
                 const SizedBox(height: 10),
-
                 Text(
                   title,
                   style: const TextStyle(
@@ -542,9 +558,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                     letterSpacing: 1,
                   ),
                 ),
-
                 const SizedBox(height: 4),
-
                 Text(
                   subtitle,
                   style: const TextStyle(
@@ -554,9 +568,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                     letterSpacing: 1.3,
                   ),
                 ),
-
                 const SizedBox(height: 14),
-
                 Text(
                   statusText,
                   style: const TextStyle(
@@ -565,9 +577,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                     letterSpacing: 1,
                   ),
                 ),
-
                 const SizedBox(height: 5),
-
                 Text(
                   _isEventActive || _isUpcoming
                       ? _formatDuration(_remaining)
@@ -578,9 +588,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                     fontSize: 17,
                   ),
                 ),
-
                 const SizedBox(height: 10),
-
                 Text(
                   description,
                   maxLines: 3,
@@ -699,9 +707,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
         itemBuilder: (context, index) {
           final creature = widget.event.creatures[index];
 
-          final isFeatured = _isScpEvent
-              ? creature.id == 'scp_001_scarlet_king'
-              : creature.id == 'ancient_gods_001';
+          final isFeatured = creature.id == widget.event.featuredCreatureId;
 
           return _creatureCard(
             creature,

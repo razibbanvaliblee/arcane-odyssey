@@ -90,7 +90,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       MaterialPageRoute(
         builder: (context) => LimitedEventScreen(
           gameState: widget.gameState,
-          event: LimitedEventData.eldenRingEvent,
+          event: LimitedEventData.soloLevelingEvent,
         ),
       ),
     );
@@ -528,12 +528,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   // ==========================================
 
   Widget _buildLimitedEventBanner() {
-    final event = LimitedEventData.eldenRingEvent;
+    final event = LimitedEventData.soloLevelingEvent;
     final now = DateTime.now().toUtc();
     final isActive = event.isActive(now);
     final isUpcoming = now.isBefore(event.startAt);
 
-    final characters = LimitedEventData.eldenRingCreatures;
+    final characters = LimitedEventData.soloLevelingCreatures;
 
     return Material(
       color: Colors.transparent,
@@ -546,28 +546,28 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: const Color(0xFFD6AD58).withValues(alpha: 0.7),
+              color: const Color(0xFF8B5CF6).withValues(alpha: 0.75),
             ),
             gradient: const LinearGradient(
-              colors: [Color(0xFF392A20), Color(0xFF211A18), Color(0xFF100D10)],
+              colors: [Color(0xFF301B46), Color(0xFF211329), Color(0xFF100D18)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
           ),
           child: Stack(
             children: [
-              // Five Elden Ring characters
+              // Solo Leveling characters
               Positioned(
                 right: -5,
                 top: 4,
                 bottom: 4,
-                width: 165,
+                width: 190,
                 child: Stack(
                   alignment: Alignment.centerRight,
                   children: [
                     for (int i = 0; i < characters.length; i++)
                       Positioned(
-                        right: i * 24.0,
+                        right: i * 23.0,
                         top: 8,
                         bottom: 8,
                         child: Image.asset(
@@ -585,7 +585,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
               // Event information
               Padding(
-                padding: const EdgeInsets.fromLTRB(14, 12, 145, 12),
+                padding: const EdgeInsets.fromLTRB(14, 12, 160, 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -594,7 +594,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       children: [
                         const Icon(
                           Icons.auto_awesome,
-                          color: Color(0xFFFFD166),
+                          color: Color(0xFFB794F6),
                           size: 13,
                         ),
                         const SizedBox(width: 5),
@@ -605,7 +605,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                               ? 'COMING SOON'
                               : 'EVENT ENDED',
                           style: const TextStyle(
-                            color: Color(0xFFFFD166),
+                            color: Color(0xFFB794F6),
                             fontSize: 9,
                             fontWeight: FontWeight.bold,
                             letterSpacing: 1.3,
@@ -615,19 +615,19 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     ),
                     const SizedBox(height: 5),
                     const Text(
-                      'THE SHATTERED LANDS',
-                      maxLines: 1,
+                      'RISE OF THE SHADOW MONARCH',
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w900,
-                        fontSize: 14,
+                        fontSize: 12,
                         letterSpacing: 0.3,
                       ),
                     ),
                     const SizedBox(height: 3),
                     const Text(
-                      'Elden Ring Limited Event',
+                      'Solo Leveling Limited Event',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: Colors.white70, fontSize: 10),
@@ -641,7 +641,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 bottom: 9,
                 child: Icon(
                   Icons.arrow_forward_rounded,
-                  color: Color(0xFFFFD166),
+                  color: Color(0xFFB794F6),
                   size: 19,
                 ),
               ),

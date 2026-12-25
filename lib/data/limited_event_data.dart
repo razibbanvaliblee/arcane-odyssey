@@ -446,6 +446,200 @@ class LimitedEventData {
     startAt: eldenRingStartAt,
   );
 
+  // ============================================================
+  // SOLO LEVELING LIMITED EVENT
+  // RISE OF THE SHADOW MONARCH
+  // ============================================================
+
+  static const String soloLevelingId = 'solo_leveling_01';
+
+  // 25 December 2026, 16:00 WIB (09:00 UTC).
+  // Event berlangsung tepat 48 jam.
+  static final DateTime soloLevelingStartAt = DateTime.utc(2026, 12, 25, 9, 0);
+
+  static const int soloLevelingTicketGoldCost = 1000;
+
+  // ------------------------------------------------------------
+  // IGRIS - LEGENDARY
+  // ------------------------------------------------------------
+
+  static const Creature soloLevelingIgris = Creature(
+    id: 'solo_leveling_001',
+    name: 'Igris',
+    description: 'The Blood-Red Commander. A loyal shadow knight who wields his blade with deadly precision.',
+    rarity: Rarity.legendary,
+    element: 'Dark',
+    power: 9000,
+    imagePath: 'assets/images/creatures/solo_leveling_igris.png',
+    baseHp: 1250,
+    baseAtk: 320,
+    baseDef: 130,
+    baseSpd: 70,
+    primaryRole: CreatureRole.dps,
+    secondaryRole: CreatureRole.support,
+  );
+
+  // ------------------------------------------------------------
+  // BERU - DIVINE
+  // ------------------------------------------------------------
+
+  static const Creature soloLevelingBeru = Creature(
+    id: 'solo_leveling_002',
+    name: 'Beru',
+    description: 'The Shadow Monarch’s Fierce Ant. A terrifying shadow soldier with overwhelming speed and destructive power.',
+    rarity: Rarity.divine,
+    element: 'Dark',
+    power: 14000,
+    imagePath: 'assets/images/creatures/solo_leveling_beru.png',
+    baseHp: 1600,
+    baseAtk: 360,
+    baseDef: 140,
+    baseSpd: 80,
+    primaryRole: CreatureRole.dps,
+    secondaryRole: CreatureRole.healer,
+  );
+
+  // ------------------------------------------------------------
+  // BELLION - DIVINE
+  // ------------------------------------------------------------
+
+  static const Creature soloLevelingBellion = Creature(
+    id: 'solo_leveling_003',
+    name: 'Bellion',
+    description: 'The Grand Marshal of Shadows. The oldest and most powerful servant of the Shadow Monarch.',
+    rarity: Rarity.divine,
+    element: 'Dark',
+    power: 16000,
+    imagePath: 'assets/images/creatures/solo_leveling_bellion.png',
+    baseHp: 1700,
+    baseAtk: 390,
+    baseDef: 160,
+    baseSpd: 75,
+    primaryRole: CreatureRole.dps,
+    secondaryRole: CreatureRole.support,
+  );
+
+  // ------------------------------------------------------------
+  // ASHBORN - CELESTIAL
+  // ------------------------------------------------------------
+
+  static const Creature soloLevelingAshborn = Creature(
+    id: 'solo_leveling_004',
+    name: 'Ashborn',
+    description: 'The Original Shadow Monarch. The King of the Dead who commands an endless army of shadows.',
+    rarity: Rarity.celestial,
+    element: 'Dark',
+    power: 19500,
+    imagePath: 'assets/images/creatures/solo_leveling_ashborn.png',
+    baseHp: 1850,
+    baseAtk: 430,
+    baseDef: 165,
+    baseSpd: 80,
+    primaryRole: CreatureRole.dps,
+    secondaryRole: CreatureRole.support,
+  );
+
+  // ------------------------------------------------------------
+  // ANTARES - CELESTIAL
+  // ------------------------------------------------------------
+
+  static const Creature soloLevelingAntares = Creature(
+    id: 'solo_leveling_005',
+    name: 'Antares',
+    description: 'The Monarch of Destruction. The Dragon King whose devastating power threatens the very existence of worlds.',
+    rarity: Rarity.celestial,
+    element: 'Fire',
+    power: 20000,
+    imagePath: 'assets/images/creatures/solo_leveling_antares.png',
+    baseHp: 1900,
+    baseAtk: 460,
+    baseDef: 170,
+    baseSpd: 65,
+    primaryRole: CreatureRole.dps,
+  );
+
+  // ------------------------------------------------------------
+  // SUNG JIN-WOO - CELESTIAL
+  // ------------------------------------------------------------
+
+  static const Creature soloLevelingSungJinWoo = Creature(
+    id: 'solo_leveling_006',
+    name: 'Sung Jin-Woo',
+    description: 'The Shadow Monarch. The strongest hunter who transcended death and gained dominion over an endless shadow army.',
+    rarity: Rarity.celestial,
+    element: 'Dark',
+    power: 20500,
+    imagePath: 'assets/images/creatures/solo_leveling_sung_jin_woo.png',
+    baseHp: 1750,
+    baseAtk: 440,
+    baseDef: 150,
+    baseSpd: 90,
+    primaryRole: CreatureRole.dps,
+    secondaryRole: CreatureRole.support,
+  );
+
+  static const List<Creature> soloLevelingCreatures = [
+    soloLevelingIgris,
+    soloLevelingBeru,
+    soloLevelingBellion,
+    soloLevelingAshborn,
+    soloLevelingAntares,
+    soloLevelingSungJinWoo,
+  ];
+
+  // Summon Solo Leveling hanya menghasilkan Shadow Tokens.
+  static const Map<Rarity, int> soloLevelingRarityWeights = {};
+
+  // ------------------------------------------------------------
+  // SOLO LEVELING EVENT CREATION
+  // ------------------------------------------------------------
+
+  static LimitedEvent createSoloLevelingEvent({required DateTime startAt}) {
+    final utcStart = startAt.toUtc();
+
+    return LimitedEvent(
+      id: soloLevelingId,
+      name: 'Solo Leveling: Rise of the Shadow Monarch',
+      description: 'Gather Shadow Tokens and recruit the legendary shadows and Monarchs.',
+      startAt: utcStart,
+      endAt: utcStart.add(const Duration(hours: 48)),
+      ticketGoldCost: soloLevelingTicketGoldCost,
+      creatures: soloLevelingCreatures,
+      rarityWeights: soloLevelingRarityWeights,
+      featuredCreatureId: soloLevelingSungJinWoo.id,
+      exchangeRewards: const [
+        LimitedEventExchangeReward(
+          creatureId: 'solo_leveling_001',
+          tokenCost: 1000,
+        ),
+        LimitedEventExchangeReward(
+          creatureId: 'solo_leveling_002',
+          tokenCost: 2000,
+        ),
+        LimitedEventExchangeReward(
+          creatureId: 'solo_leveling_003',
+          tokenCost: 3000,
+        ),
+        LimitedEventExchangeReward(
+          creatureId: 'solo_leveling_004',
+          tokenCost: 4500,
+        ),
+        LimitedEventExchangeReward(
+          creatureId: 'solo_leveling_005',
+          tokenCost: 5000,
+        ),
+        LimitedEventExchangeReward(
+          creatureId: 'solo_leveling_006',
+          tokenCost: 6000,
+        ),
+      ],
+    );
+  }
+
+  static final LimitedEvent soloLevelingEvent = createSoloLevelingEvent(
+    startAt: soloLevelingStartAt,
+  );
+
   // ------------------------------------------------------------
   // ALL EVENT CREATURES
   // ------------------------------------------------------------
@@ -454,5 +648,6 @@ class LimitedEventData {
     ...ancientGodsCreatures,
     ...scpFoundationCreatures,
     ...eldenRingCreatures,
+    ...soloLevelingCreatures,
   ];
 }

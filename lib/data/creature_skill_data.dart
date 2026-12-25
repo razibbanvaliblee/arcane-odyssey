@@ -1428,6 +1428,197 @@ class CreatureSkillData {
       ),
     ],
 
+    // ============================================================
+    // SOLO LEVELING — RISE OF THE SHADOW MONARCH LIMITED EVENT
+    // ============================================================
+
+    // IGRIS — LEGENDARY
+    'solo_leveling_001': [
+      BattleSkill(
+        id: 'igris_signature',
+        name: 'Crimson Sword Dance',
+        description: 'Igris melancarkan tebasan pedang beruntun ke satu musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 2.2,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'igris_ultimate',
+        name: 'Knight of the Shadow Monarch',
+        description:
+            'Igris menyerang seluruh musuh dengan kekuatan ksatria bayangan.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 2.5,
+        cooldown: 4,
+        essenceCost: 75,
+      ),
+    ],
+
+    // BERU — DIVINE
+    'solo_leveling_002': [
+      BattleSkill(
+        id: 'beru_signature',
+        name: 'King of Insects',
+        description: 'Beru menyerang satu musuh dengan kecepatan brutal dan memulihkan 25% damage yang diberikan.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 2.4,
+        selfHealDamageRatio: 0.25,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'beru_ultimate',
+        name: 'Monarch of the Ants',
+        description: 'Beru melepaskan kekuatan rajanya, menghantam seluruh musuh dan memulihkan 35% damage yang diberikan.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 2.7,
+        selfHealDamageRatio: 0.35,
+        cooldown: 4,
+        essenceCost: 125,
+      ),
+    ],
+
+    // BELLION — DIVINE
+    'solo_leveling_003': [
+      BattleSkill(
+        id: 'bellion_signature',
+        name: 'Supreme Swordsmanship',
+        description: 'Bellion menebas satu musuh dengan pedang ekornya dan mengurangi Defense target sebesar 25% selama 2 giliran.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 2.5,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.defense,
+            multiplier: -0.25,
+            duration: 2,
+          ),
+        ],
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'bellion_ultimate',
+        name: 'Grand Marshal’s Judgment',
+        description: 'Bellion melancarkan tebasan dahsyat ke seluruh musuh dan mengurangi Defense mereka sebesar 20% selama 2 giliran.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 2.8,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.defense,
+            multiplier: -0.20,
+            duration: 2,
+          ),
+        ],
+        cooldown: 4,
+        essenceCost: 125,
+      ),
+    ],
+
+    // ASHBORN — CELESTIAL
+    'solo_leveling_004': [
+      BattleSkill(
+        id: 'ashborn_signature',
+        name: 'Shadow Exchange',
+        description: 'Ashborn menyerang satu musuh dengan kekuatan Monarch dan meningkatkan Speed-nya sebesar 25% selama 2 giliran.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 2.8,
+        selfStatEffects: [
+          SkillStatEffect(stat: SkillStat.speed, multiplier: 0.25, duration: 2),
+        ],
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'ashborn_ultimate',
+        name: 'The Original Shadow Monarch',
+        description: 'Ashborn melepaskan kekuatan Monarch sejati, menghancurkan seluruh musuh dan mengurangi Attack mereka sebesar 25% selama 2 giliran.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 3.0,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.attack,
+            multiplier: -0.25,
+            duration: 2,
+          ),
+        ],
+        cooldown: 4,
+        essenceCost: 175,
+      ),
+    ],
+
+    // ANTARES — CELESTIAL
+    'solo_leveling_005': [
+      BattleSkill(
+        id: 'antares_signature',
+        name: 'Dragon Fear',
+        description: 'Antares melepaskan aura ketakutan naga yang menghantam seluruh musuh dan mengurangi Attack mereka sebesar 25% selama 2 giliran.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 2.5,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.attack,
+            multiplier: -0.25,
+            duration: 2,
+          ),
+        ],
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'antares_ultimate',
+        name: 'Destruction Monarch',
+        description: 'Antares berubah menjadi Monarch of Destruction dan menghancurkan seluruh musuh dengan serangan dahsyat.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 3.5,
+        cooldown: 4,
+        essenceCost: 175,
+      ),
+    ],
+
+    // SUNG JIN-WOO — CELESTIAL
+    'solo_leveling_006': [
+      BattleSkill(
+        id: 'sung_jin_woo_signature',
+        name: 'Arise',
+        description: 'Sung Jin-Woo menyerang satu musuh dengan kekuatan bayangan dan meningkatkan Attack serta Speed-nya sebesar 25% selama 2 giliran.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 2.8,
+        selfStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.attack,
+            multiplier: 0.25,
+            duration: 2,
+          ),
+          SkillStatEffect(stat: SkillStat.speed, multiplier: 0.25, duration: 2),
+        ],
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'sung_jin_woo_ultimate',
+        name: 'Domain of the Shadow Monarch',
+        description: 'Sung Jin-Woo melepaskan Domain of the Shadow Monarch, menghantam seluruh musuh dan mengurangi Defense mereka sebesar 30% selama 2 giliran.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 3.2,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.defense,
+            multiplier: -0.30,
+            duration: 2,
+          ),
+        ],
+        cooldown: 4,
+        essenceCost: 175,
+      ),
+    ],
+
     // SHATTERED NEXUS — ELYNDRA (DIVINE)
     'nexus_001': [
       BattleSkill(
