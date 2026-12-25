@@ -1,4 +1,3 @@
-
 enum Rarity {
   common,
   uncommon,
@@ -8,6 +7,7 @@ enum Rarity {
   mythical,
   divine,
   celestial,
+  eternal,
 }
 
 extension RarityExtension on Rarity {
@@ -29,10 +29,13 @@ extension RarityExtension on Rarity {
         return 'Divine';
       case Rarity.celestial:
         return 'Celestial';
+      case Rarity.eternal:
+        return 'Eternal';
     }
   }
 
-  // Bobot RNG dari total 100.000
+  // Bobot RNG dari total 100.000.
+  // Eternal tidak tersedia melalui regular summon.
   int get weight {
     switch (this) {
       case Rarity.common:
@@ -51,13 +54,15 @@ extension RarityExtension on Rarity {
         return 49;
       case Rarity.celestial:
         return 1;
+      case Rarity.eternal:
+        return 0;
     }
   }
 
-  // Persentase kemungkinan mendapatkan rarity
+  // Persentase kemungkinan mendapatkan rarity.
   double get dropRate => weight / 1000;
 
-  // Essence yang diperoleh dari duplicate creature
+  // Essence yang diperoleh dari duplicate creature.
   int get essenceValue {
     switch (this) {
       case Rarity.common:
@@ -76,6 +81,8 @@ extension RarityExtension on Rarity {
         return 500;
       case Rarity.celestial:
         return 2000;
+      case Rarity.eternal:
+        return 0;
     }
   }
 }

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../models/item_model.dart';
@@ -11,10 +10,7 @@ import '../models/rarity_model.dart';
 class SummonAnimation extends StatefulWidget {
   final Creature creature;
 
-  const SummonAnimation({
-    super.key,
-    required this.creature,
-  });
+  const SummonAnimation({super.key, required this.creature});
 
   @override
   State<SummonAnimation> createState() => _SummonAnimationState();
@@ -61,8 +57,7 @@ class _SummonAnimationState extends State<SummonAnimation>
           animation: _controller,
           builder: (context, child) {
             final progress = _controller.value;
-            final revealProgress =
-                ((progress - 0.55) / 0.45).clamp(0.0, 1.0);
+            final revealProgress = ((progress - 0.55) / 0.45).clamp(0.0, 1.0);
             final glow = 0.25 + (progress * 0.75);
 
             return Container(
@@ -146,9 +141,7 @@ class _SummonAnimationState extends State<SummonAnimation>
                               shape: BoxShape.circle,
                               gradient: RadialGradient(
                                 colors: [
-                                  _rarityColor.withValues(
-                                    alpha: 0.65 * glow,
-                                  ),
+                                  _rarityColor.withValues(alpha: 0.65 * glow),
                                   _rarityColor.withValues(alpha: 0.08),
                                   Colors.transparent,
                                 ],
@@ -164,10 +157,10 @@ class _SummonAnimationState extends State<SummonAnimation>
                                 height: imageSize,
                                 fit: BoxFit.contain,
                                 errorBuilder: (_, _, _) => Icon(
-  Icons.auto_awesome,
-  color: _rarityColor,
-  size: 90,
-),
+                                  Icons.auto_awesome,
+                                  color: _rarityColor,
+                                  size: 90,
+                                ),
                               ),
                             )
                           else
@@ -232,10 +225,7 @@ class _SummonAnimationState extends State<SummonAnimation>
                       const Text(
                         'The Arcane Gate is opening...',
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Colors.white70,
-                          fontSize: 14,
-                        ),
+                        style: TextStyle(color: Colors.white70, fontSize: 14),
                       ),
                       const SizedBox(height: 16),
                       TextButton(
@@ -268,18 +258,13 @@ class _SummonAnimationState extends State<SummonAnimation>
 // SUMMON X10 - MULTI REVEAL
 // ============================================================
 
-
 class SummonMultiAnimation extends StatefulWidget {
   final List<Creature> creatures;
 
-  const SummonMultiAnimation({
-    super.key,
-    required this.creatures,
-  });
+  const SummonMultiAnimation({super.key, required this.creatures});
 
   @override
-  State<SummonMultiAnimation> createState() =>
-      _SummonMultiAnimationState();
+  State<SummonMultiAnimation> createState() => _SummonMultiAnimationState();
 }
 
 class _SummonMultiAnimationState extends State<SummonMultiAnimation>
@@ -290,8 +275,7 @@ class _SummonMultiAnimationState extends State<SummonMultiAnimation>
   int get _revealedCount {
     if (_skipped) return widget.creatures.length;
 
-    final progress = ((_controller.value - 0.18) / 0.82)
-        .clamp(0.0, 1.0);
+    final progress = ((_controller.value - 0.18) / 0.82).clamp(0.0, 1.0);
 
     return (progress * widget.creatures.length).ceil();
   }
@@ -327,7 +311,9 @@ class _SummonMultiAnimationState extends State<SummonMultiAnimation>
     final color = summonRarityColor(rarity);
 
     final isSpecial =
-        rarity == Rarity.divine || rarity == Rarity.celestial;
+        rarity == Rarity.divine ||
+        rarity == Rarity.celestial ||
+        rarity == Rarity.eternal;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 350),
@@ -335,15 +321,10 @@ class _SummonMultiAnimationState extends State<SummonMultiAnimation>
       decoration: BoxDecoration(
         color: const Color(0xFF211A39),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: color,
-          width: isSpecial ? 2 : 1.2,
-        ),
+        border: Border.all(color: color, width: isSpecial ? 2 : 1.2),
         boxShadow: [
           BoxShadow(
-            color: color.withValues(
-              alpha: isSpecial ? 0.45 : 0.16,
-            ),
+            color: color.withValues(alpha: isSpecial ? 0.45 : 0.16),
             blurRadius: isSpecial ? 18 : 7,
             spreadRadius: isSpecial ? 2 : 0,
           ),
@@ -356,11 +337,8 @@ class _SummonMultiAnimationState extends State<SummonMultiAnimation>
               creature.imagePath,
               width: double.infinity,
               fit: BoxFit.contain,
-              errorBuilder: (_, _, _) => Icon(
-                Icons.auto_awesome,
-                color: color,
-                size: 32,
-              ),
+              errorBuilder: (_, _, _) =>
+                  Icon(Icons.auto_awesome, color: color, size: 32),
             ),
           ),
           const SizedBox(height: 3),
@@ -403,11 +381,7 @@ class _SummonMultiAnimationState extends State<SummonMultiAnimation>
         ),
       ),
       child: const Center(
-        child: Icon(
-          Icons.question_mark,
-          color: Color(0xFF7653B5),
-          size: 30,
-        ),
+        child: Icon(Icons.question_mark, color: Color(0xFF7653B5), size: 30),
       ),
     );
   }
@@ -416,9 +390,7 @@ class _SummonMultiAnimationState extends State<SummonMultiAnimation>
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton(
-        onPressed: complete
-            ? () => Navigator.of(context).pop()
-            : _skip,
+        onPressed: complete ? () => Navigator.of(context).pop() : _skip,
         style: ElevatedButton.styleFrom(
           backgroundColor: complete
               ? const Color(0xFF7653B5)
@@ -468,10 +440,7 @@ class _SummonMultiAnimationState extends State<SummonMultiAnimation>
               decoration: BoxDecoration(
                 color: const Color(0xFF100D20),
                 borderRadius: BorderRadius.circular(22),
-                border: Border.all(
-                  color: const Color(0xFFB58AFF),
-                  width: 1.5,
-                ),
+                border: Border.all(color: const Color(0xFFB58AFF), width: 1.5),
                 boxShadow: [
                   BoxShadow(
                     color: const Color(0xFFB58AFF).withValues(alpha: 0.25),
@@ -566,16 +535,15 @@ class _SummonMultiAnimationState extends State<SummonMultiAnimation>
 
                           GridView.builder(
                             shrinkWrap: true,
-                            physics:
-                                const NeverScrollableScrollPhysics(),
+                            physics: const NeverScrollableScrollPhysics(),
                             itemCount: widget.creatures.length,
                             gridDelegate:
                                 const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 5,
-                              crossAxisSpacing: 6,
-                              mainAxisSpacing: 7,
-                              childAspectRatio: 0.68,
-                            ),
+                                  crossAxisCount: 5,
+                                  crossAxisSpacing: 6,
+                                  mainAxisSpacing: 7,
+                                  childAspectRatio: 0.68,
+                                ),
                             itemBuilder: (context, index) {
                               if (index < revealed) {
                                 return _buildCreatureCard(
@@ -589,9 +557,7 @@ class _SummonMultiAnimationState extends State<SummonMultiAnimation>
                           ),
                           const SizedBox(height: 10),
                           Text(
-                            complete
-                                ? 'Your summons have been revealed!'
-                                : 'The Arcane Gate is revealing your creatures...',
+                            complete ? 'Your summons have been revealed!' : 'The Arcane Gate is revealing your creatures...',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: complete
@@ -643,5 +609,7 @@ Color summonRarityColor(Rarity rarity) {
       return const Color(0xFFFFD54F);
     case Rarity.celestial:
       return const Color(0xFF80DEEA);
+    case Rarity.eternal:
+      return const Color(0xFFFFE8A3);
   }
 }

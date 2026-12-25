@@ -96,6 +96,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
+  void _openEternalDawnEvent() {
+    unawaited(_audioService.playUiSfx('audio/sfx/menu_open.mp3'));
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => LimitedEventScreen(
+          gameState: widget.gameState,
+          event: LimitedEventData.eternalDawnEvent,
+        ),
+      ),
+    );
+  }
+
   void _onItemTapped(int index) {
     unawaited(_audioService.playUiSfx('audio/sfx/selection.mp3'));
 
@@ -367,9 +381,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           ),
                         ),
 
-                        // LIMITED EVENT BANNER
+                        // LIMITED EVENT BANNERS
                         const SizedBox(height: 20),
                         _buildLimitedEventBanner(),
+                        const SizedBox(height: 12),
+                        _buildEternalDawnBanner(),
 
                         if (widget.gameState.isBossRaidUnlocked) ...[
                           const SizedBox(height: 16),
@@ -652,6 +668,112 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
+  Widget _buildEternalDawnBanner() {
+    final event = LimitedEventData.eternalDawnEvent;
+    final now = DateTime.now().toUtc();
+    final isActive = event.isActive(now);
+    final isUpcoming = now.isBefore(event.startAt);
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: _openEternalDawnEvent,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          height: 112,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: const Color(0xFFFFD166).withValues(alpha: 0.75),
+            ),
+            gradient: const LinearGradient(
+              colors: [Color(0xFF59451F), Color(0xFF30251D), Color(0xFF171329)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+          child: Stack(
+            children: [
+              Positioned(
+                right: 0,
+                top: -8,
+                bottom: -8,
+                width: 150,
+                child: Image.asset(
+                  'assets/images/creatures/azariel.png',
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) {
+                    return const SizedBox.shrink();
+                  },
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 12, 125, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.auto_awesome,
+                          color: Color(0xFFFFD166),
+                          size: 13,
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          isActive
+                              ? 'ETERNAL EVENT'
+                              : isUpcoming
+                              ? 'COMING SOON'
+                              : 'EVENT ENDED',
+                          style: const TextStyle(
+                            color: Color(0xFFFFD166),
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.3,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    const Text(
+                      'ETERNAL DAWN',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 14,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    const Text(
+                      'The First Light • Eternal Rarity',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: Color(0xFFFFE8A3), fontSize: 10),
+                    ),
+                  ],
+                ),
+              ),
+              const Positioned(
+                right: 12,
+                bottom: 9,
+                child: Icon(
+                  Icons.arrow_forward_rounded,
+                  color: Color(0xFFFFD166),
+                  size: 19,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
   // ==========================================
   // HERO SECTION
   // ==========================================

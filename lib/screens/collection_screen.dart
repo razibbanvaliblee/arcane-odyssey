@@ -9,6 +9,8 @@ import '../models/item_model.dart';
 import '../models/rarity_model.dart';
 import '../services/game_state_service.dart';
 import '../widgets/creature_role_icons.dart';
+import '../data/eternal_creature_data.dart';
+import '../widgets/azariel_animated_artwork.dart';
 
 class CollectionScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -32,6 +34,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
     ...LimitedCreatureData.creatures.map((item) => item.creature),
     ...LimitedEventData.allEventCreatures,
     ...NexusExchangeData.rewards.map((item) => item.creature),
+    ...EternalCreatureData.creatures,
   ];
 
   bool _isLimited(String creatureId) {
@@ -67,6 +70,8 @@ class _CollectionScreenState extends State<CollectionScreen> {
         return const Color(0xFFFFD54F);
       case Rarity.celestial:
         return const Color(0xFF80DEEA);
+      case Rarity.eternal:
+        return const Color(0xFFFFE8A3);
     }
   }
 
@@ -601,23 +606,28 @@ class _CollectionScreenState extends State<CollectionScreen> {
                     flex: 5,
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(14),
-                      child: Image.asset(
-                        creature.imagePath,
-                        height: 330,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Container(
-                            height: 330,
-                            color: _panel,
-                            child: const Icon(
-                              Icons.pets,
-                              size: 65,
-                              color: Colors.white38,
+                      child: creature.id == 'eternal_001'
+                          ? AzarielAnimatedArtwork(
+                              imagePath: creature.imagePath,
+                              fit: BoxFit.cover,
+                            )
+                          : Image.asset(
+                              creature.imagePath,
+                              height: 330,
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) {
+                                return Container(
+                                  height: 330,
+                                  color: _panel,
+                                  child: const Icon(
+                                    Icons.pets,
+                                    size: 65,
+                                    color: Colors.white38,
+                                  ),
+                                );
+                              },
                             ),
-                          );
-                        },
-                      ),
                     ),
                   ),
                   const SizedBox(width: 20),

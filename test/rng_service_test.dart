@@ -1,4 +1,3 @@
-
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -15,16 +14,17 @@ void main() {
         final result = rng.rollRarity();
 
         expect(Rarity.values, contains(result));
+        expect(result, isNot(Rarity.eternal));
       }
     });
 
-    test('RNG dapat menghasilkan semua rarity', () {
+    test('RNG dapat menghasilkan semua rarity yang memiliki bobot', () {
       var roll = 0;
 
       for (final rarity in Rarity.values.reversed) {
-        final rng = RngService(
-          random: FixedValueRandom(roll),
-        );
+        if (rarity.weight <= 0) continue;
+
+        final rng = RngService(random: FixedValueRandom(roll));
 
         final result = rng.rollRarity();
 
@@ -43,10 +43,21 @@ void main() {
       expect(totalWeight, 100000);
     });
 
+    test('Eternal tidak dapat diperoleh melalui Normal Summon', () {
+      expect(Rarity.eternal.weight, 0);
+
+      expect(
+        ItemData.creatures.any((creature) => creature.rarity == Rarity.eternal),
+        isFalse,
+      );
+    });
+
     test('Creature yang dipilih harus sesuai rarity', () {
       final rng = RngService(random: Random(42));
 
       for (final rarity in Rarity.values) {
+        if (rarity.weight <= 0) continue;
+
         final creature = rng.rollCreatureByRarity(rarity);
 
         expect(creature.rarity, rarity);
@@ -58,28 +69,17 @@ void main() {
 
       final creature = rng.summonCreature();
 
-      expect(
-        ItemData.creatures.any((item) => item.id == creature.id),
-        isTrue,
-      );
+      expect(ItemData.creatures.any((item) => item.id == creature.id), isTrue);
     });
 
     test('Luck meningkatkan peluang rarity tinggi', () {
-      final normalRng = RngService(
-        random: FixedValueRandom(1200000),
-      );
+      final normalRng = RngService(random: FixedValueRandom(1200000));
 
-      final normalResult = normalRng.rollRarity(
-        luckLevel: 0,
-      );
+      final normalResult = normalRng.rollRarity(luckLevel: 0);
 
-      final luckyRng = RngService(
-        random: FixedValueRandom(1200000),
-      );
+      final luckyRng = RngService(random: FixedValueRandom(1200000));
 
-      final luckyResult = luckyRng.rollRarity(
-        luckLevel: 10,
-      );
+      final luckyResult = luckyRng.rollRarity(luckLevel: 10);
 
       expect(normalResult, Rarity.rare);
       expect(luckyResult, Rarity.epic);
@@ -88,15 +88,9 @@ void main() {
     test('Luck menolak level di luar rentang 0 sampai 10', () {
       final rng = RngService(random: Random(42));
 
-      expect(
-        () => rng.rollRarity(luckLevel: -1),
-        throwsArgumentError,
-      );
+      expect(() => rng.rollRarity(luckLevel: -1), throwsArgumentError);
 
-      expect(
-        () => rng.rollRarity(luckLevel: 11),
-        throwsArgumentError,
-      );
+      expect(() => rng.rollRarity(luckLevel: 11), throwsArgumentError);
     });
   });
 }

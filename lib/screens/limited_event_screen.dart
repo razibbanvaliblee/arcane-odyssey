@@ -38,6 +38,21 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
       widget.event.id == LimitedEventData.soloLevelingId;
 
   bool get _isEldenRingEvent => widget.event.id == LimitedEventData.eldenRingId;
+  bool get _isEternalDawnEvent =>
+      widget.event.id == LimitedEventData.eternalDawnId;
+  String get _tokenName {
+    if (_isEternalDawnEvent) return 'Primordial Essence';
+    if (_isSoloLevelingEvent) return 'Shadow Tokens';
+    if (_isEldenRingEvent) return 'Great Runes';
+    return 'Event Tokens';
+  }
+
+  String get _tokenLabel {
+    if (_isEternalDawnEvent) return 'PRIMORDIAL ESSENCE';
+    if (_isSoloLevelingEvent) return 'SHADOW TOKENS';
+    if (_isEldenRingEvent) return 'GREAT RUNES';
+    return 'EVENT TOKENS';
+  }
 
   @override
   void initState() {
@@ -188,7 +203,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    '${result.tokenRewards.length} Event Token rolls',
+                    '${result.tokenRewards.length} $_tokenName rolls',
                     style: const TextStyle(color: Colors.white54, fontSize: 11),
                   ),
                   const SizedBox(height: 20),
@@ -222,9 +237,9 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                     ),
                     child: Column(
                       children: [
-                        const Text(
-                          'TOTAL EVENT TOKENS',
-                          style: TextStyle(
+                        Text(
+                          _tokenLabel,
+                          style: const TextStyle(
                             color: Colors.white60,
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
@@ -321,7 +336,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
             style: const TextStyle(color: _gold, fontWeight: FontWeight.bold),
           ),
           content: Text(
-            'Tukar ${reward.tokenCost} Event Token untuk mendapatkan '
+            'Tukar ${reward.tokenCost} $_tokenName untuk mendapatkan '
             '${creature.name}?',
             style: const TextStyle(color: Colors.white70, height: 1.5),
           ),
@@ -413,6 +428,8 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                       _buildSectionTitle(
                         _isScpEvent
                             ? 'SCP FOUNDATION SUBJECTS'
+                            : _isEternalDawnEvent
+                            ? 'ETERNAL BEING'
                             : 'PRIMORDIAL BEINGS',
                       ),
 
@@ -434,7 +451,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
 
                       const SizedBox(height: 12),
 
-                      _buildExchangeShop(tokens),
+                      _buildExchangeShop(tokens, player.creatureCollection),
 
                       const SizedBox(height: 20),
 
@@ -493,6 +510,10 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
       title = 'ELDEN RING';
       subtitle = 'THE SHATTERED LANDS';
       description = 'When the Golden Order Falls, a New Age Begins.';
+    } else if (_isEternalDawnEvent) {
+      title = 'ETERNAL DAWN';
+      subtitle = 'PRIMORDIAL AWAKENING';
+      description = 'Embrace the power of the eternal dawn and shape the fate of the world.';
     } else {
       title = 'ANCIENT GODS';
       subtitle = 'PRIMORDIAL COVENANT';
@@ -625,7 +646,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
         runSpacing: 14,
         children: [
           _currencyInfo(Icons.monetization_on, 'GOLD', gold),
-          _currencyInfo(Icons.token, 'EVENT TOKENS', tokens),
+          _currencyInfo(Icons.token, _tokenLabel, tokens),
         ],
       ),
     );
@@ -790,10 +811,11 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
-            'Each summon grants a random amount of 1–10 Event Tokens. '
-            'Creatures can only be obtained through the Exchange Shop.',
-            style: TextStyle(color: Colors.white70, fontSize: 12, height: 1.5),
+          Text(
+            _isEternalDawnEvent
+                ? 'Setiap summon mendapatkan 1–10 Primordial Essence secara acak.'
+                : 'Summon untuk mendapatkan $_tokenName.',
+            style: const TextStyle(color: Colors.white, fontSize: 12),
           ),
 
           const SizedBox(height: 12),
@@ -869,7 +891,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
   // EXCHANGE SHOP
   // ==========================================
 
-  Widget _buildExchangeShop(int tokens) {
+  Widget _buildExchangeShop(int tokens, Map<String, int> creatureCollection) {
     if (widget.event.exchangeRewards.isEmpty) {
       return Container(
         padding: const EdgeInsets.all(16),
@@ -890,8 +912,17 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
           (item) => item.id == reward.creatureId,
         );
 
+        final isOneTimeExchange = _isEternalDawnEvent || _isEldenRingEvent;
+
+        final isOwned = (creatureCollection[creature.id] ?? 0) > 0;
+
         final canExchange =
-            _isEventActive && !_isProcessing && tokens >= reward.tokenCost;
+            _isEventActive &&
+            !_isProcessing &&
+            tokens >= reward.tokenCost &&
+            !(isOneTimeExchange && isOwned);
+
+        final buttonLabel = isOneTimeExchange && isOwned ? 'OWNED' : 'EXCHANGE';
 
         return Container(
           margin: const EdgeInsets.only(bottom: 12),
@@ -946,13 +977,20 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                     ),
                     const SizedBox(height: 7),
                     Text(
-                      '${reward.tokenCost} Event Tokens',
+                      '${reward.tokenCost} $_tokenName',
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
                         fontSize: 12,
                       ),
                     ),
+                    if (isOneTimeExchange && isOwned) ...[
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Already owned. This reward can only be exchanged once.',
+                        style: TextStyle(color: Colors.white54, fontSize: 9),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -964,10 +1002,14 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                     ? () => _exchangeCreature(creature.id)
                     : null,
                 style: FilledButton.styleFrom(
-                  backgroundColor: _gold,
+                  backgroundColor: isOwned && isOneTimeExchange
+                      ? Colors.grey
+                      : _gold,
                   foregroundColor: _background,
+                  disabledBackgroundColor: Colors.grey.shade800,
+                  disabledForegroundColor: Colors.white54,
                 ),
-                child: const Text('EXCHANGE'),
+                child: Text(buttonLabel),
               ),
             ],
           ),

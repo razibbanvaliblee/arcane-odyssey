@@ -2,6 +2,7 @@ import '../models/item_model.dart';
 import '../models/limited_event_model.dart';
 import '../models/rarity_model.dart';
 import '../models/creature_role.dart';
+import 'eternal_creature_data.dart';
 
 class LimitedEventData {
   // ============================================================
@@ -639,7 +640,69 @@ class LimitedEventData {
   static final LimitedEvent soloLevelingEvent = createSoloLevelingEvent(
     startAt: soloLevelingStartAt,
   );
+  // ============================================================
+  // ETERNAL DAWN LIMITED EVENT
+  // THE FIRST LIGHT
+  // ============================================================
 
+  static const String eternalDawnId = 'eternal_dawn_01';
+
+  // 25 December 2026, 19:07:42 WIB (12:07:42 UTC).
+  // Event berlangsung tepat 72 jam.
+  static final DateTime eternalDawnStartAt = DateTime.utc(
+    2026,
+    12,
+    25,
+    12,
+    7,
+    42,
+  );
+
+  static const int eternalDawnTicketGoldCost = 1000;
+  static const int azarielTokenCost = 15000;
+
+  // ------------------------------------------------------------
+  // AZARIEL - ETERNAL
+  // ------------------------------------------------------------
+
+  static const List<Creature> eternalDawnCreatures = [
+    EternalCreatureData.azariel,
+  ];
+
+  // Summon Eternal Dawn hanya menghasilkan Primordial Essence.
+  static const Map<Rarity, int> eternalDawnRarityWeights = {};
+
+  // ------------------------------------------------------------
+  // ETERNAL DAWN EVENT CREATION
+  // ------------------------------------------------------------
+
+  static LimitedEvent createEternalDawnEvent({required DateTime startAt}) {
+    final utcStart = startAt.toUtc();
+
+    return LimitedEvent(
+      id: eternalDawnId,
+      name: 'Eternal Dawn: The First Light',
+      description:
+          'Witness the awakening of the first light and summon '
+          'the primordial power of Azariel, The Eternal Dawn.',
+      startAt: utcStart,
+      endAt: utcStart.add(const Duration(hours: 72)),
+      ticketGoldCost: eternalDawnTicketGoldCost,
+      creatures: eternalDawnCreatures,
+      rarityWeights: eternalDawnRarityWeights,
+      featuredCreatureId: EternalCreatureData.azariel.id,
+      exchangeRewards: const [
+        LimitedEventExchangeReward(
+          creatureId: 'eternal_001',
+          tokenCost: azarielTokenCost,
+        ),
+      ],
+    );
+  }
+
+  static final LimitedEvent eternalDawnEvent = createEternalDawnEvent(
+    startAt: eternalDawnStartAt,
+  );
   // ------------------------------------------------------------
   // ALL EVENT CREATURES
   // ------------------------------------------------------------

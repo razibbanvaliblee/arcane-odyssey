@@ -15,7 +15,6 @@ class LimitedSummonService {
       _playerService = playerService ?? PlayerService();
 
   /// Legacy method untuk pembelian Event Ticket.
-  /// Akan dihapus setelah UI event baru selesai diperbarui.
   Player purchaseTickets(
     Player player,
     LimitedEvent event, {
@@ -45,12 +44,8 @@ class LimitedSummonService {
 
   /// Limited Summon x1 atau x10.
   ///
-  /// Setiap summon:
-  /// - Menghabiskan Gold secara langsung.
-  /// - Menghasilkan random 1-10 Event Token.
-  /// - Tidak memberikan creature.
-  /// - Tidak memberikan Essence.
-  /// - Tidak mengubah Normal Summon pity.
+  /// Setiap summon menghasilkan random 1-10 token.
+  /// Tidak memberikan creature, Essence, atau pity Normal Summon.
   LimitedSummonResult summon(
     Player player,
     LimitedEvent event, {
@@ -73,29 +68,23 @@ class LimitedSummonService {
       throw StateError('Gold tidak mencukupi.');
     }
 
-    // Mengurangi Gold secara langsung.
     var updatedPlayer = _playerService.updateGold(player, -totalCost);
 
-    // Setiap summon mendapatkan random token 1-10.
     final tokenRewards = <int>[];
 
     for (var i = 0; i < quantity; i++) {
-      final tokens = _random.nextInt(10) + 1;
-      tokenRewards.add(tokens);
+      tokenRewards.add(_random.nextInt(10) + 1);
     }
 
-    // Menghitung total token yang diperoleh.
     final tokensGained = tokenRewards.fold<int>(
       0,
       (total, tokens) => total + tokens,
     );
 
-    // Menambahkan token ke event yang sedang dimainkan.
     final updatedTokens = Map<String, int>.from(updatedPlayer.eventTokens);
 
     updatedTokens[event.id] = (updatedTokens[event.id] ?? 0) + tokensGained;
 
-    // Mencatat jumlah summon event.
     final updatedSummons = Map<String, int>.from(updatedPlayer.eventSummons);
 
     updatedSummons[event.id] = (updatedSummons[event.id] ?? 0) + quantity;
@@ -121,7 +110,6 @@ class LimitedSummonService {
   }) {
     _validateActiveEvent(event, now);
 
-    // Memastikan reward tersedia di Exchange Shop.
     final reward = event.exchangeRewards
         .where((item) => item.creatureId == creatureId)
         .firstOrNull;
@@ -134,7 +122,6 @@ class LimitedSummonService {
       throw StateError('Harga Event Token tidak valid.');
     }
 
-    // Memastikan creature merupakan bagian dari event.
     final creature = event.creatures
         .where((item) => item.id == creatureId)
         .firstOrNull;
@@ -143,8 +130,10 @@ class LimitedSummonService {
       throw StateError('Data creature reward tidak ditemukan.');
     }
 
-    // Elden Ring: setiap creature hanya boleh ditukar satu kali.
-    if (event.id == LimitedEventData.eldenRingId &&
+    // Elden Ring dan Eternal Dawn:
+    // setiap creature hanya boleh ditukar satu kali.
+    if ((event.id == LimitedEventData.eldenRingId ||
+            event.id == LimitedEventData.eternalDawnId) &&
         (player.creatureCollection[creature.id] ?? 0) > 0) {
       throw StateError('Creature ini sudah dimiliki.');
     }
@@ -155,12 +144,10 @@ class LimitedSummonService {
       throw StateError('Event Token tidak mencukupi.');
     }
 
-    // Mengurangi token event.
     final updatedTokens = Map<String, int>.from(player.eventTokens);
 
     updatedTokens[event.id] = currentTokens - reward.tokenCost;
 
-    // Menambahkan creature ke koleksi pemain.
     var updatedPlayer = _playerService.addCreature(player, creature.id);
 
     updatedPlayer = updatedPlayer.copyWith(eventTokens: updatedTokens);

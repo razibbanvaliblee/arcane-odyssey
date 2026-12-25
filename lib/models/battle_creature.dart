@@ -23,9 +23,13 @@ class BattleCreature {
   // Kapasitas Shield yang masih tersisa.
   final int shieldHp;
 
-  // Cooldown masing-masing skill.
+  // Cooldown legacy untuk creature dengan dua skill.
   final int signatureCooldown;
   final int ultimateCooldown;
+
+  // Cooldown individual berdasarkan ID skill.
+  // Digunakan oleh creature yang memiliki lebih dari dua skill.
+  final Map<String, int> skillCooldowns;
 
   // Passive: pengurangan durasi debuff yang diterima.
   final int debuffDurationReduction;
@@ -45,6 +49,7 @@ class BattleCreature {
     this.shieldHp = 0,
     this.signatureCooldown = 0,
     this.ultimateCooldown = 0,
+    this.skillCooldowns = const {},
     this.debuffDurationReduction = 0,
   });
 
@@ -102,6 +107,10 @@ class BattleCreature {
     return (currentHp / maxHp).clamp(0.0, 1.0);
   }
 
+  int getSkillCooldown(String skillId) {
+    return skillCooldowns[skillId] ?? 0;
+  }
+
   BattleCreature copyWith({
     int? currentHp,
     bool? isDefending,
@@ -109,6 +118,7 @@ class BattleCreature {
     bool clearShield = false,
     int? signatureCooldown,
     int? ultimateCooldown,
+    Map<String, int>? skillCooldowns,
     int? debuffDurationReduction,
   }) {
     return BattleCreature(
@@ -126,6 +136,7 @@ class BattleCreature {
       shieldHp: clearShield ? 0 : shieldHp ?? this.shieldHp,
       signatureCooldown: signatureCooldown ?? this.signatureCooldown,
       ultimateCooldown: ultimateCooldown ?? this.ultimateCooldown,
+      skillCooldowns: skillCooldowns ?? this.skillCooldowns,
       debuffDurationReduction:
           debuffDurationReduction ?? this.debuffDurationReduction,
     );
@@ -149,6 +160,8 @@ class BattleCreature {
         return const _StatProfile(760, 152, 64, 30);
       case Rarity.celestial:
         return const _StatProfile(1000, 200, 85, 32);
+      case Rarity.eternal:
+        return const _StatProfile(1850, 700, 150, 105);
     }
   }
 
@@ -170,6 +183,8 @@ class BattleCreature {
         return (5000, 5000);
       case Rarity.celestial:
         return (15000, 15000);
+      case Rarity.eternal:
+        return (25000, 25000);
     }
   }
 }

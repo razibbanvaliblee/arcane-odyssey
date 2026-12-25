@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../models/summon_result_model.dart';
@@ -24,114 +23,105 @@ class SummonScreen extends StatefulWidget {
 
 class _SummonScreenState extends State<SummonScreen> {
   bool _isSummoning = false;
-    Future<void> _playRaritySfx(List<Creature> creatures) async {
+  Future<void> _playRaritySfx(List<Creature> creatures) async {
     if (creatures.isEmpty) return;
 
     final rarities = creatures.map((creature) => creature.rarity);
 
-    if (rarities.any((rarity) =>
-        rarity == Rarity.legendary ||
-        rarity == Rarity.mythical ||
-        rarity == Rarity.divine ||
-        rarity == Rarity.celestial)) {
-      await widget.audioService.playSfx(
-        'audio/sfx/summon_legendary.mp3',
-      );
-    } else if (rarities.any((rarity) =>
-        rarity == Rarity.rare ||
-        rarity == Rarity.epic)) {
-      await widget.audioService.playSfx(
-        'audio/sfx/summon_rare.mp3',
-      );
+    if (rarities.any(
+      (rarity) =>
+          rarity == Rarity.legendary ||
+          rarity == Rarity.mythical ||
+          rarity == Rarity.divine ||
+          rarity == Rarity.celestial ||
+          rarity == Rarity.eternal,
+    )) {
+      await widget.audioService.playSfx('audio/sfx/summon_legendary.mp3');
+    } else if (rarities.any(
+      (rarity) => rarity == Rarity.rare || rarity == Rarity.epic,
+    )) {
+      await widget.audioService.playSfx('audio/sfx/summon_rare.mp3');
     }
   }
 
-  
-Future<void> _performSummon(int quantity) async {
-  if (_isSummoning) return;
+  Future<void> _performSummon(int quantity) async {
+    if (_isSummoning) return;
 
-  setState(() {
-    _isSummoning = true;
-  });
+    setState(() {
+      _isSummoning = true;
+    });
 
-  try {
-    // SFX ketika summon dimulai.
-    await widget.audioService.playSfx(
-      quantity == 1
-          ? 'audio/sfx/summon_single.mp3'
-          : 'audio/sfx/summon_multi.mp3',
-    );
-
-    final result = await widget.gameState.summon(
-      quantity: quantity,
-    );
-
-    if (!mounted) return;
-
-    // SFX berdasarkan rarity tertinggi yang diperoleh.
-    await _playRaritySfx(result.creatures);
-
-    if (!mounted) return;
-
-    if (quantity == 1 && result.creatures.isNotEmpty) {
-      await showDialog<void>(
-        context: context,
-        barrierDismissible: false,
-        barrierColor: Colors.black87,
-        builder: (dialogContext) {
-          return Dialog(
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            insetPadding: const EdgeInsets.symmetric(horizontal: 20),
-            child: SummonAnimation(
-              creature: result.creatures.first,
-            ),
-          );
-        },
+    try {
+      // SFX ketika summon dimulai.
+      await widget.audioService.playSfx(
+        quantity == 1
+            ? 'audio/sfx/summon_single.mp3'
+            : 'audio/sfx/summon_multi.mp3',
       );
-    } else if (quantity == 10 && result.creatures.isNotEmpty) {
-      await showDialog<void>(
-        context: context,
-        barrierDismissible: false,
-        barrierColor: Colors.black87,
-        builder: (dialogContext) {
-          return Dialog(
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            insetPadding: const EdgeInsets.symmetric(horizontal: 12),
-            child: SummonMultiAnimation(
-              creatures: result.creatures,
-            ),
-          );
-        },
+
+      final result = await widget.gameState.summon(quantity: quantity);
+
+      if (!mounted) return;
+
+      // SFX berdasarkan rarity tertinggi yang diperoleh.
+      await _playRaritySfx(result.creatures);
+
+      if (!mounted) return;
+
+      if (quantity == 1 && result.creatures.isNotEmpty) {
+        await showDialog<void>(
+          context: context,
+          barrierDismissible: false,
+          barrierColor: Colors.black87,
+          builder: (dialogContext) {
+            return Dialog(
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              insetPadding: const EdgeInsets.symmetric(horizontal: 20),
+              child: SummonAnimation(creature: result.creatures.first),
+            );
+          },
+        );
+      } else if (quantity == 10 && result.creatures.isNotEmpty) {
+        await showDialog<void>(
+          context: context,
+          barrierDismissible: false,
+          barrierColor: Colors.black87,
+          builder: (dialogContext) {
+            return Dialog(
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              insetPadding: const EdgeInsets.symmetric(horizontal: 12),
+              child: SummonMultiAnimation(creatures: result.creatures),
+            );
+          },
+        );
+      }
+
+      if (!mounted) return;
+
+      await _showSummonResults(result);
+    } catch (error) {
+      if (!mounted) return;
+
+      final message = error is StateError
+          ? error.message
+          : 'Something went wrong. Please try again.';
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message.toString()),
+          backgroundColor: Colors.redAccent,
+        ),
       );
-    }
-
-    if (!mounted) return;
-
-    await _showSummonResults(result);
-  } catch (error) {
-    if (!mounted) return;
-
-    final message = error is StateError
-        ? error.message
-        : 'Something went wrong. Please try again.';
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message.toString()),
-        backgroundColor: Colors.redAccent,
-      ),
-    );
-  } finally {
-    if (mounted) {
-      setState(() {
-        _isSummoning = false;
-      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSummoning = false;
+        });
+      }
     }
   }
-}
-
 
   Color _rarityColor(Rarity rarity) {
     switch (rarity) {
@@ -151,23 +141,19 @@ Future<void> _performSummon(int quantity) async {
         return const Color(0xFFFFD54F);
       case Rarity.celestial:
         return const Color(0xFF80DEEA);
+      case Rarity.eternal:
+        return const Color(0xFFFFE8A3);
     }
   }
 
-  Widget _creatureImage({
-    required String imagePath,
-    double size = 150,
-  }) {
+  Widget _creatureImage({required String imagePath, double size = 150}) {
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
         color: const Color(0xFF19172D),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0xFF7653B5),
-          width: 1.5,
-        ),
+        border: Border.all(color: const Color(0xFF7653B5), width: 1.5),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(14),
@@ -208,10 +194,7 @@ Future<void> _performSummon(int quantity) async {
         children: [
           Expanded(
             child: Center(
-              child: _creatureImage(
-                imagePath: creature.imagePath,
-                size: 90,
-              ),
+              child: _creatureImage(imagePath: creature.imagePath, size: 90),
             ),
           ),
           const SizedBox(height: 4),
@@ -244,10 +227,7 @@ Future<void> _performSummon(int quantity) async {
             creature.element,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Colors.white60,
-              fontSize: 9,
-            ),
+            style: const TextStyle(color: Colors.white60, fontSize: 9),
           ),
         ],
       ),
@@ -259,18 +239,14 @@ Future<void> _performSummon(int quantity) async {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final imageSize = (constraints.maxHeight * 0.78)
-            .clamp(90.0, 155.0);
+        final imageSize = (constraints.maxHeight * 0.78).clamp(90.0, 155.0);
 
         return Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             color: const Color(0xFF292344),
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: rarityColor,
-              width: 1.5,
-            ),
+            border: Border.all(color: rarityColor, width: 1.5),
           ),
           child: Row(
             children: [
@@ -383,18 +359,14 @@ Future<void> _performSummon(int quantity) async {
         final screenSize = MediaQuery.of(dialogContext).size;
 
         final dialogWidth = screenSize.width * 0.84;
-        final dialogHeight =
-            (screenSize.height * 0.88).clamp(260.0, 430.0);
+        final dialogHeight = (screenSize.height * 0.88).clamp(260.0, 430.0);
 
         return Dialog(
           backgroundColor: const Color(0xFF19172D),
           insetPadding: const EdgeInsets.all(12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(22),
-            side: const BorderSide(
-              color: Color(0xFF7653B5),
-              width: 1.2,
-            ),
+            side: const BorderSide(color: Color(0xFF7653B5), width: 1.2),
           ),
           child: SizedBox(
             width: dialogWidth,
@@ -439,30 +411,23 @@ Future<void> _performSummon(int quantity) async {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Divider(
-                    color: Color(0xFF3C2D61),
-                    height: 1,
-                  ),
+                  const Divider(color: Color(0xFF3C2D61), height: 1),
                   const SizedBox(height: 8),
                   Expanded(
                     child: isSingleSummon
-                        ? _buildSingleResult(
-                            result.creatures.first,
-                          )
+                        ? _buildSingleResult(result.creatures.first)
                         : GridView.builder(
                             padding: const EdgeInsets.all(2),
                             itemCount: result.creatures.length,
                             gridDelegate:
                                 const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 5,
-                              crossAxisSpacing: 8,
-                              mainAxisSpacing: 8,
-                              childAspectRatio: 0.83,
-                            ),
+                                  crossAxisCount: 5,
+                                  crossAxisSpacing: 8,
+                                  mainAxisSpacing: 8,
+                                  childAspectRatio: 0.83,
+                                ),
                             itemBuilder: (context, index) {
-                              return _buildResultCard(
-                                result.creatures[index],
-                              );
+                              return _buildResultCard(result.creatures[index]);
                             },
                           ),
                   ),
@@ -477,9 +442,7 @@ Future<void> _performSummon(int quantity) async {
                       decoration: BoxDecoration(
                         color: const Color(0xFF292044),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: const Color(0xFF7653B5),
-                        ),
+                        border: Border.all(color: const Color(0xFF7653B5)),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -512,9 +475,7 @@ Future<void> _performSummon(int quantity) async {
                       style: FilledButton.styleFrom(
                         backgroundColor: const Color(0xFF7653B5),
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 11,
-                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 11),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -541,17 +502,11 @@ Future<void> _performSummon(int quantity) async {
     return Container(
       width: double.infinity,
       height: double.infinity,
-      padding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 12,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         color: const Color(0xFF131226),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: const Color(0xFF3C2D61),
-          width: 1.2,
-        ),
+        border: Border.all(color: const Color(0xFF3C2D61), width: 1.2),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -563,10 +518,7 @@ Future<void> _performSummon(int quantity) async {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: const Color(0xFF292044),
-              border: Border.all(
-                color: const Color(0xFF7653B5),
-                width: 2,
-              ),
+              border: Border.all(color: const Color(0xFF7653B5), width: 2),
               boxShadow: [
                 BoxShadow(
                   color: const Color(0xFFB58AFF).withValues(alpha: 0.15),
@@ -596,21 +548,13 @@ Future<void> _performSummon(int quantity) async {
           const Text(
             'Open the gate and discover magical creatures.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Colors.white60,
-              fontSize: 13,
-              height: 1.3,
-            ),
+            style: TextStyle(color: Colors.white60, fontSize: 13, height: 1.3),
           ),
           const SizedBox(height: 14),
           const Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.auto_awesome,
-                color: Color(0xFFFFD166),
-                size: 14,
-              ),
+              Icon(Icons.auto_awesome, color: Color(0xFFFFD166), size: 14),
               SizedBox(width: 6),
               Flexible(
                 child: Text(
@@ -634,33 +578,22 @@ Future<void> _performSummon(int quantity) async {
     return Container(
       width: double.infinity,
       height: double.infinity,
-      padding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 12,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         color: const Color(0xFF131226),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: const Color(0xFF3C2D61),
-          width: 1.2,
-        ),
+        border: Border.all(color: const Color(0xFF3C2D61), width: 1.2),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 18,
-              vertical: 8,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
             decoration: BoxDecoration(
               color: const Color(0xFF292044),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: const Color(0xFF7653B5),
-              ),
+              border: Border.all(color: const Color(0xFF7653B5)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -713,10 +646,7 @@ Future<void> _performSummon(int quantity) async {
             const SizedBox(height: 6),
             const Text(
               'Opening the Arcane Gate...',
-              style: TextStyle(
-                color: Colors.white60,
-                fontSize: 12,
-              ),
+              style: TextStyle(color: Colors.white60, fontSize: 12),
             ),
           ],
         ],
@@ -741,25 +671,15 @@ Future<void> _performSummon(int quantity) async {
           disabledBackgroundColor: const Color(0xFF19172D),
           foregroundColor: Colors.white,
           disabledForegroundColor: Colors.white38,
-          padding: const EdgeInsets.symmetric(
-            horizontal: 14,
-            vertical: 13,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(
-              color: Color(0xFF7653B5),
-              width: 1.2,
-            ),
+            side: const BorderSide(color: Color(0xFF7653B5), width: 1.2),
           ),
         ),
         child: Row(
           children: [
-            Icon(
-              icon,
-              color: const Color(0xFFB58AFF),
-              size: 30,
-            ),
+            Icon(icon, color: const Color(0xFFB58AFF), size: 30),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -776,10 +696,7 @@ Future<void> _performSummon(int quantity) async {
                   const SizedBox(height: 3),
                   Text(
                     subtitle,
-                    style: const TextStyle(
-                      color: Colors.white60,
-                      fontSize: 11,
-                    ),
+                    style: const TextStyle(color: Colors.white60, fontSize: 11),
                   ),
                 ],
               ),
@@ -813,10 +730,7 @@ Future<void> _performSummon(int quantity) async {
             foregroundColor: Colors.white,
             title: const Text(
               'SUMMON',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                letterSpacing: 2,
-              ),
+              style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 2),
             ),
             centerTitle: true,
           ),
@@ -825,15 +739,9 @@ Future<void> _performSummon(int quantity) async {
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
               child: Row(
                 children: [
-                  Expanded(
-                    flex: 5,
-                    child: _buildGatePanel(),
-                  ),
+                  Expanded(flex: 5, child: _buildGatePanel()),
                   const SizedBox(width: 20),
-                  Expanded(
-                    flex: 6,
-                    child: _buildSummonControls(player),
-                  ),
+                  Expanded(flex: 6, child: _buildSummonControls(player)),
                 ],
               ),
             ),

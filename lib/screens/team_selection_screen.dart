@@ -9,6 +9,7 @@ import '../models/item_model.dart';
 import '../models/rarity_model.dart';
 import '../services/game_state_service.dart';
 import '../widgets/creature_role_icons.dart';
+import '../data/eternal_creature_data.dart';
 
 class TeamSelectionScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -62,6 +63,8 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
         return const Color(0xFFFFD54F);
       case Rarity.celestial:
         return const Color(0xFF80DEEA);
+      case Rarity.eternal:
+        return const Color(0xFFFFE8A3);
     }
   }
 
@@ -74,6 +77,7 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
       ...ItemData.creatures,
       ...LimitedCreatureData.creatures.map((limited) => limited.creature),
       ...LimitedEventData.allEventCreatures,
+      ...EternalCreatureData.creatures,
       ...NexusExchangeData.rewards.map((reward) => reward.creature),
     ];
 
