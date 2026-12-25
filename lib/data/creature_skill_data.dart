@@ -1710,6 +1710,41 @@ class CreatureSkillData {
         essenceCost: 75,
       ),
     ],
+    // ============================================================
+    // ETERNAL DAWN — AZARIEL (ETERNAL)
+    // ============================================================
+
+    'eternal_001': [
+      BattleSkill(
+        id: 'azariel_divine_judgment',
+        name: 'Divine Judgment',
+        description:
+            'Azariel menjatuhkan penghakiman cahaya abadi kepada satu musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 2.5,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'azariel_celestial_execution',
+        name: 'Celestial Execution',
+        description: 'Azariel melepaskan eksekusi surgawi yang menghantam satu musuh dengan kekuatan besar.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 3.8,
+        cooldown: 3,
+      ),
+      BattleSkill(
+        id: 'azariel_eternal_ascension',
+        name: 'Eternal Ascension',
+        description: 'Azariel mencapai puncak kekuatan abadi dan menyerang satu musuh dengan mengabaikan 30% Defense.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 6.0,
+        defenseIgnoreRatio: 0.30,
+        cooldown: 4,
+      ),
+    ],
   };
 
   static List<BattleSkill> getSkillsForCreature(String creatureId) {
@@ -1727,6 +1762,6 @@ class CreatureSkillData {
   }
 
   static bool hasSkills(String creatureId) {
-    return getSkillsForCreature(creatureId).length == 2;
+    return getSkillsForCreature(creatureId).isNotEmpty;
   }
 }

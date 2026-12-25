@@ -965,10 +965,19 @@ class _BattleScreenState extends State<BattleScreen> {
     required BuildContext sheetContext,
   }) {
     final isUltimate = skill.essenceCost > 0;
+    final isAzariel = actor.id == 'eternal_001';
 
-    final cooldown = isUltimate
+    final cooldown = isAzariel
+        ? (actor.skillCooldowns[skill.id] ?? 0)
+        : isUltimate
         ? actor.ultimateCooldown
         : actor.signatureCooldown;
+
+    final skillTypeLabel = isAzariel
+        ? 'SPECIAL SKILL'
+        : isUltimate
+        ? 'ULTIMATE'
+        : 'SIGNATURE';
 
     final enoughEssence = availableEssence >= skill.essenceCost;
 
@@ -1005,7 +1014,7 @@ class _BattleScreenState extends State<BattleScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                '${isUltimate ? 'ULTIMATE' : 'SIGNATURE'}'
+                '$skillTypeLabel'
                 ' • ${skill.essenceCost} Essence'
                 ' • Cooldown: $cooldown',
                 style: TextStyle(

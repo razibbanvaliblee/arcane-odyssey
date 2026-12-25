@@ -1,15 +1,10 @@
-
 import '../data/creature_skill_data.dart';
 import '../models/battle_creature.dart';
 import '../models/battle_model.dart';
 import '../models/battle_skill.dart';
 import 'battle_service.dart';
 
-enum AutoBattleActionType {
-  attack,
-  skill,
-  defend,
-}
+enum AutoBattleActionType { attack, skill, defend }
 
 class AutoBattleDecision {
   final AutoBattleActionType type;
@@ -65,8 +60,7 @@ class AutoBattleService {
       attackScore: attackDecision.score,
     );
 
-    if (skillDecision != null &&
-        skillDecision.score > attackDecision.score) {
+    if (skillDecision != null && skillDecision.score > attackDecision.score) {
       return skillDecision;
     }
 
@@ -101,9 +95,7 @@ class AutoBattleService {
       final usefulDamage = damage.clamp(0, enemy.currentHp).toDouble();
 
       // Bonus besar jika serangan dapat mengalahkan musuh.
-      final killBonus = damage >= enemy.currentHp
-          ? actor.attack * 1.5
-          : 0.0;
+      final killBonus = damage >= enemy.currentHp ? actor.attack * 1.5 : 0.0;
 
       final score = usefulDamage + killBonus;
 
@@ -315,9 +307,7 @@ class AutoBattleService {
     required BattleCreature target,
     required List<BattleCreature> enemies,
   }) {
-    final targets = skill.target == SkillTarget.allEnemies
-        ? enemies
-        : [target];
+    final targets = skill.target == SkillTarget.allEnemies ? enemies : [target];
 
     var totalScore = 0.0;
 
@@ -326,6 +316,7 @@ class AutoBattleService {
         attacker: actor,
         defender: enemy,
         skillMultiplier: skill.powerMultiplier,
+        defenseIgnoreRatio: skill.defenseIgnoreRatio,
         battle: battle,
       );
 
@@ -353,9 +344,7 @@ class AutoBattleService {
     required BattleCreature target,
     required List<BattleCreature> allies,
   }) {
-    final targets = skill.target == SkillTarget.allAllies
-        ? allies
-        : [target];
+    final targets = skill.target == SkillTarget.allAllies ? allies : [target];
 
     final healAmount = (actor.attack * skill.powerMultiplier).round();
 
@@ -404,8 +393,7 @@ class AutoBattleService {
     required BattleSkill skill,
     required List<BattleCreature> targets,
   }) {
-    if (skill.type != SkillType.buff &&
-        skill.type != SkillType.debuff) {
+    if (skill.type != SkillType.buff && skill.type != SkillType.debuff) {
       return false;
     }
 
@@ -421,14 +409,8 @@ class AutoBattleService {
     });
   }
 
-  static BattleCreature? _findCreature(
-    BattleModel battle,
-    String id,
-  ) {
-    for (final creature in [
-      ...battle.playerTeam,
-      ...battle.enemyTeam,
-    ]) {
+  static BattleCreature? _findCreature(BattleModel battle, String id) {
+    for (final creature in [...battle.playerTeam, ...battle.enemyTeam]) {
       if (creature.id == id) return creature;
     }
 

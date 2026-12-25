@@ -306,10 +306,18 @@ class BattleService {
         return false;
       }
     } else {
-      if (skill.essenceCost > 0) {
-        if (attacker.ultimateCooldown > 0) return false;
+      // Azariel menggunakan cooldown individual untuk setiap skill.
+      if (attacker.id == 'eternal_001') {
+        if ((attacker.skillCooldowns[skill.id] ?? 0) > 0) {
+          return false;
+        }
       } else {
-        if (attacker.signatureCooldown > 0) return false;
+        // Creature lain tetap menggunakan sistem cooldown lama.
+        if (skill.essenceCost > 0) {
+          if (attacker.ultimateCooldown > 0) return false;
+        } else {
+          if (attacker.signatureCooldown > 0) return false;
+        }
       }
     }
 
@@ -897,10 +905,25 @@ class BattleService {
       final currentAttacker = _findCreature(updatedBattle, attackerId);
 
       if (currentAttacker != null) {
-        final cooldownAttacker = currentAttacker.copyWith(
-          signatureCooldown: isUltimate ? null : skill.cooldown,
-          ultimateCooldown: isUltimate ? skill.cooldown : null,
-        );
+        BattleCreature cooldownAttacker;
+
+        if (currentAttacker.id == 'eternal_001') {
+          // Simpan cooldown berdasarkan ID skill Azariel.
+          final updatedSkillCooldowns = {
+            ...currentAttacker.skillCooldowns,
+            skill.id: skill.cooldown,
+          };
+
+          cooldownAttacker = currentAttacker.copyWith(
+            skillCooldowns: updatedSkillCooldowns,
+          );
+        } else {
+          // Creature lain tetap menggunakan signature/ultimate.
+          cooldownAttacker = currentAttacker.copyWith(
+            signatureCooldown: isUltimate ? null : skill.cooldown,
+            ultimateCooldown: isUltimate ? skill.cooldown : null,
+          );
+        }
 
         updatedBattle = _replaceCreature(updatedBattle, cooldownAttacker);
       }
@@ -1028,7 +1051,7 @@ class BattleService {
     return battle.copyWith(statusEffects: updatedEffects);
   }
 
-  /// Mengurangi cooldown saat creature mendapat giliran.
+  /// Mengurangi cooldown skill saat creature mendapat giliran.
   static BattleModel reduceCooldownForCreature({
     required BattleModel battle,
     required String creatureId,
@@ -1037,6 +1060,23 @@ class BattleService {
 
     if (creature == null || !creature.isAlive) return battle;
 
+    // Azariel menggunakan cooldown individual per skill.
+    if (creature.id == 'eternal_001') {
+      if (creature.skillCooldowns.isEmpty) return battle;
+
+      final updatedSkillCooldowns = {
+        for (final entry in creature.skillCooldowns.entries)
+          entry.key: entry.value > 0 ? entry.value - 1 : 0,
+      };
+
+      final updatedCreature = creature.copyWith(
+        skillCooldowns: updatedSkillCooldowns,
+      );
+
+      return _replaceCreature(battle, updatedCreature);
+    }
+
+    // Creature lainnya menggunakan sistem cooldown lama.
     if (creature.signatureCooldown <= 0 && creature.ultimateCooldown <= 0) {
       return battle;
     }
