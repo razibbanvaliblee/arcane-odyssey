@@ -729,6 +729,10 @@ class LimitedEventData {
     element: 'Light',
     power: 21500,
     imagePath: 'assets/images/creatures/ben10_001.png',
+    baseHp: 2000,
+    baseAtk: 480,
+    baseDef: 180,
+    baseSpd: 75,
     primaryRole: CreatureRole.dps,
   );
 
@@ -744,6 +748,10 @@ class LimitedEventData {
     element: 'Lightning',
     power: 18000,
     imagePath: 'assets/images/creatures/ben10_002.png',
+    baseHp: 1500,
+    baseAtk: 280,
+    baseDef: 135,
+    baseSpd: 85,
     primaryRole: CreatureRole.support,
   );
 
@@ -760,6 +768,10 @@ class LimitedEventData {
     element: 'Earth',
     power: 16500,
     imagePath: 'assets/images/creatures/ben10_003.png',
+    baseHp: 1900,
+    baseAtk: 420,
+    baseDef: 170,
+    baseSpd: 55,
     primaryRole: CreatureRole.dps,
   );
 
@@ -776,6 +788,10 @@ class LimitedEventData {
     element: 'Ice',
     power: 12000,
     imagePath: 'assets/images/creatures/ben10_004.png',
+    baseHp: 1250,
+    baseAtk: 300,
+    baseDef: 110,
+    baseSpd: 80,
     primaryRole: CreatureRole.dps,
   );
 
@@ -791,6 +807,10 @@ class LimitedEventData {
     element: 'Fire',
     power: 10500,
     imagePath: 'assets/images/creatures/ben10_005.png',
+    baseHp: 1100,
+    baseAtk: 320,
+    baseDef: 100,
+    baseSpd: 65,
     primaryRole: CreatureRole.dps,
   );
 
