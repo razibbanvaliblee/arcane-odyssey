@@ -108,6 +108,7 @@ void main() {
       expect(EnemyData.getEnemiesForRegion('the_cursed_hollow').length, 10);
       expect(EnemyData.getEnemiesForRegion('eternal_autumn').length, 10);
       expect(EnemyData.getEnemiesForRegion('shattered_nexus').length, 10);
+      expect(EnemyData.getEnemiesForRegion('ashen_dominion').length, 10);
     });
 
     test('Random Abyssal Realm enemies come from correct region', () {
@@ -148,8 +149,8 @@ void main() {
       expect(uniqueIds.length, enemies.length);
     });
 
-    test('getAllEnemies contains 66 enemies', () {
-      expect(EnemyData.getAllEnemies().length, 66);
+    test('getAllEnemies contains 76 enemies', () {
+      expect(EnemyData.getAllEnemies().length, 76);
     });
 
     test('findById finds enemies from all regions', () {
@@ -167,8 +168,11 @@ void main() {
       expect(EnemyData.findById('enemy_056')?.name, 'Crimson Wind Fox');
       expect(EnemyData.findById('enemy_057')?.name, 'Shardling');
       expect(EnemyData.findById('enemy_066')?.name, 'Reality Devourer');
-      expect(EnemyData.findById('enemy_067'), isNull);
+      expect(EnemyData.findById('enemy_067')?.name, 'Cinder Wolf');
+      expect(EnemyData.findById('enemy_076')?.name, 'Crimson Phoenix');
+      expect(EnemyData.findById('enemy_077'), isNull);
     });
+
     test('Eternal Autumn contains 10 enemies', () {
       final enemies = EnemyData.getEnemiesForRegion('eternal_autumn');
 
@@ -179,6 +183,7 @@ void main() {
       final uniqueIds = enemies.map((enemy) => enemy.id).toSet();
       expect(uniqueIds.length, 10);
     });
+
     test('Shattered Nexus contains 10 enemies with correct IDs', () {
       final enemies = EnemyData.shatteredNexusEnemies;
 
@@ -209,6 +214,80 @@ void main() {
         );
       }
     });
+
+    test('Ashen Dominion contains 10 enemies with correct IDs', () {
+      final enemies = EnemyData.ashenDominionEnemies;
+
+      expect(enemies.length, 10);
+
+      final expectedIds = List.generate(
+        10,
+        (index) => 'enemy_${(index + 67).toString().padLeft(3, '0')}',
+      );
+
+      expect(enemies.map((enemy) => enemy.id).toList(), expectedIds);
+    });
+
+    test('Ashen Dominion has correct enemy configuration', () {
+      final enemies = EnemyData.ashenDominionEnemies;
+
+      expect(enemies[0].name, 'Cinder Wolf');
+      expect(enemies[0].element, 'Fire');
+      expect(enemies[0].rarity, 'Common');
+      expect(enemies[0].maxHp, 3200);
+      expect(enemies[0].attack, 330);
+      expect(enemies[0].defense, 120);
+      expect(enemies[0].speed, 125);
+
+      expect(enemies[1].name, 'Magma Golem');
+      expect(enemies[1].element, 'Earth');
+      expect(enemies[1].maxHp, 3600);
+
+      expect(enemies[2].name, 'Ashen Harpy');
+      expect(enemies[2].element, 'Wind');
+      expect(enemies[2].rarity, 'Uncommon');
+
+      expect(enemies[3].name, 'Obsidian Knight');
+      expect(enemies[3].element, 'Dark');
+
+      expect(enemies[4].name, 'Ember Scorpion');
+      expect(enemies[4].rarity, 'Rare');
+
+      expect(enemies[5].name, 'Volcanic Stag');
+      expect(enemies[5].element, 'Earth');
+
+      expect(enemies[6].name, 'Infernal Mantis');
+      expect(enemies[6].rarity, 'Epic');
+
+      expect(enemies[7].name, 'Ash Wraith');
+      expect(enemies[7].element, 'Dark');
+
+      expect(enemies[8].name, 'Molten Behemoth');
+      expect(enemies[8].rarity, 'Legendary');
+
+      expect(enemies[9].name, 'Crimson Phoenix');
+      expect(enemies[9].rarity, 'Mythical');
+      expect(enemies[9].maxHp, 9000);
+      expect(enemies[9].attack, 680);
+      expect(enemies[9].defense, 300);
+      expect(enemies[9].speed, 155);
+    });
+
+    test('Random Ashen Dominion enemies come from correct region', () {
+      final enemies = EnemyData.getRandomEnemies(3, regionId: 'ashen_dominion');
+
+      expect(enemies.length, 3);
+
+      for (final enemy in enemies) {
+        expect(
+          EnemyData.ashenDominionEnemies.any(
+            (ashenEnemy) => ashenEnemy.id == enemy.id,
+          ),
+          isTrue,
+        );
+      }
+    });
+
     test('Unknown Region throws ArgumentError', () {
       expect(
         () => EnemyData.getEnemiesForRegion('unknown_region'),

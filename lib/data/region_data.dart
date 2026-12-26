@@ -98,10 +98,25 @@ class RegionData {
       difficulty: 'Transcendent',
       bossId: 'boss_nexus_001',
       bossName: 'Nexarion',
-      nextRegionId: null,
+      nextRegionId: 'ashen_dominion',
       normalEnemyCount: 10,
       winsRequiredForBoss: 10,
       imagePath: 'assets/images/regions/shattered_nexus.png',
+    ),
+    Region(
+      id: 'ashen_dominion',
+      name: 'Ashen Dominion',
+      description:
+          'A fallen volcanic kingdom ruled by ancient fire, '
+          'where obsidian fortresses rise above rivers of magma '
+          'and endless storms of burning ash.',
+      difficulty: 'Cataclysm',
+      bossId: 'boss_ashen_001',
+      bossName: 'Vulkaroth',
+      nextRegionId: null,
+      normalEnemyCount: 10,
+      winsRequiredForBoss: 10,
+      imagePath: 'assets/images/regions/ashen_dominion.png',
     ),
   ];
 

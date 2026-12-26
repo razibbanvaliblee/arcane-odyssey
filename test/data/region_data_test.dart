@@ -3,8 +3,8 @@ import 'package:arcane_odyssey/data/region_data.dart';
 
 void main() {
   group('RegionData', () {
-    test('Contains all seven regions', () {
-      expect(RegionData.getAll().length, 7);
+    test('Contains all eight regions', () {
+      expect(RegionData.getAll().length, 8);
       expect(RegionData.findById('forest_outskirts'), isNotNull);
       expect(RegionData.findById('ashen_volcano'), isNotNull);
       expect(RegionData.findById('frozen_abyss'), isNotNull);
@@ -12,6 +12,7 @@ void main() {
       expect(RegionData.findById('the_cursed_hollow'), isNotNull);
       expect(RegionData.findById('eternal_autumn'), isNotNull);
       expect(RegionData.findById('shattered_nexus'), isNotNull);
+      expect(RegionData.findById('ashen_dominion'), isNotNull);
     });
 
     test('Forest Outskirts has correct configuration', () {
@@ -74,6 +75,7 @@ void main() {
       expect(region.winsRequiredForBoss, 10);
       expect(region.imagePath, 'assets/images/regions/the_cursed_hollow.png');
     });
+
     test('Eternal Autumn has correct configuration', () {
       final region = RegionData.findById('eternal_autumn')!;
 
@@ -87,6 +89,32 @@ void main() {
       expect(region.imagePath, 'assets/images/regions/eternal_autumn.png');
     });
 
+    test('Shattered Nexus has correct configuration', () {
+      final region = RegionData.findById('shattered_nexus')!;
+
+      expect(region.name, 'Shattered Nexus');
+      expect(region.difficulty, 'Transcendent');
+      expect(region.bossId, 'boss_nexus_001');
+      expect(region.bossName, 'Nexarion');
+      expect(region.nextRegionId, 'ashen_dominion');
+      expect(region.normalEnemyCount, 10);
+      expect(region.winsRequiredForBoss, 10);
+      expect(region.imagePath, 'assets/images/regions/shattered_nexus.png');
+    });
+
+    test('Ashen Dominion has correct configuration', () {
+      final region = RegionData.findById('ashen_dominion')!;
+
+      expect(region.name, 'Ashen Dominion');
+      expect(region.difficulty, 'Cataclysm');
+      expect(region.bossId, 'boss_ashen_001');
+      expect(region.bossName, 'Vulkaroth');
+      expect(region.nextRegionId, isNull);
+      expect(region.normalEnemyCount, 10);
+      expect(region.winsRequiredForBoss, 10);
+      expect(region.imagePath, 'assets/images/regions/ashen_dominion.png');
+    });
+
     test('Unknown Region returns null', () {
       expect(RegionData.findById('unknown_region'), isNull);
     });
@@ -96,18 +124,6 @@ void main() {
         () => RegionData.getAll().add(RegionData.findById('forest_outskirts')!),
         throwsUnsupportedError,
       );
-    });
-    test('Shattered Nexus has correct configuration', () {
-      final region = RegionData.findById('shattered_nexus')!;
-
-      expect(region.name, 'Shattered Nexus');
-      expect(region.difficulty, 'Transcendent');
-      expect(region.bossId, 'boss_nexus_001');
-      expect(region.bossName, 'Nexarion');
-      expect(region.nextRegionId, isNull);
-      expect(region.normalEnemyCount, 10);
-      expect(region.winsRequiredForBoss, 10);
-      expect(region.imagePath, 'assets/images/regions/shattered_nexus.png');
     });
   });
 }

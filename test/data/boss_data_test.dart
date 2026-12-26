@@ -4,8 +4,8 @@ import 'package:arcane_odyssey/models/battle_skill.dart';
 
 void main() {
   group('BossData', () {
-    test('Contains all seven regional Bosses', () {
-      expect(BossData.getAll().length, 7);
+    test('Contains all eight regional Bosses', () {
+      expect(BossData.getAll().length, 8);
       expect(BossData.findById('boss_forest_001'), isNotNull);
       expect(BossData.findById('boss_volcano_001'), isNotNull);
       expect(BossData.findById('boss_frozen_001'), isNotNull);
@@ -13,6 +13,7 @@ void main() {
       expect(BossData.findById('boss_cursed_001'), isNotNull);
       expect(BossData.findById('boss_autumn_001'), isNotNull);
       expect(BossData.findById('boss_nexus_001'), isNotNull);
+      expect(BossData.findById('boss_ashen_001'), isNotNull);
     });
 
     test('Ancient Treant has correct configuration', () {
@@ -477,6 +478,145 @@ void main() {
       }
     });
     // ============================================================
+    // VULKAROTH - ASHEN DOMINION
+    // ============================================================
+
+    test('Vulkaroth has correct configuration', () {
+      final boss = BossData.vulkaroth;
+
+      expect(boss.id, 'boss_ashen_001');
+      expect(boss.regionId, 'ashen_dominion');
+      expect(boss.title, 'The Ashen Calamity');
+      expect(boss.creature.name, 'Vulkaroth');
+      expect(boss.creature.element, 'Fire');
+      expect(boss.creature.rarity, 'Boss');
+      expect(boss.creature.maxHp, 65000);
+      expect(boss.creature.currentHp, 65000);
+      expect(boss.creature.attack, 950);
+      expect(boss.creature.defense, 500);
+      expect(boss.creature.speed, 125);
+      expect(boss.phases.length, 3);
+    });
+
+    test('Vulkaroth has correct phase progression', () {
+      final boss = BossData.vulkaroth;
+
+      expect(boss.getPhaseForHp(65000).name, 'Magma Awakening');
+      expect(boss.getPhaseForHp(42250).name, 'Ashen Devastation');
+      expect(boss.getPhaseForHp(19500).name, 'Calamity Unleashed');
+    });
+
+    test('Vulkaroth has correct phase attack multipliers', () {
+      final boss = BossData.vulkaroth;
+
+      expect(boss.phases[0].attackMultiplier, 1.0);
+      expect(boss.phases[1].attackMultiplier, 1.3);
+      expect(boss.phases[2].attackMultiplier, 1.7);
+    });
+
+    test('Vulkaroth has nine unique skills', () {
+      final boss = BossData.vulkaroth;
+      final skills = boss.phases.expand((phase) => phase.skills).toList();
+      final skillIds = skills.map((skill) => skill.id).toSet();
+
+      expect(skills.length, 8);
+      expect(skillIds.length, skills.length);
+    });
+
+    test('Vulkaroth has correct Phase 1 skills', () {
+      final boss = BossData.vulkaroth;
+
+      final magmaCrush = boss.phases[0].skills.firstWhere(
+        (skill) => skill.id == 'vulkaroth_magma_crush',
+      );
+
+      final ashenBurst = boss.phases[0].skills.firstWhere(
+        (skill) => skill.id == 'vulkaroth_ashen_burst',
+      );
+
+      expect(magmaCrush.type, SkillType.damage);
+      expect(magmaCrush.target, SkillTarget.singleEnemy);
+      expect(magmaCrush.powerMultiplier, 1.8);
+      expect(magmaCrush.cooldown, 2);
+
+      expect(ashenBurst.type, SkillType.damage);
+      expect(ashenBurst.target, SkillTarget.allEnemies);
+      expect(ashenBurst.powerMultiplier, 1.15);
+      expect(ashenBurst.cooldown, 3);
+    });
+
+    test('Vulkaroth has correct Phase 2 skills', () {
+      final boss = BossData.vulkaroth;
+
+      final cataclysm = boss.phases[1].skills.firstWhere(
+        (skill) => skill.id == 'vulkaroth_volcanic_cataclysm',
+      );
+
+      final corruption = boss.phases[1].skills.firstWhere(
+        (skill) => skill.id == 'vulkaroth_ash_corruption',
+      );
+
+      final execution = boss.phases[1].skills.firstWhere(
+        (skill) => skill.id == 'vulkaroth_molten_execution',
+      );
+
+      expect(cataclysm.type, SkillType.damage);
+      expect(cataclysm.target, SkillTarget.allEnemies);
+      expect(cataclysm.powerMultiplier, 1.5);
+
+      expect(corruption.type, SkillType.debuff);
+      expect(corruption.target, SkillTarget.allEnemies);
+      expect(corruption.affectedStat, SkillStat.defense);
+      expect(corruption.statMultiplier, -0.2);
+      expect(corruption.effectDuration, 2);
+
+      expect(execution.type, SkillType.damage);
+      expect(execution.target, SkillTarget.singleEnemy);
+      expect(execution.powerMultiplier, 2.0);
+    });
+
+    test('Vulkaroth has correct Phase 3 skills', () {
+      final boss = BossData.vulkaroth;
+
+      final worldEnder = boss.phases[2].skills.firstWhere(
+        (skill) => skill.id == 'vulkaroth_world_ender',
+      );
+
+      final judgment = boss.phases[2].skills.firstWhere(
+        (skill) => skill.id == 'vulkaroth_infernal_judgment',
+      );
+
+      final overdrive = boss.phases[2].skills.firstWhere(
+        (skill) => skill.id == 'vulkaroth_calamity_overdrive',
+      );
+
+      expect(worldEnder.type, SkillType.damage);
+      expect(worldEnder.target, SkillTarget.allEnemies);
+      expect(worldEnder.powerMultiplier, 1.9);
+
+      expect(judgment.type, SkillType.damage);
+      expect(judgment.target, SkillTarget.singleEnemy);
+      expect(judgment.powerMultiplier, 2.5);
+
+      expect(overdrive.type, SkillType.buff);
+      expect(overdrive.target, SkillTarget.self);
+      expect(overdrive.affectedStat, SkillStat.speed);
+      expect(overdrive.statMultiplier, 0.25);
+      expect(overdrive.effectDuration, 2);
+    });
+
+    test('Vulkaroth skills have unique IDs and positive cooldowns', () {
+      final boss = BossData.vulkaroth;
+      final skills = boss.phases.expand((phase) => phase.skills).toList();
+      final skillIds = skills.map((skill) => skill.id).toSet();
+
+      expect(skillIds.length, skills.length);
+
+      for (final skill in skills) {
+        expect(skill.cooldown, greaterThan(0));
+      }
+    });
+    // ============================================================
     // LOOKUP
     // ============================================================
 
@@ -512,6 +652,10 @@ void main() {
       expect(
         BossData.findByRegion('shattered_nexus')?.creature.name,
         'Nexarion',
+      );
+      expect(
+        BossData.findByRegion('ashen_dominion')?.creature.name,
+        'Vulkaroth',
       );
 
       expect(BossData.findByRegion('unknown_region'), isNull);

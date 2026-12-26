@@ -83,7 +83,8 @@ class _BattleScreenState extends State<BattleScreen> {
 
     final enemyCount =
         widget.regionId == 'eternal_autumn' ||
-            widget.regionId == 'shattered_nexus'
+            widget.regionId == 'shattered_nexus' ||
+            widget.regionId == 'ashen_dominion'
         ? 3
         : 2;
 

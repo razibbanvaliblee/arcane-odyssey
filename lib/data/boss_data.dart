@@ -859,6 +859,147 @@ class BossData {
       ),
     ],
   );
+  // ============================================================
+  // REGION 8 - ASHEN DOMINION
+  // ============================================================
+
+  static const BossDefinition vulkaroth = BossDefinition(
+    id: 'boss_ashen_001',
+    regionId: 'ashen_dominion',
+    title: 'The Ashen Calamity',
+    creature: BattleCreature(
+      id: 'boss_ashen_001',
+      name: 'Vulkaroth',
+      imagePath: 'assets/images/enemies/vulkaroth.png',
+      element: 'Fire',
+      rarity: 'Boss',
+      maxHp: 65000,
+      currentHp: 65000,
+      attack: 950,
+      defense: 500,
+      speed: 125,
+    ),
+    phases: [
+      // PHASE 1
+      BossPhase(
+        phaseNumber: 1,
+        name: 'Magma Awakening',
+        description:
+            'Vulkaroth awakens within the heart of the volcanic '
+            'kingdom, unleashing the destructive power of molten magma.',
+        hpThreshold: 1.0,
+        attackMultiplier: 1.0,
+        skills: [
+          BattleSkill(
+            id: 'vulkaroth_magma_crush',
+            name: 'Magma Crush',
+            description: 'Crushes one enemy with overwhelming volcanic force.',
+            type: SkillType.damage,
+            target: SkillTarget.singleEnemy,
+            powerMultiplier: 1.8,
+            cooldown: 2,
+          ),
+          BattleSkill(
+            id: 'vulkaroth_ashen_burst',
+            name: 'Ashen Burst',
+            description:
+                'Releases an explosion of burning ash against all enemies.',
+            type: SkillType.damage,
+            target: SkillTarget.allEnemies,
+            powerMultiplier: 1.15,
+            cooldown: 3,
+          ),
+        ],
+      ),
+
+      // PHASE 2
+      BossPhase(
+        phaseNumber: 2,
+        name: 'Ashen Devastation',
+        description:
+            'The volcanic kingdom begins to collapse as Vulkaroth '
+            'unleashes devastating waves of ash and molten fire.',
+        hpThreshold: 0.65,
+        attackMultiplier: 1.3,
+        skills: [
+          BattleSkill(
+            id: 'vulkaroth_volcanic_cataclysm',
+            name: 'Volcanic Cataclysm',
+            description:
+                'Unleashes a massive volcanic eruption against all enemies.',
+            type: SkillType.damage,
+            target: SkillTarget.allEnemies,
+            powerMultiplier: 1.5,
+            cooldown: 3,
+          ),
+          BattleSkill(
+            id: 'vulkaroth_ash_corruption',
+            name: 'Ash Corruption',
+            description:
+                'Covers all enemies in destructive ash, reducing '
+                'their DEF by 20% for 2 turns.',
+            type: SkillType.debuff,
+            target: SkillTarget.allEnemies,
+            affectedStat: SkillStat.defense,
+            statMultiplier: -0.2,
+            effectDuration: 2,
+            cooldown: 3,
+          ),
+          BattleSkill(
+            id: 'vulkaroth_molten_execution',
+            name: 'Molten Execution',
+            description: 'Focuses concentrated magma energy into one devastating strike.',
+            type: SkillType.damage,
+            target: SkillTarget.singleEnemy,
+            powerMultiplier: 2.0,
+            cooldown: 2,
+          ),
+        ],
+      ),
+
+      // PHASE 3
+      BossPhase(
+        phaseNumber: 3,
+        name: 'Calamity Unleashed',
+        description:
+            'Vulkaroth reveals its ultimate form. The entire Ashen '
+            'Dominion trembles beneath the power of its final calamity.',
+        hpThreshold: 0.30,
+        attackMultiplier: 1.7,
+        skills: [
+          BattleSkill(
+            id: 'vulkaroth_world_ender',
+            name: 'World Ender',
+            description: 'Unleashes overwhelming volcanic destruction against all enemies.',
+            type: SkillType.damage,
+            target: SkillTarget.allEnemies,
+            powerMultiplier: 1.9,
+            cooldown: 4,
+          ),
+          BattleSkill(
+            id: 'vulkaroth_infernal_judgment',
+            name: 'Infernal Judgment',
+            description: 'Delivers an extremely powerful magma strike against one enemy.',
+            type: SkillType.damage,
+            target: SkillTarget.singleEnemy,
+            powerMultiplier: 2.5,
+            cooldown: 3,
+          ),
+          BattleSkill(
+            id: 'vulkaroth_calamity_overdrive',
+            name: 'Calamity Overdrive',
+            description: 'Vulkaroth empowers itself, increasing its SPD by 25% for 2 turns.',
+            type: SkillType.buff,
+            target: SkillTarget.self,
+            affectedStat: SkillStat.speed,
+            statMultiplier: 0.25,
+            effectDuration: 2,
+            cooldown: 4,
+          ),
+        ],
+      ),
+    ],
+  );
   static List<BossDefinition> getAll() {
     return const [
       ancientTreant,
@@ -868,6 +1009,7 @@ class BossData {
       eternalReaper,
       sylvarion,
       nexarion,
+      vulkaroth,
     ];
   }
 

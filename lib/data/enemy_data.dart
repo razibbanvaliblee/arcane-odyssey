@@ -841,6 +841,132 @@ class EnemyData {
     ),
   ];
   // ============================================================
+  // REGION 8 - ASHEN DOMINION
+  // ============================================================
+
+  static const List<BattleCreature> ashenDominionEnemies = [
+    BattleCreature(
+      id: 'enemy_067',
+      name: 'Cinder Wolf',
+      imagePath: 'assets/images/enemies/cinder_wolf.png',
+      element: 'Fire',
+      rarity: 'Common',
+      maxHp: 3200,
+      currentHp: 3200,
+      attack: 330,
+      defense: 120,
+      speed: 125,
+    ),
+    BattleCreature(
+      id: 'enemy_068',
+      name: 'Magma Golem',
+      imagePath: 'assets/images/enemies/magma_golem.png',
+      element: 'Earth',
+      rarity: 'Common',
+      maxHp: 3600,
+      currentHp: 3600,
+      attack: 310,
+      defense: 190,
+      speed: 65,
+    ),
+    BattleCreature(
+      id: 'enemy_069',
+      name: 'Ashen Harpy',
+      imagePath: 'assets/images/enemies/ashen_harpy.png',
+      element: 'Wind',
+      rarity: 'Uncommon',
+      maxHp: 3800,
+      currentHp: 3800,
+      attack: 390,
+      defense: 145,
+      speed: 140,
+    ),
+    BattleCreature(
+      id: 'enemy_070',
+      name: 'Obsidian Knight',
+      imagePath: 'assets/images/enemies/obsidian_knight.png',
+      element: 'Dark',
+      rarity: 'Uncommon',
+      maxHp: 4100,
+      currentHp: 4100,
+      attack: 380,
+      defense: 210,
+      speed: 85,
+    ),
+    BattleCreature(
+      id: 'enemy_071',
+      name: 'Ember Scorpion',
+      imagePath: 'assets/images/enemies/ember_scorpion.png',
+      element: 'Fire',
+      rarity: 'Rare',
+      maxHp: 4700,
+      currentHp: 4700,
+      attack: 450,
+      defense: 190,
+      speed: 130,
+    ),
+    BattleCreature(
+      id: 'enemy_072',
+      name: 'Volcanic Stag',
+      imagePath: 'assets/images/enemies/volcanic_stag.png',
+      element: 'Earth',
+      rarity: 'Rare',
+      maxHp: 5000,
+      currentHp: 5000,
+      attack: 470,
+      defense: 205,
+      speed: 115,
+    ),
+    BattleCreature(
+      id: 'enemy_073',
+      name: 'Infernal Mantis',
+      imagePath: 'assets/images/enemies/infernal_mantis.png',
+      element: 'Fire',
+      rarity: 'Epic',
+      maxHp: 5800,
+      currentHp: 5800,
+      attack: 530,
+      defense: 220,
+      speed: 145,
+    ),
+    BattleCreature(
+      id: 'enemy_074',
+      name: 'Ash Wraith',
+      imagePath: 'assets/images/enemies/ash_wraith.png',
+      element: 'Dark',
+      rarity: 'Epic',
+      maxHp: 5600,
+      currentHp: 5600,
+      attack: 560,
+      defense: 195,
+      speed: 150,
+    ),
+    BattleCreature(
+      id: 'enemy_075',
+      name: 'Molten Behemoth',
+      imagePath: 'assets/images/enemies/molten_behemoth.png',
+      element: 'Fire',
+      rarity: 'Legendary',
+      maxHp: 7500,
+      currentHp: 7500,
+      attack: 610,
+      defense: 340,
+      speed: 90,
+    ),
+    BattleCreature(
+      id: 'enemy_076',
+      name: 'Crimson Phoenix',
+      imagePath: 'assets/images/enemies/crimson_phoenix.png',
+      element: 'Fire',
+      rarity: 'Mythical',
+      maxHp: 9000,
+      currentHp: 9000,
+      attack: 680,
+      defense: 300,
+      speed: 155,
+    ),
+  ];
+  // ============================================================
   // REGION HELPERS
   // ============================================================
 
@@ -866,6 +992,8 @@ class EnemyData {
 
       case 'shattered_nexus':
         return shatteredNexusEnemies;
+      case 'ashen_dominion':
+        return ashenDominionEnemies;
 
       default:
         throw ArgumentError('Region tidak dikenal: $regionId');
@@ -881,6 +1009,7 @@ class EnemyData {
       ...cursedHollowEnemies,
       ...eternalAutumnEnemies,
       ...shatteredNexusEnemies,
+      ...ashenDominionEnemies,
     ];
   }
 

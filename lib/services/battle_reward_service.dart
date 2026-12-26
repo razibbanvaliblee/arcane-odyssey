@@ -36,6 +36,8 @@ class BattleRewardService {
         return 125;
       case 'shattered_nexus':
         return 150;
+      case 'ashen_dominion':
+        return 175;
       default:
         throw ArgumentError('Region tidak dikenal: $regionId');
     }
@@ -99,6 +101,15 @@ class BattleRewardService {
     );
   }
 
+  /// Reward Normal Battle Ashen Dominion.
+  BattleReward generateAshenDominionReward() {
+    return BattleReward(
+      gold: 650 + _random.nextInt(151),
+      essence: 15 + _random.nextInt(5),
+      exp: 175,
+    );
+  }
+
   /// Reward Normal Battle berdasarkan Region.
   BattleReward generateNormalBattleReward(String regionId) {
     switch (regionId) {
@@ -116,6 +127,8 @@ class BattleRewardService {
         return generateEternalAutumnReward();
       case 'shattered_nexus':
         return generateShatteredNexusReward();
+      case 'ashen_dominion':
+        return generateAshenDominionReward();
       default:
         throw ArgumentError('Region tidak dikenal: $regionId');
     }
@@ -145,6 +158,8 @@ class BattleRewardService {
           exp: 750,
           nexusTokens: 500,
         );
+      case 'ashen_dominion':
+        return const BattleReward(gold: 12500, essence: 450, exp: 875);
       default:
         throw ArgumentError('Region tidak dikenal: $regionId');
     }
@@ -197,6 +212,12 @@ class BattleRewardService {
           essence: 120 + _random.nextInt(31),
           exp: 750,
           nexusTokens: 100 + _random.nextInt(101),
+        );
+      case 'ashen_dominion':
+        return BattleReward(
+          gold: 5000 + _random.nextInt(1001),
+          essence: 150 + _random.nextInt(31),
+          exp: 875,
         );
       default:
         throw ArgumentError('Region tidak dikenal: $regionId');
