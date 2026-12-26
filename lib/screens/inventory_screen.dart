@@ -12,6 +12,7 @@ import '../services/creature_progression_service.dart';
 import '../widgets/creature_role_icons.dart';
 import '../data/eternal_creature_data.dart';
 import '../widgets/azariel_animated_artwork.dart';
+import '../models/battle_creature.dart';
 
 class InventoryScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -746,24 +747,34 @@ class _InventoryScreenState extends State<InventoryScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'LEVEL $level',
-                    style: const TextStyle(
-                      color: Color(0xFFB388FF),
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
+                  Expanded(
+                    child: _DetailStat(
+                      label: 'ELEMENT',
+                      value: creature.element,
+                      icon: Icons.bolt,
                     ),
                   ),
-                  Text(
-                    level >= CreatureProgressionService.maxLevel
-                        ? 'MAX LEVEL'
-                        : '$exp / ${CreatureProgressionService.requiredExpForNextLevel(level)} EXP',
-                    style: const TextStyle(color: Colors.white70, fontSize: 10),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _DetailStat(
+                      label: 'POWER',
+                      value: creature.power.toString(),
+                      icon: Icons.flash_on,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _DetailStat(
+                      label: 'OWNED',
+                      value: count.toString(),
+                      icon: Icons.pets,
+                    ),
                   ),
                 ],
               ),
+              const SizedBox(height: 16),
+              _buildCreatureStatistics(creature, level),
               const SizedBox(height: 9),
               ClipRRect(
                 borderRadius: BorderRadius.circular(6),
@@ -833,6 +844,119 @@ class _InventoryScreenState extends State<InventoryScreen> {
           ],
         ),
       ],
+    );
+  }
+
+  Widget _buildCreatureStatistics(Creature creature, int level) {
+    final battleCreature = BattleCreature.fromCreature(creature, level: level);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: _panel,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: _purple.withValues(alpha: 0.3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.bar_chart_rounded, color: _purple, size: 18),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text(
+                  'CREATURE STATISTICS',
+                  style: TextStyle(
+                    color: _purple,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1,
+                  ),
+                ),
+              ),
+              Text(
+                'LV. $level',
+                style: const TextStyle(
+                  color: Colors.white54,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          _buildCreatureStatRow(
+            icon: Icons.favorite_rounded,
+            label: 'HP',
+            value: battleCreature.maxHp,
+            color: const Color(0xFFFF6B81),
+          ),
+          const SizedBox(height: 10),
+          _buildCreatureStatRow(
+            icon: Icons.gps_fixed_rounded,
+            label: 'ATTACK',
+            value: battleCreature.attack,
+            color: const Color(0xFFFFA726),
+          ),
+          const SizedBox(height: 10),
+          _buildCreatureStatRow(
+            icon: Icons.shield_rounded,
+            label: 'DEFENSE',
+            value: battleCreature.defense,
+            color: const Color(0xFF42A5F5),
+          ),
+          const SizedBox(height: 10),
+          _buildCreatureStatRow(
+            icon: Icons.flash_on_rounded,
+            label: 'SPD',
+            value: battleCreature.speed,
+            color: const Color(0xFFFFD166),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCreatureStatRow({
+    required IconData icon,
+    required String label,
+    required int value,
+    required Color color,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: color.withValues(alpha: 0.12)),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: color, size: 18),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: Colors.white70,
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 0.7,
+              ),
+            ),
+          ),
+          Text(
+            value.toString(),
+            style: TextStyle(
+              color: color,
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
