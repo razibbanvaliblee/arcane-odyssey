@@ -13,6 +13,8 @@ import '../widgets/creature_role_icons.dart';
 import '../data/eternal_creature_data.dart';
 import '../widgets/azariel_animated_artwork.dart';
 import '../models/battle_creature.dart';
+import '../data/creature_skill_data.dart';
+import '../models/battle_skill.dart';
 
 class InventoryScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -796,6 +798,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
             ],
           ),
         ),
+        const SizedBox(height: 14),
+        _buildCreatureSkills(creature),
         const SizedBox(height: 13),
         Container(
           width: double.infinity,
@@ -917,6 +921,263 @@ class _InventoryScreenState extends State<InventoryScreen> {
         ],
       ),
     );
+  }
+  // ============================================================
+  // CREATURE SKILLS
+  // ============================================================
+
+  Widget _buildCreatureSkills(Creature creature) {
+    final skills = CreatureSkillData.getSkillsForCreature(creature.id);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: _panel,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: _gold.withValues(alpha: 0.25)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.auto_awesome, color: _gold, size: 18),
+              SizedBox(width: 8),
+              Text(
+                'CREATURE SKILLS',
+                style: TextStyle(
+                  color: _gold,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 13),
+          if (skills.isEmpty)
+            const Text(
+              'No skills available for this creature.',
+              style: TextStyle(color: Colors.white54, fontSize: 11),
+            )
+          else
+            ...skills.asMap().entries.map((entry) {
+              final index = entry.key;
+              final skill = entry.value;
+
+              final label = switch (index) {
+                0 => 'SIGNATURE SKILL',
+                1 => 'ULTIMATE SKILL',
+                _ => 'ADDITIONAL SKILL ${index + 1}',
+              };
+
+              final accentColor = switch (index) {
+                0 => _purple,
+                1 => _gold,
+                _ => const Color(0xFF80DEEA),
+              };
+
+              return Padding(
+                padding: EdgeInsets.only(
+                  bottom: index == skills.length - 1 ? 0 : 12,
+                ),
+                child: _buildSkillCard(
+                  skill: skill,
+                  label: label,
+                  accentColor: accentColor,
+                ),
+              );
+            }),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSkillCard({
+    required BattleSkill skill,
+    required String label,
+    required Color accentColor,
+  }) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: accentColor.withValues(alpha: 0.3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              color: accentColor,
+              fontSize: 9,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            skill.name,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            skill.description,
+            style: const TextStyle(
+              color: Colors.white70,
+              fontSize: 11,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              _skillInfoBadge(_skillTypeName(skill.type), accentColor),
+              _skillInfoBadge(
+                'Target: ${_skillTargetName(skill.target)}',
+                const Color(0xFF80DEEA),
+              ),
+              if (skill.type == SkillType.damage && skill.powerMultiplier > 0)
+                _skillInfoBadge(
+                  'Multiplier: ${skill.powerMultiplier}x',
+                  const Color(0xFFFFA726),
+                ),
+              _skillInfoBadge(
+                'Cooldown: ${skill.cooldown}',
+                const Color(0xFF42A5F5),
+              ),
+              if (skill.essenceCost > 0)
+                _skillInfoBadge('Essence: ${skill.essenceCost}', _gold),
+              if (skill.defenseIgnoreRatio > 0)
+                _skillInfoBadge(
+                  'DEF Ignore: ${(skill.defenseIgnoreRatio * 100).round()}%',
+                  const Color(0xFFFF6B81),
+                ),
+              if (skill.healMaxHpRatio > 0)
+                _skillInfoBadge(
+                  'Heal: ${(skill.healMaxHpRatio * 100).round()}% Max HP',
+                  const Color(0xFF66BB6A),
+                ),
+              if (skill.shieldMaxHpRatio > 0)
+                _skillInfoBadge(
+                  'Shield: ${(skill.shieldMaxHpRatio * 100).round()}% Max HP',
+                  const Color(0xFF42A5F5),
+                ),
+              if (skill.damageReductionRatio > 0)
+                _skillInfoBadge(
+                  'Damage Reduction: ${(skill.damageReductionRatio * 100).round()}%',
+                  const Color(0xFF80DEEA),
+                ),
+              if (skill.selfHealDamageRatio > 0)
+                _skillInfoBadge(
+                  'Self Heal: ${(skill.selfHealDamageRatio * 100).round()}% Damage',
+                  const Color(0xFF66BB6A),
+                ),
+              if (skill.bonusDamageAgainstMarked > 0)
+                _skillInfoBadge(
+                  'Bonus Mark Damage: ${(skill.bonusDamageAgainstMarked * 100).round()}%',
+                  const Color(0xFFFFA726),
+                ),
+              if (skill.applyMark)
+                _skillInfoBadge(
+                  'Applies Mark: ${skill.markDuration} turns',
+                  const Color(0xFFAB47BC),
+                ),
+              if (skill.removeDebuffCount > 0)
+                _skillInfoBadge(
+                  'Removes ${skill.removeDebuffCount} Debuff(s)',
+                  const Color(0xFF66BB6A),
+                ),
+              if (skill.affectedStat != null && skill.statMultiplier > 0)
+                _skillInfoBadge(
+                  '${_skillStatName(skill.affectedStat!)} x${skill.statMultiplier} (${skill.effectDuration} turns)',
+                  const Color(0xFF80DEEA),
+                ),
+              ...skill.selfStatEffects.map(
+                (effect) => _skillInfoBadge(
+                  'Self ${_skillStatName(effect.stat)} x${effect.multiplier} (${effect.duration} turns)',
+                  const Color(0xFFAB47BC),
+                ),
+              ),
+              ...skill.additionalStatEffects.map(
+                (effect) => _skillInfoBadge(
+                  '${_skillStatName(effect.stat)} x${effect.multiplier} (${effect.duration} turns)',
+                  const Color(0xFF80DEEA),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _skillInfoBadge(String label, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(7),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: color,
+          fontSize: 9,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+
+  String _skillTypeName(SkillType type) {
+    switch (type) {
+      case SkillType.damage:
+        return 'Damage';
+      case SkillType.heal:
+        return 'Heal';
+      case SkillType.buff:
+        return 'Buff';
+      case SkillType.debuff:
+        return 'Debuff';
+    }
+  }
+
+  String _skillTargetName(SkillTarget target) {
+    switch (target) {
+      case SkillTarget.singleEnemy:
+        return 'Single Enemy';
+      case SkillTarget.allEnemies:
+        return 'All Enemies';
+      case SkillTarget.self:
+        return 'Self';
+      case SkillTarget.singleAlly:
+        return 'Single Ally';
+      case SkillTarget.allAllies:
+        return 'All Allies';
+    }
+  }
+
+  String _skillStatName(SkillStat stat) {
+    switch (stat) {
+      case SkillStat.attack:
+        return 'ATK';
+      case SkillStat.defense:
+        return 'DEF';
+      case SkillStat.speed:
+        return 'SPD';
+    }
   }
 
   Widget _buildCreatureStatRow({
