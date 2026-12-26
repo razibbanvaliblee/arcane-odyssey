@@ -26,6 +26,18 @@ class ShopData {
       rewardType: ShopRewardType.gold,
       amount: 1000,
     ),
+    ShopPackage(
+      id: 'gold_super',
+      name: 'Super',
+      rewardType: ShopRewardType.gold,
+      amount: 10000,
+    ),
+    ShopPackage(
+      id: 'gold_ultimate',
+      name: 'Ultimate',
+      rewardType: ShopRewardType.gold,
+      amount: 50000,
+    ),
   ];
 
   static const List<ShopPackage> essencePackages = [
@@ -52,6 +64,18 @@ class ShopData {
       name: 'Mega',
       rewardType: ShopRewardType.essence,
       amount: 50,
+    ),
+    ShopPackage(
+      id: 'essence_super',
+      name: 'Super',
+      rewardType: ShopRewardType.essence,
+      amount: 100,
+    ),
+    ShopPackage(
+      id: 'essence_ultimate',
+      name: 'Ultimate',
+      rewardType: ShopRewardType.essence,
+      amount: 1000,
     ),
   ];
 }
