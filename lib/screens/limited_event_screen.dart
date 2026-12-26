@@ -34,16 +34,25 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
   static const Color _purple = Color(0xFF8B5CF6);
 
   bool get _isScpEvent => widget.event.id == LimitedEventData.scpFoundationId;
+
   bool get _isSoloLevelingEvent =>
       widget.event.id == LimitedEventData.soloLevelingId;
 
   bool get _isEldenRingEvent => widget.event.id == LimitedEventData.eldenRingId;
+
   bool get _isEternalDawnEvent =>
       widget.event.id == LimitedEventData.eternalDawnId;
+
+  bool get _isBen10Event => widget.event.id == LimitedEventData.ben10Id;
+
+  bool get _isOneTimeExchangeEvent =>
+      _isEternalDawnEvent || _isEldenRingEvent || _isBen10Event;
+
   String get _tokenName {
     if (_isEternalDawnEvent) return 'Primordial Essence';
     if (_isSoloLevelingEvent) return 'Shadow Tokens';
     if (_isEldenRingEvent) return 'Great Runes';
+    if (_isBen10Event) return 'Omnitrix Energy';
     return 'Event Tokens';
   }
 
@@ -51,6 +60,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
     if (_isEternalDawnEvent) return 'PRIMORDIAL ESSENCE';
     if (_isSoloLevelingEvent) return 'SHADOW TOKENS';
     if (_isEldenRingEvent) return 'GREAT RUNES';
+    if (_isBen10Event) return 'OMNITRIX ENERGY';
     return 'EVENT TOKENS';
   }
 
@@ -207,7 +217,6 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                     style: const TextStyle(color: Colors.white54, fontSize: 11),
                   ),
                   const SizedBox(height: 20),
-
                   Flexible(
                     child: SingleChildScrollView(
                       child: Wrap(
@@ -221,9 +230,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                       ),
                     ),
                   ),
-
                   const SizedBox(height: 20),
-
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(
@@ -258,9 +265,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                       ],
                     ),
                   ),
-
                   const SizedBox(height: 16),
-
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton(
@@ -418,43 +423,29 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       _buildHeroBanner(),
-
                       const SizedBox(height: 18),
-
                       _buildCurrencyPanel(gold: player.gold, tokens: tokens),
-
                       const SizedBox(height: 24),
-
                       _buildSectionTitle(
                         _isScpEvent
                             ? 'SCP FOUNDATION SUBJECTS'
+                            : _isBen10Event
+                            ? 'OMNITRIX ALIENS'
                             : _isEternalDawnEvent
                             ? 'ETERNAL BEING'
                             : 'PRIMORDIAL BEINGS',
                       ),
-
                       const SizedBox(height: 12),
-
                       _buildCreatureRoster(),
-
                       const SizedBox(height: 26),
-
                       _buildSectionTitle('LIMITED SUMMON'),
-
                       const SizedBox(height: 12),
-
                       _buildSummonPanel(player.gold),
-
                       const SizedBox(height: 26),
-
                       _buildSectionTitle('EXCHANGE SHOP'),
-
                       const SizedBox(height: 12),
-
                       _buildExchangeShop(tokens, player.creatureCollection),
-
                       const SizedBox(height: 20),
-
                       if (!_isEventActive)
                         Text(
                           _isUpcoming
@@ -514,6 +505,12 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
       title = 'ETERNAL DAWN';
       subtitle = 'PRIMORDIAL AWAKENING';
       description = 'Embrace the power of the eternal dawn and shape the fate of the world.';
+    } else if (_isBen10Event) {
+      title = 'BEN 10';
+      subtitle = 'OMNITRIX AWAKENING';
+      description =
+          'The Omnitrix has awakened. Summon powerful alien heroes and '
+          'collect Omnitrix Energy to recruit them!';
     } else {
       title = 'ANCIENT GODS';
       subtitle = 'PRIMORDIAL COVENANT';
@@ -796,10 +793,13 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
 
   Widget _buildSummonPanel(int gold) {
     final canInteract = _isEventActive && !_isProcessing;
-    final summonCost = widget.event.ticketGoldCost;
+
+    final summonCost = _isBen10Event ? 2000 : widget.event.ticketGoldCost;
+
+    final summonTenCost = summonCost * 10;
 
     final canSummonOne = canInteract && gold >= summonCost;
-    final canSummonTen = canInteract && gold >= summonCost * 10;
+    final canSummonTen = canInteract && gold >= summonTenCost;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -814,12 +814,12 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
           Text(
             _isEternalDawnEvent
                 ? 'Setiap summon mendapatkan 1–10 Primordial Essence secara acak.'
+                : _isBen10Event
+                ? 'Summon untuk mendapatkan 1–10 Omnitrix Energy secara acak.'
                 : 'Summon untuk mendapatkan $_tokenName.',
             style: const TextStyle(color: Colors.white, fontSize: 12),
           ),
-
           const SizedBox(height: 12),
-
           Row(
             children: [
               const Icon(Icons.monetization_on, color: _gold, size: 19),
@@ -834,9 +834,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
               ),
             ],
           ),
-
           const SizedBox(height: 16),
-
           Row(
             children: [
               Expanded(
@@ -861,14 +859,13 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
                   child: Text(
-                    'SUMMON x10\n${summonCost * 10} GOLD',
+                    'SUMMON x10\n$summonTenCost GOLD',
                     textAlign: TextAlign.center,
                   ),
                 ),
               ),
             ],
           ),
-
           if (gold < summonCost) ...[
             const SizedBox(height: 10),
             const Text(
@@ -877,7 +874,6 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
               style: TextStyle(color: Colors.redAccent, fontSize: 11),
             ),
           ],
-
           if (_isProcessing) ...[
             const SizedBox(height: 14),
             const LinearProgressIndicator(color: _gold),
@@ -912,7 +908,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
           (item) => item.id == reward.creatureId,
         );
 
-        final isOneTimeExchange = _isEternalDawnEvent || _isEldenRingEvent;
+        final isOneTimeExchange = _isOneTimeExchangeEvent;
 
         final isOwned = (creatureCollection[creature.id] ?? 0) > 0;
 
@@ -949,9 +945,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                   },
                 ),
               ),
-
               const SizedBox(width: 12),
-
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -994,9 +988,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                   ],
                 ),
               ),
-
               const SizedBox(width: 8),
-
               FilledButton(
                 onPressed: canExchange
                     ? () => _exchangeCreature(creature.id)

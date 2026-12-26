@@ -703,6 +703,141 @@ class LimitedEventData {
   static final LimitedEvent eternalDawnEvent = createEternalDawnEvent(
     startAt: eternalDawnStartAt,
   );
+  // ============================================================
+  // BEN 10 LIMITED EVENT
+  // OMNITRIX AWAKENING
+  // ============================================================
+
+  static const String ben10Id = 'ben10_01';
+
+  // 26 December 2026, 14:20 WIB (07:20 UTC).
+  // Event berlangsung tepat 48 jam.
+  static final DateTime ben10StartAt = DateTime.utc(2026, 12, 26, 7, 20);
+
+  static const int ben10TicketGoldCost = 1000;
+
+  // ------------------------------------------------------------
+  // ALIEN X - CELESTIAL
+  // ------------------------------------------------------------
+
+  static const Creature ben10AlienX = Creature(
+    id: 'ben10_001',
+    name: 'Alien X',
+    description:
+        'The Celestial Supreme Being. A force capable of reshaping reality.',
+    rarity: Rarity.celestial,
+    element: 'Light',
+    power: 21500,
+    imagePath: 'assets/images/creatures/ben10_001.png',
+    primaryRole: CreatureRole.dps,
+  );
+
+  // ------------------------------------------------------------
+  // FEEDBACK - DIVINE
+  // ------------------------------------------------------------
+
+  static const Creature ben10Feedback = Creature(
+    id: 'ben10_002',
+    name: 'Feedback',
+    description: 'The energy absorber who turns enemy power into strength for his allies.',
+    rarity: Rarity.divine,
+    element: 'Lightning',
+    power: 18000,
+    imagePath: 'assets/images/creatures/ben10_002.png',
+    primaryRole: CreatureRole.support,
+  );
+
+  // ------------------------------------------------------------
+  // ULTIMATE HUMUNGOUSAUR - DIVINE
+  // ------------------------------------------------------------
+
+  static const Creature ben10UltimateHumungousaur = Creature(
+    id: 'ben10_003',
+    name: 'Ultimate Humungousaur',
+    description:
+        'An ultimate evolved warrior with overwhelming physical strength.',
+    rarity: Rarity.divine,
+    element: 'Earth',
+    power: 16500,
+    imagePath: 'assets/images/creatures/ben10_003.png',
+    primaryRole: CreatureRole.dps,
+  );
+
+  // ------------------------------------------------------------
+  // BIG CHILL - MYTHICAL
+  // ------------------------------------------------------------
+
+  static const Creature ben10BigChill = Creature(
+    id: 'ben10_004',
+    name: 'Big Chill',
+    description:
+        'A mysterious alien who commands freezing cold and spectral ice.',
+    rarity: Rarity.mythical,
+    element: 'Ice',
+    power: 12000,
+    imagePath: 'assets/images/creatures/ben10_004.png',
+    primaryRole: CreatureRole.dps,
+  );
+
+  // ------------------------------------------------------------
+  // HEATBLAST - MYTHICAL
+  // ------------------------------------------------------------
+
+  static const Creature ben10Heatblast = Creature(
+    id: 'ben10_005',
+    name: 'Heatblast',
+    description: 'A living flame warrior capable of unleashing devastating fire attacks.',
+    rarity: Rarity.mythical,
+    element: 'Fire',
+    power: 10500,
+    imagePath: 'assets/images/creatures/ben10_005.png',
+    primaryRole: CreatureRole.dps,
+  );
+
+  static const List<Creature> ben10Creatures = [
+    ben10AlienX,
+    ben10Feedback,
+    ben10UltimateHumungousaur,
+    ben10BigChill,
+    ben10Heatblast,
+  ];
+
+  // Summon Ben 10 hanya menghasilkan Omnitrix Energy.
+  static const Map<Rarity, int> ben10RarityWeights = {};
+
+  // ------------------------------------------------------------
+  // BEN 10 EVENT CREATION
+  // ------------------------------------------------------------
+
+  static LimitedEvent createBen10Event({required DateTime startAt}) {
+    final utcStart = startAt.toUtc();
+
+    return LimitedEvent(
+      id: ben10Id,
+      name: 'Ben 10: Omnitrix Awakening',
+      description:
+          'The Omnitrix has awakened. Summon legendary alien heroes '
+          'from across the Ben 10 universe!',
+      startAt: utcStart,
+      endAt: utcStart.add(const Duration(hours: 48)),
+      ticketGoldCost: ben10TicketGoldCost,
+      creatures: ben10Creatures,
+      rarityWeights: ben10RarityWeights,
+      featuredCreatureId: ben10AlienX.id,
+      exchangeRewards: const [
+        LimitedEventExchangeReward(creatureId: 'ben10_001', tokenCost: 6500),
+        LimitedEventExchangeReward(creatureId: 'ben10_002', tokenCost: 5000),
+        LimitedEventExchangeReward(creatureId: 'ben10_003', tokenCost: 4000),
+        LimitedEventExchangeReward(creatureId: 'ben10_004', tokenCost: 3000),
+        LimitedEventExchangeReward(creatureId: 'ben10_005', tokenCost: 2000),
+      ],
+    );
+  }
+
+  static final LimitedEvent ben10Event = createBen10Event(
+    startAt: ben10StartAt,
+  );
+
   // ------------------------------------------------------------
   // ALL EVENT CREATURES
   // ------------------------------------------------------------
@@ -712,5 +847,6 @@ class LimitedEventData {
     ...scpFoundationCreatures,
     ...eldenRingCreatures,
     ...soloLevelingCreatures,
+    ...ben10Creatures,
   ];
 }

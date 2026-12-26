@@ -37,6 +37,12 @@ class CollaborationBadgeData {
     textColor: Color(0xFFD7B8FF),
   );
 
+  static const CollaborationBadge ben10 = CollaborationBadge(
+    label: 'BEN 10',
+    backgroundColor: Color(0xFF164D27),
+    textColor: Color(0xFF7CFF65),
+  );
+
   static const Map<String, CollaborationBadge> badgesByCreatureId = {
     'ancient_gods_001': ancientGods,
     'ancient_gods_002': ancientGods,
@@ -60,6 +66,12 @@ class CollaborationBadgeData {
     'solo_leveling_004': soloLeveling,
     'solo_leveling_005': soloLeveling,
     'solo_leveling_006': soloLeveling,
+
+    'ben10_001': ben10,
+    'ben10_002': ben10,
+    'ben10_003': ben10,
+    'ben10_004': ben10,
+    'ben10_005': ben10,
   };
 
   static CollaborationBadge? getBadge(String creatureId) {

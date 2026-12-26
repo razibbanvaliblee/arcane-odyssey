@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../data/limited_event_data.dart';
 import '../services/game_state_service.dart';
+import '../services/audio_service.dart';
 import 'collection_screen.dart';
 import 'inventory_screen.dart';
 import 'limited_event_screen.dart';
@@ -10,10 +13,6 @@ import 'region_selection_screen.dart';
 import 'shop_screen.dart';
 import 'summon_screen.dart';
 import 'boss_raid_screen.dart';
-
-import 'dart:async';
-
-import '../services/audio_service.dart';
 
 class HomeScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -105,6 +104,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         builder: (context) => LimitedEventScreen(
           gameState: widget.gameState,
           event: LimitedEventData.eternalDawnEvent,
+        ),
+      ),
+    );
+  }
+
+  void _openBen10Event() {
+    unawaited(_audioService.playUiSfx('audio/sfx/menu_open.mp3'));
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => LimitedEventScreen(
+          gameState: widget.gameState,
+          event: LimitedEventData.ben10Event,
         ),
       ),
     );
@@ -386,6 +399,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         _buildLimitedEventBanner(),
                         const SizedBox(height: 12),
                         _buildEternalDawnBanner(),
+                        const SizedBox(height: 12),
+                        _buildBen10Banner(),
 
                         if (widget.gameState.isBossRaidUnlocked) ...[
                           const SizedBox(height: 16),
@@ -539,8 +554,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       ),
     );
   }
+
   // ==========================================
-  // LIMITED EVENT BANNER
+  // LIMITED EVENT BANNERS
   // ==========================================
 
   Widget _buildLimitedEventBanner() {
@@ -572,7 +588,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           ),
           child: Stack(
             children: [
-              // Solo Leveling characters
               Positioned(
                 right: -5,
                 top: 4,
@@ -598,8 +613,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   ],
                 ),
               ),
-
-              // Event information
               Padding(
                 padding: const EdgeInsets.fromLTRB(14, 12, 160, 12),
                 child: Column(
@@ -651,7 +664,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   ],
                 ),
               ),
-
               const Positioned(
                 right: 12,
                 bottom: 9,
@@ -774,6 +786,135 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       ),
     );
   }
+
+  // ==========================================
+  // BEN 10 LIMITED EVENT BANNER
+  // ==========================================
+
+  Widget _buildBen10Banner() {
+    final event = LimitedEventData.ben10Event;
+    final now = DateTime.now().toUtc();
+    final isActive = event.isActive(now);
+    final isUpcoming = now.isBefore(event.startAt);
+    final characters = LimitedEventData.ben10Creatures;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: _openBen10Event,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          height: 112,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: const Color(0xFF7CFF4D).withValues(alpha: 0.8),
+            ),
+            gradient: const LinearGradient(
+              colors: [Color(0xFF174A27), Color(0xFF102D20), Color(0xFF101A17)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+          child: Stack(
+            children: [
+              Positioned(
+                right: -5,
+                top: 4,
+                bottom: 4,
+                width: 190,
+                child: Stack(
+                  alignment: Alignment.centerRight,
+                  children: [
+                    for (int i = 0; i < characters.length; i++)
+                      Positioned(
+                        right: i * 23.0,
+                        top: 8,
+                        bottom: 8,
+                        child: Image.asset(
+                          characters[characters.length - 1 - i].imagePath,
+                          width: 65,
+                          fit: BoxFit.contain,
+                          errorBuilder: (context, error, stackTrace) {
+                            return const SizedBox.shrink();
+                          },
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 12, 160, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.watch,
+                          color: Color(0xFF7CFF4D),
+                          size: 13,
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          isActive
+                              ? 'LIMITED EVENT'
+                              : isUpcoming
+                              ? 'COMING SOON'
+                              : 'EVENT ENDED',
+                          style: const TextStyle(
+                            color: Color(0xFF7CFF4D),
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.3,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    const Text(
+                      'BEN 10',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 16,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    const Text(
+                      'OMNITRIX AWAKENING',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Color(0xFFB8FF9B),
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Positioned(
+                right: 12,
+                bottom: 9,
+                child: Icon(
+                  Icons.arrow_forward_rounded,
+                  color: Color(0xFF7CFF4D),
+                  size: 19,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   // ==========================================
   // HERO SECTION
   // ==========================================
@@ -803,7 +944,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       ),
       child: Stack(
         children: [
-          // Magical glow
           Positioned(
             top: 35,
             right: 35,
@@ -823,8 +963,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ),
             ),
           ),
-
-          // Main creature artwork
           Positioned(
             right: -10,
             top: 5,
@@ -845,8 +983,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               },
             ),
           ),
-
-          // Text overlay
           Positioned(
             left: 22,
             right: 22,
@@ -898,8 +1034,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ],
             ),
           ),
-
-          // Decorative top label
           const Positioned(
             top: 18,
             left: 20,

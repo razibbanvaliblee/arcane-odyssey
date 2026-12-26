@@ -42,6 +42,23 @@ class LimitedSummonService {
     return updatedPlayer.copyWith(eventTickets: player.eventTickets + quantity);
   }
 
+  /// Harga Limited Summon x1 dan x10.
+  int getSummonGoldCost(LimitedEvent event, int quantity) {
+    if (quantity != 1 && quantity != 10) {
+      throw ArgumentError('Jumlah Limited Summon hanya boleh 1 atau 10.');
+    }
+
+    if (event.ticketGoldCost <= 0) {
+      throw StateError('Harga Limited Summon tidak valid.');
+    }
+
+    if (event.id == LimitedEventData.ben10Id) {
+      return 2000 * quantity;
+    }
+
+    return event.ticketGoldCost * quantity;
+  }
+
   /// Limited Summon x1 atau x10.
   ///
   /// Setiap summon menghasilkan random 1-10 token.
@@ -54,19 +71,7 @@ class LimitedSummonService {
   }) {
     _validateActiveEvent(event, now);
 
-    if (quantity != 1 && quantity != 10) {
-      throw ArgumentError('Jumlah Limited Summon hanya boleh 1 atau 10.');
-    }
-
-    if (event.ticketGoldCost <= 0) {
-      throw StateError('Harga Limited Summon tidak valid.');
-    }
-
-    final totalCost = event.ticketGoldCost * quantity;
-
-    if (player.gold < totalCost) {
-      throw StateError('Gold tidak mencukupi.');
-    }
+    final totalCost = getSummonGoldCost(event, quantity);
 
     var updatedPlayer = _playerService.updateGold(player, -totalCost);
 
@@ -130,10 +135,11 @@ class LimitedSummonService {
       throw StateError('Data creature reward tidak ditemukan.');
     }
 
-    // Elden Ring dan Eternal Dawn:
+    // Elden Ring, Eternal Dawn, dan Ben 10:
     // setiap creature hanya boleh ditukar satu kali.
     if ((event.id == LimitedEventData.eldenRingId ||
-            event.id == LimitedEventData.eternalDawnId) &&
+            event.id == LimitedEventData.eternalDawnId ||
+            event.id == LimitedEventData.ben10Id) &&
         (player.creatureCollection[creature.id] ?? 0) > 0) {
       throw StateError('Creature ini sudah dimiliki.');
     }
