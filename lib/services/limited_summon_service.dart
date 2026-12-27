@@ -52,16 +52,20 @@ class LimitedSummonService {
       throw StateError('Harga Limited Summon tidak valid.');
     }
 
+    // Ben 10 tetap menggunakan harga summon khusus.
     if (event.id == LimitedEventData.ben10Id) {
       return 2000 * quantity;
     }
 
+    // Leviathan's Dominion:
+    // x1 = 1.500 Gold, x10 = 15.000 Gold.
+    // Harga mengikuti ticketGoldCost pada LimitedEventData.
     return event.ticketGoldCost * quantity;
   }
 
   /// Limited Summon x1 atau x10.
   ///
-  /// Setiap summon menghasilkan random 1-10 token.
+  /// Setiap summon menghasilkan random 1-10 Event Tokens.
   /// Tidak memberikan creature, Essence, atau pity Normal Summon.
   LimitedSummonResult summon(
     Player player,
@@ -135,11 +139,12 @@ class LimitedSummonService {
       throw StateError('Data creature reward tidak ditemukan.');
     }
 
-    // Elden Ring, Eternal Dawn, dan Ben 10:
+    // Elden Ring, Eternal Dawn, Ben 10, dan Leviathan's Dominion:
     // setiap creature hanya boleh ditukar satu kali.
     if ((event.id == LimitedEventData.eldenRingId ||
             event.id == LimitedEventData.eternalDawnId ||
-            event.id == LimitedEventData.ben10Id) &&
+            event.id == LimitedEventData.ben10Id ||
+            event.id == LimitedEventData.leviathansDominionId) &&
         (player.creatureCollection[creature.id] ?? 0) > 0) {
       throw StateError('Creature ini sudah dimiliki.');
     }

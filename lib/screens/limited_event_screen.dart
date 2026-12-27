@@ -44,15 +44,21 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
       widget.event.id == LimitedEventData.eternalDawnId;
 
   bool get _isBen10Event => widget.event.id == LimitedEventData.ben10Id;
+  bool get _isLeviathansDominionEvent =>
+      widget.event.id == LimitedEventData.leviathansDominionId;
 
   bool get _isOneTimeExchangeEvent =>
-      _isEternalDawnEvent || _isEldenRingEvent || _isBen10Event;
+      _isEternalDawnEvent ||
+      _isEldenRingEvent ||
+      _isBen10Event ||
+      _isLeviathansDominionEvent;
 
   String get _tokenName {
     if (_isEternalDawnEvent) return 'Primordial Essence';
     if (_isSoloLevelingEvent) return 'Shadow Tokens';
     if (_isEldenRingEvent) return 'Great Runes';
     if (_isBen10Event) return 'Omnitrix Energy';
+    if (_isLeviathansDominionEvent) return 'Leviathan Tokens';
     return 'Event Tokens';
   }
 
@@ -61,6 +67,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
     if (_isSoloLevelingEvent) return 'SHADOW TOKENS';
     if (_isEldenRingEvent) return 'GREAT RUNES';
     if (_isBen10Event) return 'OMNITRIX ENERGY';
+    if (_isLeviathansDominionEvent) return 'LEVIATHAN TOKENS';
     return 'EVENT TOKENS';
   }
 
@@ -433,6 +440,8 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                             ? 'OMNITRIX ALIENS'
                             : _isEternalDawnEvent
                             ? 'ETERNAL BEING'
+                            : _isLeviathansDominionEvent
+                            ? 'ANCIENT SEA MONSTERS'
                             : 'PRIMORDIAL BEINGS',
                       ),
                       const SizedBox(height: 12),
@@ -511,6 +520,13 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
       description =
           'The Omnitrix has awakened. Summon powerful alien heroes and '
           'collect Omnitrix Energy to recruit them!';
+    } else if (_isLeviathansDominionEvent) {
+      title = 'LEVIATHAN';
+      subtitle = 'LEVIATHAN\'S DOMINION';
+      description =
+          'When ancient terrors rise from the endless deep, '
+          'the ocean itself trembles. Collect Leviathan Tokens '
+          'and recruit five legendary sea monsters!';
     } else {
       title = 'ANCIENT GODS';
       subtitle = 'PRIMORDIAL COVENANT';
@@ -816,6 +832,8 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                 ? 'Setiap summon mendapatkan 1–10 Primordial Essence secara acak.'
                 : _isBen10Event
                 ? 'Summon untuk mendapatkan 1–10 Omnitrix Energy secara acak.'
+                : _isLeviathansDominionEvent
+                ? 'Summon untuk mendapatkan 1–10 Leviathan Tokens secara acak.'
                 : 'Summon untuk mendapatkan $_tokenName.',
             style: const TextStyle(color: Colors.white, fontSize: 12),
           ),

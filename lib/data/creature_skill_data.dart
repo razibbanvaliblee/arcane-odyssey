@@ -1938,6 +1938,181 @@ class CreatureSkillData {
         essenceCost: 125,
       ),
     ],
+    // ============================================================
+    // LEVIATHAN'S DOMINION — LIMITED EVENT
+    // ============================================================
+
+    // LEVIATHAN — CELESTIAL TANK
+    'leviathans_dominion_001': [
+      BattleSkill(
+        id: 'leviathan_signature',
+        name: 'Primordial Tide',
+        description:
+            'Leviathan menghantam satu musuh dengan kekuatan '
+            'pasang surut purba dan memaksanya menyerang Leviathan '
+            'selama 2 giliran musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 1.8,
+        applyTaunt: true,
+        tauntDuration: 2,
+        cooldown: 2,
+        essenceCost: 0,
+      ),
+      BattleSkill(
+        id: 'leviathan_ultimate',
+        name: 'Sovereign of the Endless Deep',
+        description:
+            'Leviathan memanggil perlindungan samudra purba, '
+            'memberikan Shield sebesar 40% Max HP dan meningkatkan '
+            'Defense seluruh sekutu sebesar 50% selama 2 giliran.',
+        type: SkillType.buff,
+        target: SkillTarget.allAllies,
+        affectedStat: SkillStat.defense,
+        statMultiplier: 0.50,
+        effectDuration: 2,
+        shieldMaxHpRatio: 0.40,
+        shieldDuration: 2,
+        cooldown: 4,
+        essenceCost: 150,
+      ),
+    ],
+
+    // GRAN MAJA — DIVINE DPS
+    'leviathans_dominion_002': [
+      BattleSkill(
+        id: 'gran_maja_signature',
+        name: 'Cataclysmic Surge',
+        description:
+            'Gran Maja melepaskan gelombang kehancuran samudra '
+            'yang menghantam satu musuh dengan kekuatan besar.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 2.5,
+        cooldown: 2,
+        essenceCost: 0,
+      ),
+      BattleSkill(
+        id: 'gran_maja_ultimate',
+        name: 'Wrath of the Sea Titan',
+        description:
+            'Gran Maja membangkitkan amukan Titan Laut, '
+            'menghantam seluruh musuh dengan gelombang dahsyat.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 2.8,
+        cooldown: 4,
+        essenceCost: 100,
+      ),
+    ],
+
+    // MEGALODON — DIVINE DPS
+    'leviathans_dominion_003': [
+      BattleSkill(
+        id: 'megalodon_signature',
+        name: 'Predator’s Bite',
+        description:
+            'Megalodon menerkam satu musuh dengan gigitan '
+            'predator laut purba yang mematikan.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 3.0,
+        cooldown: 2,
+        essenceCost: 0,
+      ),
+      BattleSkill(
+        id: 'megalodon_ultimate',
+        name: 'Blood in the Ocean',
+        description:
+            'Megalodon melepaskan serangan predator brutal '
+            'yang menghancurkan satu musuh dengan damage besar.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 4.5,
+        cooldown: 4,
+        essenceCost: 100,
+      ),
+    ],
+
+    // ABYSSAL KRAKEN — MYTHICAL SUPPORT
+    'leviathans_dominion_004': [
+      BattleSkill(
+        id: 'abyssal_kraken_signature',
+        name: 'Crushing Tentacles',
+        description:
+            'Abyssal Kraken menghancurkan satu musuh dengan '
+            'tentakelnya dan mengurangi Attack target sebesar '
+            '25% selama 2 giliran.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 1.5,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.attack,
+            multiplier: -0.25,
+            duration: 2,
+          ),
+        ],
+        cooldown: 2,
+        essenceCost: 0,
+      ),
+      BattleSkill(
+        id: 'abyssal_kraken_ultimate',
+        name: 'Abyssal Domain',
+        description:
+            'Abyssal Kraken menciptakan domain laut dalam, '
+            'menghantam seluruh musuh dan mengurangi Defense '
+            'mereka sebesar 30% selama 2 giliran.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 1.8,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.defense,
+            multiplier: -0.30,
+            duration: 2,
+          ),
+        ],
+        cooldown: 4,
+        essenceCost: 80,
+      ),
+    ],
+
+    // ANCIENT SEA BEHEMOTH — MYTHICAL TANK
+    'leviathans_dominion_005': [
+      BattleSkill(
+        id: 'ancient_sea_behemoth_signature',
+        name: 'Ancient Shell',
+        description:
+            'Ancient Sea Behemoth membangkitkan cangkang purba '
+            'yang meningkatkan Defense dirinya sebesar 60% '
+            'selama 2 giliran.',
+        type: SkillType.buff,
+        target: SkillTarget.self,
+        affectedStat: SkillStat.defense,
+        statMultiplier: 0.60,
+        effectDuration: 2,
+        cooldown: 2,
+        essenceCost: 0,
+      ),
+      BattleSkill(
+        id: 'ancient_sea_behemoth_ultimate',
+        name: 'Unbreakable Deep',
+        description:
+            'Ancient Sea Behemoth memberikan Shield sebesar '
+            '25% Max HP kepada seluruh sekutu dan meningkatkan '
+            'Defense mereka sebesar 30% selama 2 giliran.',
+        type: SkillType.buff,
+        target: SkillTarget.allAllies,
+        affectedStat: SkillStat.defense,
+        statMultiplier: 0.30,
+        effectDuration: 2,
+        shieldMaxHpRatio: 0.25,
+        shieldDuration: 2,
+        cooldown: 4,
+        essenceCost: 75,
+      ),
+    ],
   };
 
   static List<BattleSkill> getSkillsForCreature(String creatureId) {

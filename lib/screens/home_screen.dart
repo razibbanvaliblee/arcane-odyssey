@@ -109,7 +109,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  void _openBen10Event() {
+  void _openLeviathansDominionEvent() {
     unawaited(_audioService.playUiSfx('audio/sfx/menu_open.mp3'));
 
     Navigator.push(
@@ -117,7 +117,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       MaterialPageRoute(
         builder: (context) => LimitedEventScreen(
           gameState: widget.gameState,
-          event: LimitedEventData.ben10Event,
+          event: LimitedEventData.leviathansDominionEvent,
         ),
       ),
     );
@@ -305,6 +305,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   // ==========================================
 
   Widget _buildHomeContent(dynamic player) {
+    final now = DateTime.now().toUtc();
+
+    final showSoloLevelingBanner =
+        LimitedEventData.soloLevelingEvent.isActive(now) ||
+        now.isBefore(LimitedEventData.soloLevelingEvent.startAt);
+
+    final showEternalDawnBanner =
+        LimitedEventData.eternalDawnEvent.isActive(now) ||
+        now.isBefore(LimitedEventData.eternalDawnEvent.startAt);
+
+    final showLeviathansDominionBanner =
+        LimitedEventData.leviathansDominionEvent.isActive(now) ||
+        now.isBefore(LimitedEventData.leviathansDominionEvent.startAt);
+
     return SafeArea(
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -395,12 +409,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         ),
 
                         // LIMITED EVENT BANNERS
-                        const SizedBox(height: 20),
-                        _buildLimitedEventBanner(),
-                        const SizedBox(height: 12),
-                        _buildEternalDawnBanner(),
-                        const SizedBox(height: 12),
-                        _buildBen10Banner(),
+                        if (showSoloLevelingBanner) ...[
+                          const SizedBox(height: 20),
+                          _buildLimitedEventBanner(),
+                        ],
+
+                        if (showEternalDawnBanner) ...[
+                          const SizedBox(height: 12),
+                          _buildEternalDawnBanner(),
+                        ],
+
+                        if (showLeviathansDominionBanner) ...[
+                          const SizedBox(height: 12),
+                          _buildLeviathansDominionBanner(),
+                        ],
 
                         if (widget.gameState.isBossRaidUnlocked) ...[
                           const SizedBox(height: 16),
@@ -788,20 +810,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   // ==========================================
-  // BEN 10 LIMITED EVENT BANNER
+  // LEVIATHAN'S DOMINION LIMITED EVENT BANNER
   // ==========================================
 
-  Widget _buildBen10Banner() {
-    final event = LimitedEventData.ben10Event;
+  Widget _buildLeviathansDominionBanner() {
+    final event = LimitedEventData.leviathansDominionEvent;
     final now = DateTime.now().toUtc();
     final isActive = event.isActive(now);
     final isUpcoming = now.isBefore(event.startAt);
-    final characters = LimitedEventData.ben10Creatures;
+    final characters = LimitedEventData.leviathansDominionCreatures;
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: _openBen10Event,
+        onTap: _openLeviathansDominionEvent,
         borderRadius: BorderRadius.circular(16),
         child: Container(
           height: 112,
@@ -809,10 +831,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: const Color(0xFF7CFF4D).withValues(alpha: 0.8),
+              color: const Color(0xFF38BDF8).withValues(alpha: 0.8),
             ),
             gradient: const LinearGradient(
-              colors: [Color(0xFF174A27), Color(0xFF102D20), Color(0xFF101A17)],
+              colors: [Color(0xFF123E57), Color(0xFF102D3D), Color(0xFF101A25)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -853,8 +875,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     Row(
                       children: [
                         const Icon(
-                          Icons.watch,
-                          color: Color(0xFF7CFF4D),
+                          Icons.waves,
+                          color: Color(0xFF38BDF8),
                           size: 13,
                         ),
                         const SizedBox(width: 5),
@@ -865,7 +887,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                               ? 'COMING SOON'
                               : 'EVENT ENDED',
                           style: const TextStyle(
-                            color: Color(0xFF7CFF4D),
+                            color: Color(0xFF38BDF8),
                             fontSize: 9,
                             fontWeight: FontWeight.bold,
                             letterSpacing: 1.3,
@@ -875,26 +897,22 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     ),
                     const SizedBox(height: 5),
                     const Text(
-                      'BEN 10',
-                      maxLines: 1,
+                      'LEVIATHAN\'S DOMINION',
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w900,
-                        fontSize: 16,
-                        letterSpacing: 1,
+                        fontSize: 12,
+                        letterSpacing: 0.3,
                       ),
                     ),
                     const SizedBox(height: 3),
                     const Text(
-                      'OMNITRIX AWAKENING',
+                      'Ancient Terrors of the Deep',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: Color(0xFFB8FF9B),
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: TextStyle(color: Color(0xFF9BE7FF), fontSize: 10),
                     ),
                   ],
                 ),
@@ -904,7 +922,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 bottom: 9,
                 child: Icon(
                   Icons.arrow_forward_rounded,
-                  color: Color(0xFF7CFF4D),
+                  color: Color(0xFF38BDF8),
                   size: 19,
                 ),
               ),

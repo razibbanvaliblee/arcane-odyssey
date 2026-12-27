@@ -644,6 +644,7 @@ class LimitedEventData {
   static final LimitedEvent soloLevelingEvent = createSoloLevelingEvent(
     startAt: soloLevelingStartAt,
   );
+
   // ============================================================
   // ETERNAL DAWN LIMITED EVENT
   // THE FIRST LIGHT
@@ -707,6 +708,7 @@ class LimitedEventData {
   static final LimitedEvent eternalDawnEvent = createEternalDawnEvent(
     startAt: eternalDawnStartAt,
   );
+
   // ============================================================
   // BEN 10 LIMITED EVENT
   // OMNITRIX AWAKENING
@@ -862,6 +864,199 @@ class LimitedEventData {
     startAt: ben10StartAt,
   );
 
+  // ============================================================
+  // LEVIATHAN'S DOMINION LIMITED EVENT
+  // WHEN ANCIENT TERRORS RISE FROM THE ENDLESS DEEP
+  // ============================================================
+
+  static const String leviathansDominionId = 'leviathans_dominion_01';
+
+  // 27 December 2026, 19:00 WIB (12:00 UTC).
+  // Event berlangsung tepat 48 jam.
+  static final DateTime leviathansDominionStartAt = DateTime.utc(
+    2026,
+    12,
+    27,
+    12,
+    0,
+  );
+
+  static const int leviathansDominionTicketGoldCost = 1500;
+
+  static const int leviathanTokenCost = 6000;
+  static const int granMajaTokenCost = 4000;
+  static const int megalodonTokenCost = 3500;
+  static const int abyssalKrakenTokenCost = 2000;
+  static const int ancientSeaBehemothTokenCost = 1500;
+
+  // ------------------------------------------------------------
+  // LEVIATHAN - CELESTIAL
+  // ------------------------------------------------------------
+
+  static const Creature leviathansDominionLeviathan = Creature(
+    id: 'leviathans_dominion_001',
+    name: 'Leviathan',
+    description:
+        'The Ancient Sea Sovereign. A colossal primordial terror whose '
+        'presence commands the endless ocean and crushes all who challenge it.',
+    rarity: Rarity.celestial,
+    element: 'Water',
+    power: 22000,
+    imagePath: 'assets/images/creatures/leviathan.png',
+    baseHp: 2600,
+    baseAtk: 360,
+    baseDef: 240,
+    baseSpd: 48,
+    primaryRole: CreatureRole.tank,
+  );
+
+  // ------------------------------------------------------------
+  // GRAN MAJA - DIVINE
+  // ------------------------------------------------------------
+
+  static const Creature leviathansDominionGranMaja = Creature(
+    id: 'leviathans_dominion_002',
+    name: 'Gran Maja',
+    description:
+        'The Ancient Sea Titan. A legendary oceanic beast whose immense '
+        'strength unleashes catastrophic tidal destruction.',
+    rarity: Rarity.divine,
+    element: 'Water',
+    power: 19000,
+    imagePath: 'assets/images/creatures/gran_maja.png',
+    baseHp: 1900,
+    baseAtk: 440,
+    baseDef: 170,
+    baseSpd: 55,
+    primaryRole: CreatureRole.dps,
+  );
+
+  // ------------------------------------------------------------
+  // MEGALODON - DIVINE
+  // ------------------------------------------------------------
+
+  static const Creature leviathansDominionMegalodon = Creature(
+    id: 'leviathans_dominion_003',
+    name: 'Megalodon',
+    description:
+        'The Primordial Predator. An ancient apex shark that hunts its '
+        'prey with terrifying speed and devastating bite force.',
+    rarity: Rarity.divine,
+    element: 'Water',
+    power: 18000,
+    imagePath: 'assets/images/creatures/megalodon.png',
+    baseHp: 1650,
+    baseAtk: 470,
+    baseDef: 140,
+    baseSpd: 75,
+    primaryRole: CreatureRole.dps,
+  );
+
+  // ------------------------------------------------------------
+  // ABYSSAL KRAKEN - MYTHICAL
+  // ------------------------------------------------------------
+
+  static const Creature leviathansDominionAbyssalKraken = Creature(
+    id: 'leviathans_dominion_004',
+    name: 'Abyssal Kraken',
+    description:
+        'The Deep-Sea Nightmare. A monstrous tentacled entity that '
+        'ensnares enemies and weakens their ability to fight.',
+    rarity: Rarity.mythical,
+    element: 'Water',
+    power: 15000,
+    imagePath: 'assets/images/creatures/abyssal_kraken.png',
+    baseHp: 1550,
+    baseAtk: 320,
+    baseDef: 155,
+    baseSpd: 52,
+    primaryRole: CreatureRole.support,
+  );
+
+  // ------------------------------------------------------------
+  // ANCIENT SEA BEHEMOTH - MYTHICAL
+  // ------------------------------------------------------------
+
+  static const Creature leviathansDominionAncientSeaBehemoth = Creature(
+    id: 'leviathans_dominion_005',
+    name: 'Ancient Sea Behemoth',
+    description:
+        'The Living Ocean Fortress. An ancient aquatic giant protected '
+        'by an almost unbreakable shell and immense primordial vitality.',
+    rarity: Rarity.mythical,
+    element: 'Water',
+    power: 14000,
+    imagePath: 'assets/images/creatures/ancient_sea_behemoth.png',
+    baseHp: 1900,
+    baseAtk: 270,
+    baseDef: 210,
+    baseSpd: 38,
+    primaryRole: CreatureRole.tank,
+  );
+
+  static const List<Creature> leviathansDominionCreatures = [
+    leviathansDominionLeviathan,
+    leviathansDominionGranMaja,
+    leviathansDominionMegalodon,
+    leviathansDominionAbyssalKraken,
+    leviathansDominionAncientSeaBehemoth,
+  ];
+
+  // Summon Leviathan's Dominion hanya menghasilkan Leviathan Tokens.
+  static const Map<Rarity, int> leviathansDominionRarityWeights = {};
+
+  // ------------------------------------------------------------
+  // LEVIATHAN'S DOMINION EVENT CREATION
+  // ------------------------------------------------------------
+
+  static LimitedEvent createLeviathansDominionEvent({
+    required DateTime startAt,
+  }) {
+    final utcStart = startAt.toUtc();
+
+    return LimitedEvent(
+      id: leviathansDominionId,
+      name: "Leviathan's Dominion",
+      description:
+          'When Ancient Terrors Rise from the Endless Deep. '
+          'Gather Leviathan Tokens and claim five legendary sea monsters '
+          'from the depths of the ancient ocean.',
+      startAt: utcStart,
+      endAt: utcStart.add(const Duration(hours: 48)),
+      ticketGoldCost: leviathansDominionTicketGoldCost,
+      creatures: leviathansDominionCreatures,
+      rarityWeights: leviathansDominionRarityWeights,
+      featuredCreatureId: leviathansDominionLeviathan.id,
+      exchangeRewards: const [
+        LimitedEventExchangeReward(
+          creatureId: 'leviathans_dominion_001',
+          tokenCost: leviathanTokenCost,
+        ),
+        LimitedEventExchangeReward(
+          creatureId: 'leviathans_dominion_002',
+          tokenCost: granMajaTokenCost,
+        ),
+        LimitedEventExchangeReward(
+          creatureId: 'leviathans_dominion_003',
+          tokenCost: megalodonTokenCost,
+        ),
+        LimitedEventExchangeReward(
+          creatureId: 'leviathans_dominion_004',
+          tokenCost: abyssalKrakenTokenCost,
+        ),
+        LimitedEventExchangeReward(
+          creatureId: 'leviathans_dominion_005',
+          tokenCost: ancientSeaBehemothTokenCost,
+        ),
+      ],
+    );
+  }
+
+  static final LimitedEvent leviathansDominionEvent =
+      createLeviathansDominionEvent(
+    startAt: leviathansDominionStartAt,
+  );
+
   // ------------------------------------------------------------
   // ALL EVENT CREATURES
   // ------------------------------------------------------------
@@ -872,5 +1067,6 @@ class LimitedEventData {
     ...eldenRingCreatures,
     ...soloLevelingCreatures,
     ...ben10Creatures,
+    ...leviathansDominionCreatures,
   ];
 }
