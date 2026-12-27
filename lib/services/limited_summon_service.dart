@@ -110,9 +110,9 @@ class LimitedSummonService {
         // Essence random 1-50 per summon.
         essenceGained += _random.nextInt(50) + 1;
 
-        // Peluang 0.1% per summon untuk memperoleh 1 token.
-        // 1 dari 1000 kemungkinan.
-        final tokenDropped = _random.nextInt(1000) == 0;
+        // Peluang 0.5% per summon untuk memperoleh 1 token.
+        // 1 dari 200 kemungkinan.
+        final tokenDropped = _random.nextInt(200) == 0;
 
         tokenRewards.add(tokenDropped ? 1 : 0);
       }
