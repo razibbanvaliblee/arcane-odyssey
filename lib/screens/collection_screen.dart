@@ -12,6 +12,7 @@ import '../widgets/creature_role_icons.dart';
 import '../data/eternal_creature_data.dart';
 import '../widgets/azariel_animated_artwork.dart';
 import '../data/abyssal_exchange_data.dart';
+import '../widgets/eclipse_animated_artwork.dart';
 
 class CollectionScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -611,6 +612,12 @@ class _CollectionScreenState extends State<CollectionScreen> {
                       child: creature.id == 'eternal_001'
                           ? AzarielAnimatedArtwork(
                               imagePath: creature.imagePath,
+                              fit: BoxFit.cover,
+                            )
+                          : creature.id.startsWith('eclipse_lost_souls_')
+                          ? EclipseAnimatedArtwork(
+                              imagePath: creature.imagePath,
+                              creatureId: creature.id,
                               fit: BoxFit.cover,
                             )
                           : Image.asset(

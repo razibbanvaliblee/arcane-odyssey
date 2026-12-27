@@ -16,6 +16,7 @@ import '../models/battle_creature.dart';
 import '../data/creature_skill_data.dart';
 import '../models/battle_skill.dart';
 import '../data/abyssal_exchange_data.dart';
+import '../widgets/eclipse_animated_artwork.dart';
 
 class InventoryScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -36,13 +37,13 @@ class _InventoryScreenState extends State<InventoryScreen> {
   static const Color _nexusColor = Color(0xFF80DEEA);
 
   List<Creature> get _allCreatures => [
-  ...ItemData.creatures,
-  ...LimitedCreatureData.creatures.map((item) => item.creature),
-  ...LimitedEventData.allEventCreatures,
-  ...EternalCreatureData.creatures,
-  ...NexusExchangeData.rewards.map((item) => item.creature),
-  ...AbyssalExchangeData.rewards.map((item) => item.creature),
-];
+    ...ItemData.creatures,
+    ...LimitedCreatureData.creatures.map((item) => item.creature),
+    ...LimitedEventData.allEventCreatures,
+    ...EternalCreatureData.creatures,
+    ...NexusExchangeData.rewards.map((item) => item.creature),
+    ...AbyssalExchangeData.rewards.map((item) => item.creature),
+  ];
 
   bool _isLimited(String creatureId) {
     return LimitedCreatureData.creatures.any(
@@ -664,6 +665,12 @@ class _InventoryScreenState extends State<InventoryScreen> {
         child: creature.id == 'eternal_001'
             ? AzarielAnimatedArtwork(
                 imagePath: creature.imagePath,
+                fit: BoxFit.cover,
+              )
+            : creature.id.startsWith('eclipse_lost_souls_')
+            ? EclipseAnimatedArtwork(
+                imagePath: creature.imagePath,
+                creatureId: creature.id,
                 fit: BoxFit.cover,
               )
             : Image.asset(
