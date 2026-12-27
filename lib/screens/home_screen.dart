@@ -123,6 +123,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
+  void _openeclipseLostSoulsEvent() {
+    unawaited(_audioService.playUiSfx('audio/sfx/menu_open.mp3'));
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => LimitedEventScreen(
+          gameState: widget.gameState,
+          event: LimitedEventData.eclipseLostSoulsEvent,
+        ),
+      ),
+    );
+  }
+
   void _onItemTapped(int index) {
     unawaited(_audioService.playUiSfx('audio/sfx/selection.mp3'));
 
@@ -319,6 +333,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         LimitedEventData.leviathansDominionEvent.isActive(now) ||
         now.isBefore(LimitedEventData.leviathansDominionEvent.startAt);
 
+    final showEclipseOfTheLostSoulsBanner =
+        LimitedEventData.eclipseLostSoulsEvent.isActive(now) ||
+        now.isBefore(LimitedEventData.eclipseLostSoulsEvent.startAt);
+
     return SafeArea(
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -423,7 +441,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           const SizedBox(height: 12),
                           _buildLeviathansDominionBanner(),
                         ],
-
+                        if (showEclipseOfTheLostSoulsBanner) ...[
+                          const SizedBox(height: 12),
+                          _buildEclipseOfTheLostSoulsBanner(),
+                        ],
                         if (widget.gameState.isBossRaidUnlocked) ...[
                           const SizedBox(height: 16),
                           _buildBossRaidBanner(),
@@ -933,6 +954,125 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
+  Widget _buildEclipseOfTheLostSoulsBanner() {
+    final event = LimitedEventData.eclipseLostSoulsEvent;
+    final now = DateTime.now().toUtc();
+    final isActive = event.isActive(now);
+    final isUpcoming = now.isBefore(event.startAt);
+    final characters = LimitedEventData.eclipseLostSoulsCreatures;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: _openeclipseLostSoulsEvent,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          height: 112,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: const Color(0xFF9D7BCE).withValues(alpha: 0.8),
+            ),
+            gradient: const LinearGradient(
+              colors: [Color(0xFF38264F), Color(0xFF21172F), Color(0xFF100D18)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+          child: Stack(
+            children: [
+              Positioned(
+                right: -5,
+                top: 4,
+                bottom: 4,
+                width: 190,
+                child: Stack(
+                  alignment: Alignment.centerRight,
+                  children: [
+                    for (int i = 0; i < characters.length; i++)
+                      Positioned(
+                        right: i * 30.0,
+                        top: 8,
+                        bottom: 8,
+                        child: Image.asset(
+                          characters[characters.length - 1 - i].imagePath,
+                          width: 75,
+                          fit: BoxFit.contain,
+                          errorBuilder: (context, error, stackTrace) {
+                            return const SizedBox.shrink();
+                          },
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 12, 160, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.nightlight_round,
+                          color: Color(0xFFC4A7E7),
+                          size: 13,
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          isActive
+                              ? 'LIMITED EVENT'
+                              : isUpcoming
+                              ? 'COMING SOON'
+                              : 'EVENT ENDED',
+                          style: const TextStyle(
+                            color: Color(0xFFC4A7E7),
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.3,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    const Text(
+                      'ECLIPSE OF THE LOST SOULS',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 12,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    const Text(
+                      'Three Celestial Souls • Limited Event',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: Color(0xFFD8C4F5), fontSize: 10),
+                    ),
+                  ],
+                ),
+              ),
+              const Positioned(
+                right: 12,
+                bottom: 9,
+                child: Icon(
+                  Icons.arrow_forward_rounded,
+                  color: Color(0xFFC4A7E7),
+                  size: 19,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
   // ==========================================
   // HERO SECTION
   // ==========================================

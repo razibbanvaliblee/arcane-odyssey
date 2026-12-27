@@ -1053,8 +1053,148 @@ class LimitedEventData {
   }
 
   static final LimitedEvent leviathansDominionEvent =
-      createLeviathansDominionEvent(
-    startAt: leviathansDominionStartAt,
+      createLeviathansDominionEvent(startAt: leviathansDominionStartAt);
+
+  // ============================================================
+  // ECLIPSE OF THE LOST SOULS LIMITED EVENT
+  // THE LAST ECHOES OF THE DEPARTED
+  // ============================================================
+
+  static const String eclipseLostSoulsId = 'eclipse_lost_souls_01';
+
+  // 28 December 2026, 00:00 WIB (27 December 2026, 17:00 UTC).
+  // Event berlangsung tepat 48 jam.
+  static final DateTime eclipseLostSoulsStartAt = DateTime.utc(
+    2026,
+    12,
+    27,
+    17,
+    0,
+  );
+
+  static const int eclipseLostSoulsTicketGoldCost = 1000;
+  static const int eclipseLostSoulsX5GoldCost = 5000;
+
+  static const int kaelenTokenCost = 5;
+  static const int nerissaTokenCost = 5;
+  static const int orvathTokenCost = 5;
+
+  // ------------------------------------------------------------
+  // KAELEN - CELESTIAL SUPPORT
+  // ------------------------------------------------------------
+
+  static const Creature eclipseLostSoulsKaelen = Creature(
+    id: 'eclipse_lost_souls_001',
+    name: 'Kaelen',
+    description:
+        'The Ashen Bellkeeper. A solemn guardian whose ancient bell '
+        'resonates through the veil of death, strengthening those who '
+        'stand against the darkness.',
+    rarity: Rarity.celestial,
+    element: 'Dark',
+    power: 23500,
+    imagePath: 'assets/images/creatures/eclipse_kaelen.png',
+    baseHp: 2200,
+    baseAtk: 300,
+    baseDef: 220,
+    baseSpd: 55,
+    primaryRole: CreatureRole.support,
+  );
+
+  // ------------------------------------------------------------
+  // NERISSA - CELESTIAL HEALER
+  // ------------------------------------------------------------
+
+  static const Creature eclipseLostSoulsNerissa = Creature(
+    id: 'eclipse_lost_souls_002',
+    name: 'Nerissa',
+    description:
+        'The Tidebound Oracle. A mysterious seer who draws healing '
+        'power from the eternal tides and guides lost souls back '
+        'from the edge of oblivion.',
+    rarity: Rarity.celestial,
+    element: 'Water',
+    power: 23500,
+    imagePath: 'assets/images/creatures/eclipse_nerissa.png',
+    baseHp: 2100,
+    baseAtk: 330,
+    baseDef: 190,
+    baseSpd: 75,
+    primaryRole: CreatureRole.healer,
+  );
+
+  // ------------------------------------------------------------
+  // ORVATH - CELESTIAL MULTI-TARGET DPS
+  // ------------------------------------------------------------
+
+  static const Creature eclipseLostSoulsOrvath = Creature(
+    id: 'eclipse_lost_souls_003',
+    name: 'Orvath',
+    description:
+        'The Last Ferryman King. A forgotten sovereign who commands '
+        'the passage between life and death, delivering judgment '
+        'upon every soul that dares resist his final crossing.',
+    rarity: Rarity.celestial,
+    element: 'Dark',
+    power: 23500,
+    imagePath: 'assets/images/creatures/eclipse_orvath.png',
+    baseHp: 1850,
+    baseAtk: 500,
+    baseDef: 160,
+    baseSpd: 53,
+    primaryRole: CreatureRole.dps,
+  );
+
+  static const List<Creature> eclipseLostSoulsCreatures = [
+    eclipseLostSoulsKaelen,
+    eclipseLostSoulsNerissa,
+    eclipseLostSoulsOrvath,
+  ];
+
+  // Summon Eclipse of the Lost Souls menghasilkan Essence 1-50
+  // dan memiliki peluang 0.1% untuk mendapatkan 1 Eclipse Token.
+  // Rarity weights tidak digunakan oleh event ini.
+  static const Map<Rarity, int> eclipseLostSoulsRarityWeights = {};
+
+  // ------------------------------------------------------------
+  // ECLIPSE OF THE LOST SOULS EVENT CREATION
+  // ------------------------------------------------------------
+
+  static LimitedEvent createEclipseLostSoulsEvent({required DateTime startAt}) {
+    final utcStart = startAt.toUtc();
+
+    return LimitedEvent(
+      id: eclipseLostSoulsId,
+      name: 'Eclipse of the Lost Souls',
+      description:
+          'When the final bell tolls beneath the eclipsed sky, '
+          'gather Essence and rare Eclipse Tokens to recruit '
+          'three Celestial guardians of the lost souls.',
+      startAt: utcStart,
+      endAt: utcStart.add(const Duration(hours: 48)),
+      ticketGoldCost: eclipseLostSoulsTicketGoldCost,
+      creatures: eclipseLostSoulsCreatures,
+      rarityWeights: eclipseLostSoulsRarityWeights,
+      featuredCreatureId: eclipseLostSoulsOrvath.id,
+      exchangeRewards: const [
+        LimitedEventExchangeReward(
+          creatureId: 'eclipse_lost_souls_001',
+          tokenCost: kaelenTokenCost,
+        ),
+        LimitedEventExchangeReward(
+          creatureId: 'eclipse_lost_souls_002',
+          tokenCost: nerissaTokenCost,
+        ),
+        LimitedEventExchangeReward(
+          creatureId: 'eclipse_lost_souls_003',
+          tokenCost: orvathTokenCost,
+        ),
+      ],
+    );
+  }
+
+  static final LimitedEvent eclipseLostSoulsEvent = createEclipseLostSoulsEvent(
+    startAt: eclipseLostSoulsStartAt,
   );
 
   // ------------------------------------------------------------
@@ -1068,5 +1208,6 @@ class LimitedEventData {
     ...soloLevelingCreatures,
     ...ben10Creatures,
     ...leviathansDominionCreatures,
+    ...eclipseLostSoulsCreatures,
   ];
 }

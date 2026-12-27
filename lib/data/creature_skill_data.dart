@@ -2113,6 +2113,109 @@ class CreatureSkillData {
         essenceCost: 75,
       ),
     ],
+    // ============================================================
+// ECLIPSE OF THE LOST SOULS
+// ============================================================
+
+// KAELEN — THE ASHEN BELLKEEPER
+'eclipse_lost_souls_001': [
+  BattleSkill(
+    id: 'kaelen_signature',
+    name: 'Ashen Resonance',
+    description:
+        'Resonansi lonceng abu meningkatkan ATK dan DEF seluruh sekutu sebesar 25% selama 2 giliran.',
+    type: SkillType.buff,
+    target: SkillTarget.allAllies,
+    affectedStat: SkillStat.attack,
+    statMultiplier: 0.25,
+    effectDuration: 2,
+    additionalStatEffects: [
+      SkillStatEffect(
+        stat: SkillStat.defense,
+        multiplier: 0.25,
+        duration: 2,
+      ),
+    ],
+    cooldown: 2,
+    essenceCost: 0,
+  ),
+  BattleSkill(
+    id: 'kaelen_ultimate',
+    name: 'Bell of the Departed',
+    description:
+        'Lonceng para arwah memberikan Shield sebesar 30% Max HP kepada seluruh sekutu dan meningkatkan ATK mereka sebesar 30% selama 2 giliran.',
+    type: SkillType.buff,
+    target: SkillTarget.allAllies,
+    affectedStat: SkillStat.attack,
+    statMultiplier: 0.30,
+    effectDuration: 2,
+    shieldMaxHpRatio: 0.30,
+    shieldDuration: 2,
+    cooldown: 4,
+    essenceCost: 125,
+  ),
+],
+
+// NERISSA — THE TIDEBOUND ORACLE
+'eclipse_lost_souls_002': [
+  BattleSkill(
+    id: 'nerissa_signature',
+    name: 'Tidal Grace',
+    description:
+        'Anugerah pasang surut memulihkan HP seluruh sekutu sebesar 1.5x ATK Nerissa.',
+    type: SkillType.heal,
+    target: SkillTarget.allAllies,
+    powerMultiplier: 1.5,
+    cooldown: 2,
+    essenceCost: 0,
+  ),
+  BattleSkill(
+    id: 'nerissa_ultimate',
+    name: 'Oracle of the Eternal Tide',
+    description:
+        'Ramalan pasang surut abadi memulihkan 50% Max HP seluruh sekutu dan meningkatkan DEF mereka sebesar 40% selama 2 giliran.',
+    type: SkillType.heal,
+    target: SkillTarget.allAllies,
+    healMaxHpRatio: 0.50,
+    additionalStatEffects: [
+      SkillStatEffect(
+        stat: SkillStat.defense,
+        multiplier: 0.40,
+        duration: 2,
+      ),
+    ],
+    cooldown: 4,
+    essenceCost: 125,
+  ),
+],
+
+// ORVATH — THE LAST FERRYMAN KING
+'eclipse_lost_souls_003': [
+  BattleSkill(
+    id: 'orvath_signature',
+    name: 'Ferryman’s Judgment',
+    description:
+        'Penghakiman sang ferryman menyerang seluruh musuh dengan damage 1.8x ATK dan mengabaikan 10% DEF mereka.',
+    type: SkillType.damage,
+    target: SkillTarget.allEnemies,
+    powerMultiplier: 1.8,
+    defenseIgnoreRatio: 0.10,
+    cooldown: 2,
+    essenceCost: 0,
+  ),
+  BattleSkill(
+    id: 'orvath_ultimate',
+    name: 'The Final Crossing',
+    description:
+        'Penyeberangan terakhir menyerang seluruh musuh dengan damage 3.8x ATK dan mengabaikan 25% DEF mereka.',
+    type: SkillType.damage,
+    target: SkillTarget.allEnemies,
+    powerMultiplier: 3.8,
+    defenseIgnoreRatio: 0.25,
+    cooldown: 4,
+    essenceCost: 125,
+  ),
+],
   };
 
   static List<BattleSkill> getSkillsForCreature(String creatureId) {

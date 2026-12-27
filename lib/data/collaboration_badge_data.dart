@@ -43,6 +43,18 @@ class CollaborationBadgeData {
     textColor: Color(0xFF7CFF65),
   );
 
+  static const CollaborationBadge eclipseLostSouls = CollaborationBadge(
+    label: 'ECLIPSE OF SOULS',
+    backgroundColor: Color(0xFF292B49),
+    textColor: Color(0xFFC9D4FF),
+  );
+
+  static const CollaborationBadge leviathansDominion = CollaborationBadge(
+    label: 'LEVIATHAN\'S DOMINION',
+    backgroundColor: Color(0xFF103B4A),
+    textColor: Color(0xFF72E6E8),
+  );
+
   static const Map<String, CollaborationBadge> badgesByCreatureId = {
     'ancient_gods_001': ancientGods,
     'ancient_gods_002': ancientGods,
@@ -72,6 +84,16 @@ class CollaborationBadgeData {
     'ben10_003': ben10,
     'ben10_004': ben10,
     'ben10_005': ben10,
+
+    'eclipse_lost_souls_001': eclipseLostSouls,
+    'eclipse_lost_souls_002': eclipseLostSouls,
+    'eclipse_lost_souls_003': eclipseLostSouls,
+
+    'leviathans_dominion_001': leviathansDominion,
+    'leviathans_dominion_002': leviathansDominion,
+    'leviathans_dominion_003': leviathansDominion,
+    'leviathans_dominion_004': leviathansDominion,
+    'leviathans_dominion_005': leviathansDominion,
   };
 
   static CollaborationBadge? getBadge(String creatureId) {

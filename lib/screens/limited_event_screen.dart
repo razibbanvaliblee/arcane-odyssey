@@ -46,12 +46,14 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
   bool get _isBen10Event => widget.event.id == LimitedEventData.ben10Id;
   bool get _isLeviathansDominionEvent =>
       widget.event.id == LimitedEventData.leviathansDominionId;
-
+  bool get _isEclipseLostSoulsEvent =>
+      widget.event.id == LimitedEventData.eclipseLostSoulsId;
   bool get _isOneTimeExchangeEvent =>
       _isEternalDawnEvent ||
       _isEldenRingEvent ||
       _isBen10Event ||
-      _isLeviathansDominionEvent;
+      _isLeviathansDominionEvent ||
+      _isEclipseLostSoulsEvent;
 
   String get _tokenName {
     if (_isEternalDawnEvent) return 'Primordial Essence';
@@ -59,6 +61,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
     if (_isEldenRingEvent) return 'Great Runes';
     if (_isBen10Event) return 'Omnitrix Energy';
     if (_isLeviathansDominionEvent) return 'Leviathan Tokens';
+    if (_isEclipseLostSoulsEvent) return 'Eclipse Tokens';
     return 'Event Tokens';
   }
 
@@ -68,6 +71,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
     if (_isEldenRingEvent) return 'GREAT RUNES';
     if (_isBen10Event) return 'OMNITRIX ENERGY';
     if (_isLeviathansDominionEvent) return 'LEVIATHAN TOKENS';
+    if (_isEclipseLostSoulsEvent) return 'ECLIPSE TOKENS';
     return 'EVENT TOKENS';
   }
 
@@ -202,7 +206,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
               maxWidth: 480,
               maxHeight: MediaQuery.sizeOf(context).height * 0.8,
             ),
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(20),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -224,20 +228,59 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                     style: const TextStyle(color: Colors.white54, fontSize: 11),
                   ),
                   const SizedBox(height: 20),
-                  Flexible(
-                    child: SingleChildScrollView(
-                      child: Wrap(
-                        spacing: 10,
-                        runSpacing: 10,
-                        alignment: WrapAlignment.center,
+
+                  if (_isEclipseLostSoulsEvent) ...[
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF302344),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: _purple.withValues(alpha: 0.6),
+                        ),
+                      ),
+                      child: Column(
                         children: [
-                          for (int i = 0; i < result.tokenRewards.length; i++)
-                            _tokenRewardCard(i + 1, result.tokenRewards[i]),
+                          const Text(
+                            'ESSENCE GAINED',
+                            style: TextStyle(
+                              color: Colors.white60,
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1.3,
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            '+${result.essenceGained}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 30,
+                            ),
+                          ),
                         ],
                       ),
                     ),
+                    const SizedBox(height: 16),
+                  ],
+
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      for (int i = 0; i < result.tokenRewards.length; i++)
+                        _tokenRewardCard(i + 1, result.tokenRewards[i]),
+                    ],
                   ),
+
                   const SizedBox(height: 20),
+
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(
@@ -272,7 +315,9 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                       ],
                     ),
                   ),
+
                   const SizedBox(height: 16),
+
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton(
@@ -431,7 +476,11 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                     children: [
                       _buildHeroBanner(),
                       const SizedBox(height: 18),
-                      _buildCurrencyPanel(gold: player.gold, tokens: tokens),
+                      _buildCurrencyPanel(
+                        gold: player.gold,
+                        tokens: tokens,
+                        essence: player.essence,
+                      ),
                       const SizedBox(height: 24),
                       _buildSectionTitle(
                         _isScpEvent
@@ -442,6 +491,8 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                             ? 'ETERNAL BEING'
                             : _isLeviathansDominionEvent
                             ? 'ANCIENT SEA MONSTERS'
+                            : _isEclipseLostSoulsEvent
+                            ? 'GUARDIANS OF THE LOST SOULS'
                             : 'PRIMORDIAL BEINGS',
                       ),
                       const SizedBox(height: 12),
@@ -527,6 +578,13 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
           'When ancient terrors rise from the endless deep, '
           'the ocean itself trembles. Collect Leviathan Tokens '
           'and recruit five legendary sea monsters!';
+    } else if (_isEclipseLostSoulsEvent) {
+      title = 'ECLIPSE';
+      subtitle = 'ECLIPSE OF THE LOST SOULS';
+      description =
+          'When the final bell tolls beneath the eclipsed sky, '
+          'gather Essence and rare Eclipse Tokens to recruit '
+          'three Celestial guardians of the lost souls.';
     } else {
       title = 'ANCIENT GODS';
       subtitle = 'PRIMORDIAL COVENANT';
@@ -645,7 +703,11 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
   // CURRENCY PANEL
   // ==========================================
 
-  Widget _buildCurrencyPanel({required int gold, required int tokens}) {
+  Widget _buildCurrencyPanel({
+    required int gold,
+    required int tokens,
+    required int essence,
+  }) {
     return Container(
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
@@ -659,6 +721,8 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
         runSpacing: 14,
         children: [
           _currencyInfo(Icons.monetization_on, 'GOLD', gold),
+          if (_isEclipseLostSoulsEvent)
+            _currencyInfo(Icons.auto_awesome, 'ESSENCE', essence),
           _currencyInfo(Icons.token, _tokenLabel, tokens),
         ],
       ),
@@ -810,12 +874,19 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
   Widget _buildSummonPanel(int gold) {
     final canInteract = _isEventActive && !_isProcessing;
 
-    final summonCost = _isBen10Event ? 2000 : widget.event.ticketGoldCost;
+    final isEclipse = _isEclipseLostSoulsEvent;
 
-    final summonTenCost = summonCost * 10;
+    final summonCost = isEclipse
+        ? 1000
+        : _isBen10Event
+        ? 2000
+        : widget.event.ticketGoldCost;
+
+    final summonQuantity = isEclipse ? 5 : 10;
+    final summonMultiCost = summonCost * summonQuantity;
 
     final canSummonOne = canInteract && gold >= summonCost;
-    final canSummonTen = canInteract && gold >= summonTenCost;
+    final canSummonMulti = canInteract && gold >= summonMultiCost;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -828,14 +899,22 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            _isEternalDawnEvent
+            isEclipse
+                ? 'Setiap summon memberikan 1–50 Essence secara acak. '
+                      'Peluang mendapatkan 1 Eclipse Token adalah 0,1% '
+                      'untuk setiap summon. Creature hanya tersedia melalui Exchange.'
+                : _isEternalDawnEvent
                 ? 'Setiap summon mendapatkan 1–10 Primordial Essence secara acak.'
                 : _isBen10Event
                 ? 'Summon untuk mendapatkan 1–10 Omnitrix Energy secara acak.'
                 : _isLeviathansDominionEvent
                 ? 'Summon untuk mendapatkan 1–10 Leviathan Tokens secara acak.'
                 : 'Summon untuk mendapatkan $_tokenName.',
-            style: const TextStyle(color: Colors.white, fontSize: 12),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 12,
+              height: 1.5,
+            ),
           ),
           const SizedBox(height: 12),
           Row(
@@ -871,13 +950,15 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: FilledButton(
-                  onPressed: canSummonTen ? () => _summon(10) : null,
+                  onPressed: canSummonMulti
+                      ? () => _summon(summonQuantity)
+                      : null,
                   style: FilledButton.styleFrom(
                     backgroundColor: const Color(0xFF9B6A2A),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
                   child: Text(
-                    'SUMMON x10\n$summonTenCost GOLD',
+                    'SUMMON x$summonQuantity\n$summonMultiCost GOLD',
                     textAlign: TextAlign.center,
                   ),
                 ),

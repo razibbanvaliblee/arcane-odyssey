@@ -42,8 +42,24 @@ class LimitedSummonService {
     return updatedPlayer.copyWith(eventTickets: player.eventTickets + quantity);
   }
 
-  /// Harga Limited Summon x1 dan x10.
+  /// Harga Limited Summon.
+  ///
+  /// Eclipse of the Lost Souls:
+  /// x1 = 1.000 Gold
+  /// x5 = 5.000 Gold
+  ///
+  /// Event lain tetap menggunakan x1/x10.
   int getSummonGoldCost(LimitedEvent event, int quantity) {
+    if (event.id == LimitedEventData.eclipseLostSoulsId) {
+      if (quantity != 1 && quantity != 5) {
+        throw ArgumentError(
+          'Eclipse of the Lost Souls hanya menyediakan summon x1 atau x5.',
+        );
+      }
+
+      return LimitedEventData.eclipseLostSoulsTicketGoldCost * quantity;
+    }
+
     if (quantity != 1 && quantity != 10) {
       throw ArgumentError('Jumlah Limited Summon hanya boleh 1 atau 10.');
     }
@@ -57,16 +73,19 @@ class LimitedSummonService {
       return 2000 * quantity;
     }
 
-    // Leviathan's Dominion:
-    // x1 = 1.500 Gold, x10 = 15.000 Gold.
-    // Harga mengikuti ticketGoldCost pada LimitedEventData.
+    // Event lain menggunakan harga berdasarkan ticketGoldCost.
     return event.ticketGoldCost * quantity;
   }
 
-  /// Limited Summon x1 atau x10.
+  /// Limited Summon.
   ///
-  /// Setiap summon menghasilkan random 1-10 Event Tokens.
-  /// Tidak memberikan creature, Essence, atau pity Normal Summon.
+  /// Eclipse of the Lost Souls:
+  /// - x1 atau x5.
+  /// - Setiap summon memberi Essence random 1-50.
+  /// - Setiap summon punya peluang 0.1% mendapatkan 1 Eclipse Token.
+  /// - Tidak memberikan creature langsung.
+  ///
+  /// Event lain tetap menghasilkan token random 1-10 per summon.
   LimitedSummonResult summon(
     Player player,
     LimitedEvent event, {
@@ -77,12 +96,36 @@ class LimitedSummonService {
 
     final totalCost = getSummonGoldCost(event, quantity);
 
+    if (player.gold < totalCost) {
+      throw StateError('Gold tidak mencukupi.');
+    }
+
     var updatedPlayer = _playerService.updateGold(player, -totalCost);
 
     final tokenRewards = <int>[];
+    var essenceGained = 0;
 
-    for (var i = 0; i < quantity; i++) {
-      tokenRewards.add(_random.nextInt(10) + 1);
+    if (event.id == LimitedEventData.eclipseLostSoulsId) {
+      for (var i = 0; i < quantity; i++) {
+        // Essence random 1-50 per summon.
+        essenceGained += _random.nextInt(50) + 1;
+
+        // Peluang 0.1% per summon untuk memperoleh 1 token.
+        // 1 dari 1000 kemungkinan.
+        final tokenDropped = _random.nextInt(1000) == 0;
+
+        tokenRewards.add(tokenDropped ? 1 : 0);
+      }
+
+      // Tambahkan Essence ke saldo player yang sudah dikurangi Gold.
+      updatedPlayer = updatedPlayer.copyWith(
+        essence: updatedPlayer.essence + essenceGained,
+      );
+    } else {
+      // Mekanik token event lama tetap dipertahankan.
+      for (var i = 0; i < quantity; i++) {
+        tokenRewards.add(_random.nextInt(10) + 1);
+      }
     }
 
     final tokensGained = tokenRewards.fold<int>(
@@ -105,6 +148,7 @@ class LimitedSummonService {
 
     return LimitedSummonResult(
       updatedPlayer: updatedPlayer,
+      essenceGained: essenceGained,
       tokensGained: tokensGained,
       tokenRewards: tokenRewards,
     );
@@ -139,12 +183,12 @@ class LimitedSummonService {
       throw StateError('Data creature reward tidak ditemukan.');
     }
 
-    // Elden Ring, Eternal Dawn, Ben 10, dan Leviathan's Dominion:
-    // setiap creature hanya boleh ditukar satu kali.
+    // Creature dari event-event ini hanya boleh ditukar satu kali.
     if ((event.id == LimitedEventData.eldenRingId ||
             event.id == LimitedEventData.eternalDawnId ||
             event.id == LimitedEventData.ben10Id ||
-            event.id == LimitedEventData.leviathansDominionId) &&
+            event.id == LimitedEventData.leviathansDominionId ||
+            event.id == LimitedEventData.eclipseLostSoulsId) &&
         (player.creatureCollection[creature.id] ?? 0) > 0) {
       throw StateError('Creature ini sudah dimiliki.');
     }
