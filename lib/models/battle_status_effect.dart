@@ -1,6 +1,6 @@
 import 'battle_skill.dart';
 
-enum BattleEffectType { statModifier, mark, damageReduction, shield }
+enum BattleEffectType { statModifier, mark, damageReduction, shield, taunt }
 
 class BattleStatusEffect {
   final String id;

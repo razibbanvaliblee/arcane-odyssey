@@ -5,12 +5,14 @@ class BattleReward {
   final int essence;
   final int exp;
   final int nexusTokens;
+  final int abyssalCore;
 
   const BattleReward({
     required this.gold,
     required this.essence,
     required this.exp,
     this.nexusTokens = 0,
+    this.abyssalCore = 0,
   });
 }
 
@@ -38,6 +40,8 @@ class BattleRewardService {
         return 150;
       case 'ashen_dominion':
         return 175;
+      case 'abyssal_kingdom':
+        return 200;
       default:
         throw ArgumentError('Region tidak dikenal: $regionId');
     }
@@ -110,6 +114,16 @@ class BattleRewardService {
     );
   }
 
+  /// Reward Normal Battle Abyssal Kingdom.
+  BattleReward generateAbyssalKingdomReward() {
+    return BattleReward(
+      gold: 800 + _random.nextInt(201),
+      essence: 20 + _random.nextInt(6),
+      exp: 200,
+      abyssalCore: 15 + _random.nextInt(11),
+    );
+  }
+
   /// Reward Normal Battle berdasarkan Region.
   BattleReward generateNormalBattleReward(String regionId) {
     switch (regionId) {
@@ -129,6 +143,8 @@ class BattleRewardService {
         return generateShatteredNexusReward();
       case 'ashen_dominion':
         return generateAshenDominionReward();
+      case 'abyssal_kingdom':
+        return generateAbyssalKingdomReward();
       default:
         throw ArgumentError('Region tidak dikenal: $regionId');
     }
@@ -160,6 +176,13 @@ class BattleRewardService {
         );
       case 'ashen_dominion':
         return const BattleReward(gold: 12500, essence: 450, exp: 875);
+      case 'abyssal_kingdom':
+        return const BattleReward(
+          gold: 15000,
+          essence: 500,
+          exp: 1000,
+          abyssalCore: 500,
+        );
       default:
         throw ArgumentError('Region tidak dikenal: $regionId');
     }
@@ -218,6 +241,13 @@ class BattleRewardService {
           gold: 5000 + _random.nextInt(1001),
           essence: 150 + _random.nextInt(31),
           exp: 875,
+        );
+      case 'abyssal_kingdom':
+        return BattleReward(
+          gold: 6000 + _random.nextInt(1001),
+          essence: 200 + _random.nextInt(51),
+          exp: 1000,
+          abyssalCore: 100 + _random.nextInt(51),
         );
       default:
         throw ArgumentError('Region tidak dikenal: $regionId');

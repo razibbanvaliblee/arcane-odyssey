@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:arcane_odyssey/data/item_data.dart';
 import 'package:arcane_odyssey/models/battle_creature.dart';
@@ -48,18 +47,19 @@ void main() {
     });
   });
 
-  group('BattleCreature.fromCreature - Legacy Stats', () {
-    test('Aetherion should retain its existing calculated stats', () {
+  group('BattleCreature.fromCreature - Custom Base Stats', () {
+    test('Aetherion should use approved buffed base stats', () {
       final creature = ItemData.creatures.firstWhere(
         (c) => c.id == 'creature_030',
       );
 
       final battleCreature = BattleCreature.fromCreature(creature);
 
-      expect(battleCreature.maxHp, 1000);
-expect(battleCreature.attack, 200);
-expect(battleCreature.defense, 85);
-expect(battleCreature.speed, 34);
+      expect(battleCreature.maxHp, 1650);
+      expect(battleCreature.currentHp, 1650);
+      expect(battleCreature.attack, 350);
+      expect(battleCreature.defense, 150);
+      expect(battleCreature.speed, 39);
     });
   });
 }

@@ -20,6 +20,7 @@ import '../widgets/battle_card_animation.dart';
 import '../widgets/skill_effect_animation.dart';
 import '../services/boss_phase_service.dart';
 import '../services/boss_raid_battle_service.dart';
+import '../models/battle_status_effect.dart';
 
 class BattleScreen extends StatefulWidget {
   final List<BattleCreature> playerTeam;
@@ -84,7 +85,8 @@ class _BattleScreenState extends State<BattleScreen> {
     final enemyCount =
         widget.regionId == 'eternal_autumn' ||
             widget.regionId == 'shattered_nexus' ||
-            widget.regionId == 'ashen_dominion'
+            widget.regionId == 'ashen_dominion' ||
+            widget.regionId == 'abyssal_kingdom'
         ? 3
         : 2;
 
@@ -2238,12 +2240,34 @@ class _BattleScreenState extends State<BattleScreen> {
           } else {
             // NORMAL ENEMY.
             final targets = _battle.livingPlayerTeam;
-
             if (targets.isEmpty) break;
 
-            targets.sort((a, b) => a.currentHp.compareTo(b.currentHp));
+            // PRIORITIZE ACTIVE TAUNT.
+            BattleCreature? tauntTarget;
 
-            final target = targets.first;
+            for (final effect in _battle.statusEffects) {
+              if (effect.effectType != BattleEffectType.taunt ||
+                  effect.remainingTurns <= 0 ||
+                  effect.targetCreatureId != actor.id) {
+                continue;
+              }
+
+              for (final player in targets) {
+                if (player.id == effect.sourceCreatureId && player.isAlive) {
+                  tauntTarget = player;
+                  break;
+                }
+              }
+
+              if (tauntTarget != null) break;
+            }
+
+            // FALLBACK: LOWEST HP TARGET.
+            if (tauntTarget == null) {
+              targets.sort((a, b) => a.currentHp.compareTo(b.currentHp));
+            }
+
+            final target = tauntTarget ?? targets.first;
 
             updatedBattle = BattleService.attack(
               battle: _battle,

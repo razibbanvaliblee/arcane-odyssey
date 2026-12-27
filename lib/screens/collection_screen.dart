@@ -11,6 +11,7 @@ import '../services/game_state_service.dart';
 import '../widgets/creature_role_icons.dart';
 import '../data/eternal_creature_data.dart';
 import '../widgets/azariel_animated_artwork.dart';
+import '../data/abyssal_exchange_data.dart';
 
 class CollectionScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -35,6 +36,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
     ...LimitedEventData.allEventCreatures,
     ...NexusExchangeData.rewards.map((item) => item.creature),
     ...EternalCreatureData.creatures,
+    ...AbyssalExchangeData.rewards.map((item) => item.creature),
   ];
 
   bool _isLimited(String creatureId) {

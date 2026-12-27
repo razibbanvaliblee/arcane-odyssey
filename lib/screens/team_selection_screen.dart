@@ -10,6 +10,7 @@ import '../models/rarity_model.dart';
 import '../services/game_state_service.dart';
 import '../widgets/creature_role_icons.dart';
 import '../data/eternal_creature_data.dart';
+import '../data/abyssal_exchange_data.dart';
 
 class TeamSelectionScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -74,12 +75,13 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
     // Gabungkan creature reguler, Limited Shop,
     // Limited Event, dan Shattered Nexus Exchange.
     final allCreatures = [
-      ...ItemData.creatures,
-      ...LimitedCreatureData.creatures.map((limited) => limited.creature),
-      ...LimitedEventData.allEventCreatures,
-      ...EternalCreatureData.creatures,
-      ...NexusExchangeData.rewards.map((reward) => reward.creature),
-    ];
+  ...ItemData.creatures,
+  ...LimitedCreatureData.creatures.map((limited) => limited.creature),
+  ...LimitedEventData.allEventCreatures,
+  ...EternalCreatureData.creatures,
+  ...NexusExchangeData.rewards.map((reward) => reward.creature),
+  ...AbyssalExchangeData.rewards.map((reward) => reward.creature),
+];
 
     final creatures = allCreatures
         .where((creature) => (collection[creature.id] ?? 0) > 0)

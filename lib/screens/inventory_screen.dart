@@ -15,6 +15,7 @@ import '../widgets/azariel_animated_artwork.dart';
 import '../models/battle_creature.dart';
 import '../data/creature_skill_data.dart';
 import '../models/battle_skill.dart';
+import '../data/abyssal_exchange_data.dart';
 
 class InventoryScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -35,12 +36,13 @@ class _InventoryScreenState extends State<InventoryScreen> {
   static const Color _nexusColor = Color(0xFF80DEEA);
 
   List<Creature> get _allCreatures => [
-    ...ItemData.creatures,
-    ...LimitedCreatureData.creatures.map((item) => item.creature),
-    ...LimitedEventData.allEventCreatures,
-    ...EternalCreatureData.creatures,
-    ...NexusExchangeData.rewards.map((item) => item.creature),
-  ];
+  ...ItemData.creatures,
+  ...LimitedCreatureData.creatures.map((item) => item.creature),
+  ...LimitedEventData.allEventCreatures,
+  ...EternalCreatureData.creatures,
+  ...NexusExchangeData.rewards.map((item) => item.creature),
+  ...AbyssalExchangeData.rewards.map((item) => item.creature),
+];
 
   bool _isLimited(String creatureId) {
     return LimitedCreatureData.creatures.any(

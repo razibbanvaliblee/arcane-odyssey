@@ -1,4 +1,3 @@
-
 import '../models/item_model.dart';
 import '../models/rarity_model.dart';
 import '../models/creature_role.dart';
@@ -220,7 +219,6 @@ class ItemData {
       imagePath: 'assets/images/creatures/solar_griffin.png',
     ),
 
-    
     // LEGENDARY (3)
     Creature(
       id: 'creature_024',
@@ -299,6 +297,10 @@ class ItemData {
       element: 'Aether',
       power: 15000,
       imagePath: 'assets/images/creatures/aetherion.png',
+      baseHp: 1650,
+      baseAtk: 350,
+      baseDef: 150,
+      baseSpd: 39,
       primaryRole: CreatureRole.support,
       secondaryRole: CreatureRole.dps,
     ),
@@ -325,8 +327,7 @@ class ItemData {
     Creature(
       id: 'creature_032',
       name: 'Frosthorn',
-      description:
-          'Penjaga es bertanduk yang melindungi negeri musim dingin.',
+      description: 'Penjaga es bertanduk yang melindungi negeri musim dingin.',
       rarity: Rarity.divine,
       element: 'Ice',
       power: 7500,
@@ -343,8 +344,7 @@ class ItemData {
     Creature(
       id: 'creature_033',
       name: 'Krampus',
-      description:
-          'Iblis Natal yang membawa hukuman bagi mereka yang tersesat dalam kegelapan.',
+      description: 'Iblis Natal yang membawa hukuman bagi mereka yang tersesat dalam kegelapan.',
       rarity: Rarity.celestial,
       element: 'Dark',
       power: 18000,
@@ -356,6 +356,5 @@ class ItemData {
       primaryRole: CreatureRole.dps,
       secondaryRole: CreatureRole.support,
     ),
-
   ];
 }

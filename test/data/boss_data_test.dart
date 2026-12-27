@@ -5,7 +5,7 @@ import 'package:arcane_odyssey/models/battle_skill.dart';
 void main() {
   group('BossData', () {
     test('Contains all eight regional Bosses', () {
-      expect(BossData.getAll().length, 8);
+      expect(BossData.getAll().length, 9);
       expect(BossData.findById('boss_forest_001'), isNotNull);
       expect(BossData.findById('boss_volcano_001'), isNotNull);
       expect(BossData.findById('boss_frozen_001'), isNotNull);
@@ -14,6 +14,7 @@ void main() {
       expect(BossData.findById('boss_autumn_001'), isNotNull);
       expect(BossData.findById('boss_nexus_001'), isNotNull);
       expect(BossData.findById('boss_ashen_001'), isNotNull);
+      expect(BossData.findById('boss_kingdom_001'), isNotNull);
     });
 
     test('Ancient Treant has correct configuration', () {
@@ -617,6 +618,95 @@ void main() {
       }
     });
     // ============================================================
+    // ABYSSAL SOVEREIGN - ABYSSAL KINGDOM
+    // ============================================================
+
+    test('Abyssal Sovereign has correct configuration', () {
+      final boss = BossData.abyssalSovereign;
+
+      expect(boss.id, 'boss_kingdom_001');
+      expect(boss.regionId, 'abyssal_kingdom');
+      expect(boss.title, 'The Drowned King');
+      expect(boss.creature.name, 'Abyssal Sovereign');
+      expect(boss.creature.element, 'Water');
+      expect(boss.creature.rarity, 'Boss');
+      expect(boss.creature.maxHp, 80000);
+      expect(boss.creature.currentHp, 80000);
+      expect(boss.creature.attack, 1100);
+      expect(boss.creature.defense, 600);
+      expect(boss.creature.speed, 130);
+      expect(boss.phases.length, 3);
+    });
+
+    test('Abyssal Sovereign has correct phase progression', () {
+      final boss = BossData.abyssalSovereign;
+
+      expect(boss.getPhaseForHp(80000).name, 'The Drowned King');
+      expect(boss.getPhaseForHp(52000).name, 'Kingdom of Despair');
+      expect(boss.getPhaseForHp(24000).name, 'Eternal Abyss');
+    });
+
+    test('Abyssal Sovereign has correct phase attack multipliers', () {
+      final boss = BossData.abyssalSovereign;
+
+      expect(boss.phases[0].attackMultiplier, 1.0);
+      expect(boss.phases[1].attackMultiplier, 1.3);
+      expect(boss.phases[2].attackMultiplier, 1.7);
+    });
+
+    test('Abyssal Sovereign has eight unique skills', () {
+      final boss = BossData.abyssalSovereign;
+      final skills = boss.phases.expand((phase) => phase.skills).toList();
+      final skillIds = skills.map((skill) => skill.id).toSet();
+
+      expect(skills.length, 8);
+      expect(skillIds.length, skills.length);
+    });
+
+    test('Abyssal Sovereign has correct phase skills', () {
+      final boss = BossData.abyssalSovereign;
+
+      final tridentStrike = boss.phases[0].skills.firstWhere(
+        (skill) => skill.id == 'abyssal_sovereign_trident_strike',
+      );
+
+      expect(tridentStrike.type, SkillType.damage);
+      expect(tridentStrike.target, SkillTarget.singleEnemy);
+      expect(tridentStrike.powerMultiplier, 1.9);
+      expect(tridentStrike.cooldown, 2);
+
+      final cursedCurrent = boss.phases[1].skills.firstWhere(
+        (skill) => skill.id == 'abyssal_sovereign_cursed_current',
+      );
+
+      expect(cursedCurrent.type, SkillType.debuff);
+      expect(cursedCurrent.target, SkillTarget.allEnemies);
+      expect(cursedCurrent.affectedStat, SkillStat.defense);
+      expect(cursedCurrent.statMultiplier, -0.2);
+      expect(cursedCurrent.effectDuration, 2);
+
+      final abyssalAnnihilation = boss.phases[2].skills.firstWhere(
+        (skill) => skill.id == 'abyssal_sovereign_abyssal_annihilation',
+      );
+
+      expect(abyssalAnnihilation.type, SkillType.damage);
+      expect(abyssalAnnihilation.target, SkillTarget.allEnemies);
+      expect(abyssalAnnihilation.powerMultiplier, 2.0);
+      expect(abyssalAnnihilation.cooldown, 4);
+    });
+
+    test('Abyssal Sovereign skills have unique IDs and positive cooldowns', () {
+      final boss = BossData.abyssalSovereign;
+      final skills = boss.phases.expand((phase) => phase.skills).toList();
+      final skillIds = skills.map((skill) => skill.id).toSet();
+
+      expect(skillIds.length, skills.length);
+
+      for (final skill in skills) {
+        expect(skill.cooldown, greaterThan(0));
+      }
+    });
+    // ============================================================
     // LOOKUP
     // ============================================================
 
@@ -657,7 +747,10 @@ void main() {
         BossData.findByRegion('ashen_dominion')?.creature.name,
         'Vulkaroth',
       );
-
+      expect(
+        BossData.findByRegion('abyssal_kingdom')?.creature.name,
+        'Abyssal Sovereign',
+      );
       expect(BossData.findByRegion('unknown_region'), isNull);
     });
 

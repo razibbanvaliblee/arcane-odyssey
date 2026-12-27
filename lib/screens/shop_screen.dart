@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../data/limited_creature_data.dart';
 import '../data/shop_data.dart';
+import '../data/nexus_exchange_data.dart';
+import '../data/abyssal_exchange_data.dart';
 import '../models/limited_creature_model.dart';
 import '../models/shop_package_model.dart';
-import '../services/game_state_service.dart';
-import '../data/nexus_exchange_data.dart';
 import '../models/nexus_exchange_model.dart';
+import '../models/abyssal_exchange_model.dart';
+import '../services/game_state_service.dart';
 
 class ShopScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -24,6 +26,8 @@ class _ShopScreenState extends State<ShopScreen> {
   static const Color _panel = Color(0xFF211B38);
   static const Color _purple = Color(0xFF8B5CF6);
   static const Color _gold = Color(0xFFFFD166);
+  static const Color _nexusColor = Color(0xFF67E8F9);
+  static const Color _abyssalColor = Color(0xFF38BDF8);
 
   Future<void> _claimPackage(ShopPackage package) async {
     if (_processingIds.contains(package.id)) return;
@@ -95,17 +99,6 @@ class _ShopScreenState extends State<ShopScreen> {
     }
   }
 
-  String _formatNumber(int number) {
-    return number.toString().replaceAllMapped(
-      RegExp(r'\B(?=(\d{3})+(?!\d))'),
-      (match) => ',',
-    );
-  }
-
-  bool _isOwned(String creatureId) {
-    return (widget.gameState.player.creatureCollection[creatureId] ?? 0) > 0;
-  }
-
   Future<void> _exchangeNexusCreature(NexusExchangeReward reward) async {
     final creature = reward.creature;
     final processingId = 'nexus_${creature.id}';
@@ -141,6 +134,52 @@ class _ShopScreenState extends State<ShopScreen> {
     }
   }
 
+  Future<void> _exchangeAbyssalCreature(AbyssalExchangeReward reward) async {
+    final creature = reward.creature;
+    final processingId = 'abyssal_${creature.id}';
+
+    if (_processingIds.contains(processingId)) return;
+
+    setState(() => _processingIds.add(processingId));
+
+    try {
+      await widget.gameState.exchangeAbyssalCreature(reward);
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${creature.name} berhasil direkrut!'),
+          backgroundColor: const Color(0xFF276749),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Penukaran gagal: $error'),
+          backgroundColor: Colors.red.shade900,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _processingIds.remove(processingId));
+      }
+    }
+  }
+
+  String _formatNumber(int number) {
+    return number.toString().replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (match) => ',',
+    );
+  }
+
+  bool _isOwned(String creatureId) {
+    return (widget.gameState.player.creatureCollection[creatureId] ?? 0) > 0;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -155,14 +194,21 @@ class _ShopScreenState extends State<ShopScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildHeader(player.gold, player.essence, player.nexusTokens),
+                _buildHeader(
+                  player.gold,
+                  player.essence,
+                  player.nexusTokens,
+                  player.abyssalCore,
+                ),
                 const SizedBox(height: 28),
+
                 _buildSectionTitle(
                   'CURRENCY PACKAGES',
                   'Claim unlimited Gold and Essence packages.',
                   Icons.account_balance_wallet,
                 ),
                 const SizedBox(height: 16),
+
                 _buildPackageSection(
                   'GOLD PACKAGES',
                   ShopData.goldPackages,
@@ -170,6 +216,7 @@ class _ShopScreenState extends State<ShopScreen> {
                   _gold,
                 ),
                 const SizedBox(height: 22),
+
                 _buildPackageSection(
                   'ESSENCE PACKAGES',
                   ShopData.essencePackages,
@@ -177,25 +224,30 @@ class _ShopScreenState extends State<ShopScreen> {
                   const Color(0xFF60A5FA),
                 ),
                 const SizedBox(height: 32),
+
                 _buildSectionTitle(
                   'LIMITED CREATURES',
                   'Powerful creatures available exclusively in Arcane Shop.',
                   Icons.stars,
                 ),
                 const SizedBox(height: 16),
+
                 ...LimitedCreatureData.creatures.map(
                   (limited) => Padding(
                     padding: const EdgeInsets.only(bottom: 18),
                     child: _buildLimitedCreatureCard(limited),
                   ),
                 ),
+
                 const SizedBox(height: 32),
+
                 _buildSectionTitle(
                   'NEXUS EXCHANGE',
                   'Exchange your Nexus Tokens for powerful creatures.',
                   Icons.diamond,
                 ),
                 const SizedBox(height: 16),
+
                 ...NexusExchangeData.rewards.map(
                   (reward) => Padding(
                     padding: const EdgeInsets.only(bottom: 18),
@@ -203,7 +255,28 @@ class _ShopScreenState extends State<ShopScreen> {
                   ),
                 ),
 
+                const SizedBox(height: 32),
+
+                _buildSectionTitle(
+                  'ABYSSAL EXCHANGE',
+                  'Exchange Abyssal Core for exclusive creatures '
+                      'from the Abyssal Kingdom.',
+                  Icons.water,
+                ),
+                const SizedBox(height: 8),
+
+                _buildAbyssalInfo(),
+                const SizedBox(height: 16),
+
+                ...AbyssalExchangeData.rewards.map(
+                  (reward) => Padding(
+                    padding: const EdgeInsets.only(bottom: 18),
+                    child: _buildAbyssalExchangeCard(reward),
+                  ),
+                ),
+
                 const SizedBox(height: 20),
+
                 const Center(
                   child: Text(
                     'May your journey through Aetherion be legendary.',
@@ -222,7 +295,7 @@ class _ShopScreenState extends State<ShopScreen> {
     );
   }
 
-  Widget _buildHeader(int gold, int essence, int nexusTokens) {
+  Widget _buildHeader(int gold, int essence, int nexusTokens, int abyssalCore) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(22),
@@ -262,7 +335,7 @@ class _ShopScreenState extends State<ShopScreen> {
                   _gold,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 8),
               Expanded(
                 child: _buildBalance(
                   Icons.auto_awesome,
@@ -271,13 +344,22 @@ class _ShopScreenState extends State<ShopScreen> {
                   const Color(0xFF60A5FA),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 8),
               Expanded(
                 child: _buildBalance(
                   Icons.diamond,
                   'NEXUS TOKEN',
                   _formatNumber(nexusTokens),
-                  const Color(0xFF67E8F9),
+                  _nexusColor,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildBalance(
+                  Icons.water,
+                  'ABYSSAL CORE',
+                  _formatNumber(abyssalCore),
+                  _abyssalColor,
                 ),
               ),
             ],
@@ -294,32 +376,33 @@ class _ShopScreenState extends State<ShopScreen> {
     Color color,
   ) {
     return Container(
-      padding: const EdgeInsets.all(13),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: 0.25),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
-          Icon(icon, color: color, size: 25),
-          const SizedBox(width: 9),
+          Icon(icon, color: color, size: 22),
+          const SizedBox(width: 7),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Colors.white60,
-                    fontSize: 10,
-                    letterSpacing: 1,
+                    fontSize: 9,
+                    letterSpacing: 0.5,
                   ),
                 ),
                 Text(
                   amount,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 16,
+                    fontSize: 14,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -492,7 +575,10 @@ class _ShopScreenState extends State<ShopScreen> {
               Positioned(
                 top: 12,
                 right: 12,
-                child: _tag(creature.rarity.name.toUpperCase(), _gold),
+                child: _tag(
+                  creature.rarity.toString().split('.').last.toUpperCase(),
+                  _gold,
+                ),
               ),
               if (owned)
                 Positioned.fill(
@@ -523,7 +609,8 @@ class _ShopScreenState extends State<ShopScreen> {
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  '${creature.element} Element  •  Power ${_formatNumber(creature.power)}',
+                  '${creature.element} Element  •  '
+                  'Power ${_formatNumber(creature.power)}',
                   style: const TextStyle(color: Colors.white60, fontSize: 12),
                 ),
                 const SizedBox(height: 10),
@@ -598,8 +685,90 @@ class _ShopScreenState extends State<ShopScreen> {
     final processing = _processingIds.contains(processingId);
     final affordable = widget.gameState.player.nexusTokens >= reward.tokenCost;
 
-    const nexusColor = Color(0xFF67E8F9);
+    return _buildExchangeCard(
+      creature: creature,
+      owned: owned,
+      processing: processing,
+      affordable: affordable,
+      label: 'NEXUS EXCLUSIVE',
+      currencyName: 'Nexus Token',
+      cost: reward.tokenCost,
+      color: _nexusColor,
+      onExchange: () => _exchangeNexusCreature(reward),
+    );
+  }
 
+  Widget _buildAbyssalInfo() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: _abyssalColor.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: _abyssalColor.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.water, color: _abyssalColor, size: 28),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'ABYSSAL CORE',
+                  style: TextStyle(
+                    color: _abyssalColor,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Your balance: '
+                  '${_formatNumber(widget.gameState.player.abyssalCore)}',
+                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAbyssalExchangeCard(AbyssalExchangeReward reward) {
+    final creature = reward.creature;
+    final owned = _isOwned(creature.id);
+    final processingId = 'abyssal_${creature.id}';
+    final processing = _processingIds.contains(processingId);
+    final affordable =
+        widget.gameState.player.abyssalCore >= reward.abyssalCoreCost;
+
+    return _buildExchangeCard(
+      creature: creature,
+      owned: owned,
+      processing: processing,
+      affordable: affordable,
+      label: 'ABYSSAL EXCLUSIVE',
+      currencyName: 'Abyssal Core',
+      cost: reward.abyssalCoreCost,
+      color: _abyssalColor,
+      onExchange: () => _exchangeAbyssalCreature(reward),
+    );
+  }
+
+  Widget _buildExchangeCard({
+    required dynamic creature,
+    required bool owned,
+    required bool processing,
+    required bool affordable,
+    required String label,
+    required String currencyName,
+    required int cost,
+    required Color color,
+    required VoidCallback onExchange,
+  }) {
     return Container(
       decoration: BoxDecoration(
         color: _panel,
@@ -607,7 +776,7 @@ class _ShopScreenState extends State<ShopScreen> {
         border: Border.all(
           color: owned
               ? Colors.greenAccent.withValues(alpha: 0.5)
-              : nexusColor.withValues(alpha: 0.4),
+              : color.withValues(alpha: 0.4),
         ),
       ),
       clipBehavior: Clip.antiAlias,
@@ -636,15 +805,14 @@ class _ShopScreenState extends State<ShopScreen> {
                   ),
                 ),
               ),
-              Positioned(
-                top: 12,
-                left: 12,
-                child: _tag('NEXUS EXCLUSIVE', nexusColor),
-              ),
+              Positioned(top: 12, left: 12, child: _tag(label, color)),
               Positioned(
                 top: 12,
                 right: 12,
-                child: _tag(creature.rarity.name.toUpperCase(), _gold),
+                child: _tag(
+                  creature.rarity.toString().split('.').last.toUpperCase(),
+                  _gold,
+                ),
               ),
               if (owned)
                 Positioned.fill(
@@ -691,13 +859,13 @@ class _ShopScreenState extends State<ShopScreen> {
                 const SizedBox(height: 16),
                 Row(
                   children: [
-                    const Icon(Icons.diamond, color: nexusColor, size: 23),
+                    Icon(Icons.water, color: color, size: 23),
                     const SizedBox(width: 7),
                     Expanded(
                       child: Text(
-                        '${_formatNumber(reward.tokenCost)} Nexus Token',
-                        style: const TextStyle(
-                          color: nexusColor,
+                        '${_formatNumber(cost)} $currencyName',
+                        style: TextStyle(
+                          color: color,
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
                         ),
@@ -716,9 +884,9 @@ class _ShopScreenState extends State<ShopScreen> {
                       FilledButton(
                         onPressed: processing || !affordable
                             ? null
-                            : () => _exchangeNexusCreature(reward),
+                            : onExchange,
                         style: FilledButton.styleFrom(
-                          backgroundColor: nexusColor,
+                          backgroundColor: color,
                           foregroundColor: const Color(0xFF101827),
                         ),
                         child: processing
@@ -730,7 +898,7 @@ class _ShopScreenState extends State<ShopScreen> {
                                 ),
                               )
                             : Text(
-                                affordable ? 'EXCHANGE' : 'NOT ENOUGH TOKENS',
+                                affordable ? 'EXCHANGE' : 'NOT ENOUGH CORE',
                                 style: const TextStyle(fontSize: 11),
                               ),
                       ),

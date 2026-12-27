@@ -3,8 +3,8 @@ import 'package:arcane_odyssey/data/region_data.dart';
 
 void main() {
   group('RegionData', () {
-    test('Contains all eight regions', () {
-      expect(RegionData.getAll().length, 8);
+    test('Contains all nine regions', () {
+      expect(RegionData.getAll().length, 9);
       expect(RegionData.findById('forest_outskirts'), isNotNull);
       expect(RegionData.findById('ashen_volcano'), isNotNull);
       expect(RegionData.findById('frozen_abyss'), isNotNull);
@@ -13,6 +13,7 @@ void main() {
       expect(RegionData.findById('eternal_autumn'), isNotNull);
       expect(RegionData.findById('shattered_nexus'), isNotNull);
       expect(RegionData.findById('ashen_dominion'), isNotNull);
+      expect(RegionData.findById('abyssal_kingdom'), isNotNull);
     });
 
     test('Forest Outskirts has correct configuration', () {
@@ -109,10 +110,23 @@ void main() {
       expect(region.difficulty, 'Cataclysm');
       expect(region.bossId, 'boss_ashen_001');
       expect(region.bossName, 'Vulkaroth');
-      expect(region.nextRegionId, isNull);
+      expect(region.nextRegionId, 'abyssal_kingdom');
       expect(region.normalEnemyCount, 10);
       expect(region.winsRequiredForBoss, 10);
       expect(region.imagePath, 'assets/images/regions/ashen_dominion.png');
+    });
+
+    test('Abyssal Kingdom has correct configuration', () {
+      final region = RegionData.findById('abyssal_kingdom')!;
+
+      expect(region.name, 'Abyssal Kingdom');
+      expect(region.difficulty, 'Abyssal');
+      expect(region.bossId, 'boss_kingdom_001');
+      expect(region.bossName, 'Abyssal Sovereign');
+      expect(region.nextRegionId, isNull);
+      expect(region.normalEnemyCount, 10);
+      expect(region.winsRequiredForBoss, 10);
+      expect(region.imagePath, 'assets/images/regions/abyssal_kingdom.png');
     });
 
     test('Unknown Region returns null', () {

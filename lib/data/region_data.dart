@@ -113,10 +113,25 @@ class RegionData {
       difficulty: 'Cataclysm',
       bossId: 'boss_ashen_001',
       bossName: 'Vulkaroth',
-      nextRegionId: null,
+      nextRegionId: 'abyssal_kingdom',
       normalEnemyCount: 10,
       winsRequiredForBoss: 10,
       imagePath: 'assets/images/regions/ashen_dominion.png',
+    ),
+    Region(
+      id: 'abyssal_kingdom',
+      name: 'Abyssal Kingdom',
+      description:
+          'An ancient underwater kingdom buried beneath the '
+          'endless abyss, filled with cursed sea creatures, '
+          'forgotten ruins, and the power of a drowned monarch.',
+      difficulty: 'Abyssal',
+      bossId: 'boss_kingdom_001',
+      bossName: 'Abyssal Sovereign',
+      nextRegionId: null,
+      normalEnemyCount: 10,
+      winsRequiredForBoss: 10,
+      imagePath: 'assets/images/regions/abyssal_kingdom.png',
     ),
   ];
 

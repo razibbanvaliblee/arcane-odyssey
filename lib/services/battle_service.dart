@@ -324,7 +324,15 @@ class BattleService {
     if (skill.cooldown < 0 || skill.essenceCost < 0) {
       return false;
     }
+    // VALIDATE TAUNT
+    if (skill.applyTaunt) {
+      if (skill.tauntDuration <= 0) return false;
 
+      if (skill.target != SkillTarget.singleEnemy &&
+          skill.target != SkillTarget.allEnemies) {
+        return false;
+      }
+    }
     // Validasi multiplier damage dan healing.
     if (skill.type == SkillType.damage && skill.powerMultiplier <= 0) {
       return false;
@@ -400,7 +408,13 @@ class BattleService {
     if (skill.healMaxHpRatio < 0 ||
         skill.healMaxHpRatio > 1 ||
         skill.selfHealDamageRatio < 0 ||
+        skill.alliesHealMultiplier < 0 ||
         skill.removeDebuffCount < 0) {
+      return false;
+    }
+
+    // Healing seluruh sekutu hanya dapat digunakan oleh skill damage.
+    if (skill.alliesHealMultiplier > 0 && skill.type != SkillType.damage) {
       return false;
     }
 
@@ -552,7 +566,34 @@ class BattleService {
           'Shield menyerap ${damageResult.absorbed})!',
         );
       }
+      // APPLY TAUNT
+      // Taunt hanya diterapkan jika target masih hidup setelah menerima damage.
+      if (skill.applyTaunt && currentTarget.isAlive) {
+        final tauntDuration =
+            (skill.tauntDuration - currentTarget.debuffDurationReduction)
+                .clamp(1, skill.tauntDuration)
+                .toInt();
 
+        final tauntEffect = BattleStatusEffect(
+          id: '${skill.id}_${currentTarget.id}_taunt',
+          targetCreatureId: currentTarget.id,
+          sourceCreatureId: attackerId,
+          skillName: skill.name,
+          effectType: BattleEffectType.taunt,
+          type: SkillType.debuff,
+          remainingTurns: tauntDuration,
+        );
+
+        updatedBattle = _addOrRefreshEffect(
+          battle: updatedBattle,
+          effect: tauntEffect,
+        );
+
+        logs.add(
+          '${currentTarget.name} terkena Taunt dari '
+          '${currentAttacker.name} selama $tauntDuration giliran!',
+        );
+      }
       // HEAL
       if (skill.type == SkillType.heal) {
         final healAmount = skill.healMaxHpRatio > 0
@@ -827,7 +868,54 @@ class BattleService {
         }
       }
     }
+    // HEAL SELURUH SEKUTU SETELAH DAMAGE
+    if (skill.alliesHealMultiplier > 0 &&
+        skill.type == SkillType.damage &&
+        totalDamageDealt > 0) {
+      final currentAttacker = _findCreature(updatedBattle, attackerId);
 
+      if (currentAttacker != null && currentAttacker.isAlive) {
+        final healAmount =
+            (getEffectiveAttack(
+                      battle: updatedBattle,
+                      creature: currentAttacker,
+                    ) *
+                    skill.alliesHealMultiplier)
+                .round();
+
+        final isPlayerAttacker = _isPlayerCreature(updatedBattle, attackerId);
+
+        final allies = isPlayerAttacker
+            ? updatedBattle.livingPlayerTeam
+            : updatedBattle.livingEnemyTeam;
+
+        for (final ally in allies) {
+          final currentAlly = _findCreature(updatedBattle, ally.id);
+
+          if (currentAlly == null || !currentAlly.isAlive) {
+            continue;
+          }
+
+          final actualHeal = (currentAlly.maxHp - currentAlly.currentHp)
+              .clamp(0, healAmount)
+              .toInt();
+
+          if (actualHeal <= 0) continue;
+
+          final healedAlly = currentAlly.copyWith(
+            currentHp: currentAlly.currentHp + actualHeal,
+          );
+
+          updatedBattle = _replaceCreature(updatedBattle, healedAlly);
+
+          logs.add(
+            '${currentAttacker.name} memulihkan '
+            '$actualHeal HP ${currentAlly.name} '
+            'melalui ${skill.name}!',
+          );
+        }
+      }
+    }
     // SELF STAT EFFECTS
     final updatedAttacker = _findCreature(updatedBattle, attackerId);
 

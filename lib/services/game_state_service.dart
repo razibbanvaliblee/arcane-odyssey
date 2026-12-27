@@ -22,6 +22,7 @@ import 'creature_progression_service.dart';
 import 'boss_raid_progress_service.dart';
 import 'boss_raid_reward_service.dart';
 import '../models/nexus_exchange_model.dart';
+import '../models/abyssal_exchange_model.dart';
 
 class GameStateService extends ChangeNotifier {
   Player _player;
@@ -118,6 +119,38 @@ class GameStateService extends ChangeNotifier {
   /// Menukar Nexus Token dengan creature Shattered Nexus.
   Future<void> exchangeNexusCreature(NexusExchangeReward reward) async {
     final updatedPlayer = _shopService.exchangeNexusCreature(_player, reward);
+
+    await _saveService.savePlayer(updatedPlayer);
+
+    _player = updatedPlayer;
+    notifyListeners();
+  }
+
+  /// Menukar Abyssal Core dengan creature eksklusif Abyssal Kingdom.
+  Future<void> exchangeAbyssalCreature(AbyssalExchangeReward reward) async {
+    final creature = reward.creature;
+    final cost = reward.abyssalCoreCost;
+
+    if (cost <= 0) {
+      throw StateError('Biaya Abyssal Core tidak valid.');
+    }
+
+    if ((_player.creatureCollection[creature.id] ?? 0) > 0) {
+      throw StateError('${creature.name} sudah dimiliki.');
+    }
+
+    if (_player.abyssalCore < cost) {
+      throw StateError('Abyssal Core tidak mencukupi.');
+    }
+
+    final updatedCollection = Map<String, int>.from(_player.creatureCollection);
+
+    updatedCollection[creature.id] = 1;
+
+    final updatedPlayer = _player.copyWith(
+      abyssalCore: _player.abyssalCore - cost,
+      creatureCollection: updatedCollection,
+    );
 
     await _saveService.savePlayer(updatedPlayer);
 
@@ -456,6 +489,7 @@ class GameStateService extends ChangeNotifier {
         gold: updatedPlayer.gold + reward.gold,
         essence: updatedPlayer.essence + reward.essence,
         nexusTokens: updatedPlayer.nexusTokens + reward.nexusTokens,
+        abyssalCore: updatedPlayer.abyssalCore + reward.abyssalCore,
       );
 
       final rewardedPlayer = _applyCreatureExp(
@@ -587,6 +621,7 @@ class GameStateService extends ChangeNotifier {
         gold: _player.gold + reward.gold,
         essence: _player.essence + reward.essence,
         nexusTokens: _player.nexusTokens + reward.nexusTokens,
+        abyssalCore: _player.abyssalCore + reward.abyssalCore,
       );
 
       final rewardedPlayer = _applyCreatureExp(

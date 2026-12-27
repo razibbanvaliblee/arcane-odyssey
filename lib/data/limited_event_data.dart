@@ -24,6 +24,10 @@ class LimitedEventData {
     element: 'Light',
     power: 20000,
     imagePath: 'assets/images/creatures/aurelthar.png',
+    baseHp: 1900,
+    baseAtk: 480,
+    baseDef: 170,
+    baseSpd: 43,
     primaryRole: CreatureRole.dps,
   );
 

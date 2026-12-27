@@ -1000,6 +1000,161 @@ class BossData {
       ),
     ],
   );
+
+  // ============================================================
+  // REGION 9 - ABYSSAL KINGDOM
+  // ============================================================
+
+  static const BossDefinition abyssalSovereign = BossDefinition(
+    id: 'boss_kingdom_001',
+    regionId: 'abyssal_kingdom',
+    title: 'The Drowned King',
+    creature: BattleCreature(
+      id: 'boss_kingdom_001',
+      name: 'Abyssal Sovereign',
+      imagePath: 'assets/images/enemies/abyssal_sovereign.png',
+      element: 'Water',
+      rarity: 'Boss',
+      maxHp: 80000,
+      currentHp: 80000,
+      attack: 1100,
+      defense: 600,
+      speed: 130,
+    ),
+    phases: [
+      // PHASE 1
+      BossPhase(
+        phaseNumber: 1,
+        name: 'The Drowned King',
+        description:
+            'The ancient ruler awakens beneath the sunken '
+            'kingdom, wielding the power of the endless abyss.',
+        hpThreshold: 1.0,
+        attackMultiplier: 1.0,
+        skills: [
+          BattleSkill(
+            id: 'abyssal_sovereign_trident_strike',
+            name: 'Trident Strike',
+            description:
+                'Pierces one enemy with the devastating '
+                'power of the abyssal trident.',
+            type: SkillType.damage,
+            target: SkillTarget.singleEnemy,
+            powerMultiplier: 1.9,
+            cooldown: 2,
+          ),
+          BattleSkill(
+            id: 'abyssal_sovereign_tidal_surge',
+            name: 'Tidal Surge',
+            description:
+                'Unleashes a crushing tidal wave against '
+                'all enemies.',
+            type: SkillType.damage,
+            target: SkillTarget.allEnemies,
+            powerMultiplier: 1.2,
+            cooldown: 3,
+          ),
+        ],
+      ),
+
+      // PHASE 2
+      BossPhase(
+        phaseNumber: 2,
+        name: 'Kingdom of Despair',
+        description:
+            'The drowned kingdom rises around its sovereign. '
+            'Dark currents weaken those who challenge him.',
+        hpThreshold: 0.65,
+        attackMultiplier: 1.3,
+        skills: [
+          BattleSkill(
+            id: 'abyssal_sovereign_depths_cataclysm',
+            name: 'Depths Cataclysm',
+            description:
+                'Summons the crushing pressure of the deep '
+                'sea against all enemies.',
+            type: SkillType.damage,
+            target: SkillTarget.allEnemies,
+            powerMultiplier: 1.6,
+            cooldown: 3,
+          ),
+          BattleSkill(
+            id: 'abyssal_sovereign_cursed_current',
+            name: 'Cursed Current',
+            description:
+                'Dark currents reduce the DEF of all enemies '
+                'by 20% for 2 turns.',
+            type: SkillType.debuff,
+            target: SkillTarget.allEnemies,
+            affectedStat: SkillStat.defense,
+            statMultiplier: -0.2,
+            effectDuration: 2,
+            cooldown: 3,
+          ),
+          BattleSkill(
+            id: 'abyssal_sovereign_drowned_judgment',
+            name: 'Drowned Judgment',
+            description:
+                'Condenses abyssal energy into one '
+                'devastating strike.',
+            type: SkillType.damage,
+            target: SkillTarget.singleEnemy,
+            powerMultiplier: 2.1,
+            cooldown: 2,
+          ),
+        ],
+      ),
+
+      // PHASE 3
+      BossPhase(
+        phaseNumber: 3,
+        name: 'Eternal Abyss',
+        description:
+            'The sovereign reveals his true power. '
+            'The entire abyss trembles beneath his final wrath.',
+        hpThreshold: 0.30,
+        attackMultiplier: 1.7,
+        skills: [
+          BattleSkill(
+            id: 'abyssal_sovereign_abyssal_annihilation',
+            name: 'Abyssal Annihilation',
+            description:
+                'Unleashes the overwhelming destructive '
+                'power of the eternal abyss against all enemies.',
+            type: SkillType.damage,
+            target: SkillTarget.allEnemies,
+            powerMultiplier: 2.0,
+            cooldown: 4,
+          ),
+          BattleSkill(
+            id: 'abyssal_sovereign_final_execution',
+            name: 'Final Execution',
+            description:
+                'Delivers a devastating trident strike '
+                'against one enemy.',
+            type: SkillType.damage,
+            target: SkillTarget.singleEnemy,
+            powerMultiplier: 2.6,
+            cooldown: 3,
+          ),
+          BattleSkill(
+            id: 'abyssal_sovereign_abyssal_empowerment',
+            name: 'Abyssal Empowerment',
+            description:
+                'Empowers the sovereign, increasing '
+                'his ATK by 25% for 2 turns.',
+            type: SkillType.buff,
+            target: SkillTarget.self,
+            affectedStat: SkillStat.attack,
+            statMultiplier: 0.25,
+            effectDuration: 2,
+            cooldown: 4,
+          ),
+        ],
+      ),
+    ],
+  );
+
   static List<BossDefinition> getAll() {
     return const [
       ancientTreant,
@@ -1010,6 +1165,7 @@ class BossData {
       sylvarion,
       nexarion,
       vulkaroth,
+      abyssalSovereign,
     ];
   }
 

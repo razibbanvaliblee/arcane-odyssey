@@ -1869,6 +1869,75 @@ class CreatureSkillData {
         essenceCost: 250,
       ),
     ],
+
+    // ============================================================
+    // ABYSSAL KINGDOM — EXCLUSIVE CREATURES
+    // ============================================================
+
+    // THALRION — CELESTIAL TANK
+    'abyssal_001': [
+      BattleSkill(
+        id: 'thalrion_signature',
+        name: 'Abyssal Challenge',
+        description:
+            'Thalrion menghantam satu musuh dengan kekuatan abyssal '
+            'dan memaksanya menyerang Thalrion selama 2 giliran musuh.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 1.8,
+        applyTaunt: true,
+        tauntDuration: 2,
+        cooldown: 2,
+        essenceCost: 0,
+      ),
+      BattleSkill(
+        id: 'thalrion_ultimate',
+        name: 'Kingdom’s Aegis',
+        description:
+            'Thalrion memanggil perlindungan kerajaan abyssal, '
+            'memberikan Shield sebesar 35% Max HP dan meningkatkan '
+            'Defense seluruh sekutu sebesar 50% selama 2 giliran.',
+        type: SkillType.buff,
+        target: SkillTarget.allAllies,
+        affectedStat: SkillStat.defense,
+        statMultiplier: 0.50,
+        effectDuration: 2,
+        shieldMaxHpRatio: 0.35,
+        shieldDuration: 2,
+        cooldown: 4,
+        essenceCost: 125,
+      ),
+    ],
+
+    // NERATHYS — DIVINE DPS / HEALER
+    'abyssal_002': [
+      BattleSkill(
+        id: 'nerathys_signature',
+        name: 'Tidal Lance',
+        description:
+            'Nerathys menciptakan tombak air purba dan '
+            'menusuk satu musuh dengan kekuatan pasang surut.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 3.0,
+        cooldown: 2,
+        essenceCost: 0,
+      ),
+      BattleSkill(
+        id: 'nerathys_ultimate',
+        name: 'Ocean’s Judgment',
+        description:
+            'Nerathys menjatuhkan penghakiman samudra kepada satu musuh '
+            'dengan damage besar sekaligus memulihkan HP seluruh sekutu '
+            'sebesar 1.5x ATK.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 4.0,
+        alliesHealMultiplier: 1.5,
+        cooldown: 4,
+        essenceCost: 125,
+      ),
+    ],
   };
 
   static List<BattleSkill> getSkillsForCreature(String creatureId) {

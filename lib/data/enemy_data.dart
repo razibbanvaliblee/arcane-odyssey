@@ -966,6 +966,134 @@ class EnemyData {
       speed: 155,
     ),
   ];
+
+  // ============================================================
+  // REGION 9 - ABYSSAL KINGDOM
+  // ============================================================
+
+  static const List<BattleCreature> abyssalKingdomEnemies = [
+    BattleCreature(
+      id: 'enemy_077',
+      name: 'Abyssal Wraith',
+      imagePath: 'assets/images/enemies/abyssal_wraith.png',
+      element: 'Dark',
+      rarity: 'Common',
+      maxHp: 3800,
+      currentHp: 3800,
+      attack: 360,
+      defense: 135,
+      speed: 120,
+    ),
+    BattleCreature(
+      id: 'enemy_078',
+      name: 'Dreadclaw',
+      imagePath: 'assets/images/enemies/dreadclaw.png',
+      element: 'Water',
+      rarity: 'Common',
+      maxHp: 4200,
+      currentHp: 4200,
+      attack: 345,
+      defense: 180,
+      speed: 75,
+    ),
+    BattleCreature(
+      id: 'enemy_079',
+      name: 'Drowned Knight',
+      imagePath: 'assets/images/enemies/drowned_knight.png',
+      element: 'Dark',
+      rarity: 'Uncommon',
+      maxHp: 4600,
+      currentHp: 4600,
+      attack: 420,
+      defense: 225,
+      speed: 90,
+    ),
+    BattleCreature(
+      id: 'enemy_080',
+      name: 'Void Eel',
+      imagePath: 'assets/images/enemies/void_eel.png',
+      element: 'Water',
+      rarity: 'Uncommon',
+      maxHp: 4400,
+      currentHp: 4400,
+      attack: 450,
+      defense: 165,
+      speed: 145,
+    ),
+    BattleCreature(
+      id: 'enemy_081',
+      name: 'Abyssal Jellyfiend',
+      imagePath: 'assets/images/enemies/abyssal_jellyfiend.png',
+      element: 'Water',
+      rarity: 'Rare',
+      maxHp: 5500,
+      currentHp: 5500,
+      attack: 480,
+      defense: 250,
+      speed: 80,
+    ),
+    BattleCreature(
+      id: 'enemy_082',
+      name: 'Sunken Golem',
+      imagePath: 'assets/images/enemies/sunken_golem.png',
+      element: 'Earth',
+      rarity: 'Rare',
+      maxHp: 6200,
+      currentHp: 6200,
+      attack: 460,
+      defense: 320,
+      speed: 55,
+    ),
+    BattleCreature(
+      id: 'enemy_083',
+      name: 'Abyssal Ravager',
+      imagePath: 'assets/images/enemies/abyssal_ravager.png',
+      element: 'Dark',
+      rarity: 'Epic',
+      maxHp: 6500,
+      currentHp: 6500,
+      attack: 590,
+      defense: 260,
+      speed: 135,
+    ),
+    BattleCreature(
+      id: 'enemy_084',
+      name: 'Mourning Siren',
+      imagePath: 'assets/images/enemies/mourning_siren.png',
+      element: 'Water',
+      rarity: 'Epic',
+      maxHp: 6000,
+      currentHp: 6000,
+      attack: 620,
+      defense: 225,
+      speed: 155,
+    ),
+    BattleCreature(
+      id: 'enemy_085',
+      name: 'Abyssal Serpent',
+      imagePath: 'assets/images/enemies/abyssal_serpent.png',
+      element: 'Water',
+      rarity: 'Legendary',
+      maxHp: 7800,
+      currentHp: 7800,
+      attack: 720,
+      defense: 350,
+      speed: 140,
+    ),
+    BattleCreature(
+      id: 'enemy_086',
+      name: 'Abyssal Executioner',
+      imagePath: 'assets/images/enemies/abyssal_executioner.png',
+      element: 'Dark',
+      rarity: 'Mythical',
+      maxHp: 9500,
+      currentHp: 9500,
+      attack: 820,
+      defense: 400,
+      speed: 125,
+    ),
+  ];
+
   // ============================================================
   // REGION HELPERS
   // ============================================================
@@ -994,6 +1122,8 @@ class EnemyData {
         return shatteredNexusEnemies;
       case 'ashen_dominion':
         return ashenDominionEnemies;
+      case 'abyssal_kingdom':
+        return abyssalKingdomEnemies;
 
       default:
         throw ArgumentError('Region tidak dikenal: $regionId');
@@ -1010,6 +1140,7 @@ class EnemyData {
       ...eternalAutumnEnemies,
       ...shatteredNexusEnemies,
       ...ashenDominionEnemies,
+      ...abyssalKingdomEnemies,
     ];
   }
 

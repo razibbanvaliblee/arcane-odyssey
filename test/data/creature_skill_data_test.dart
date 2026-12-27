@@ -37,8 +37,8 @@ void main() {
           .map((skill) => skill.id)
           .toList();
 
-      expect(allSkillIds.length, 139);
-      expect(allSkillIds.toSet().length, 139);
+      expect(allSkillIds.length, 143);
+      expect(allSkillIds.toSet().length, 143);
     });
 
     test('Signature Skill tidak membutuhkan Essence', () {

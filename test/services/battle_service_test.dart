@@ -1,10 +1,11 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:arcane_odyssey/models/battle_creature.dart';
 import 'package:arcane_odyssey/models/battle_model.dart';
 import 'package:arcane_odyssey/models/battle_skill.dart';
 import 'package:arcane_odyssey/services/battle_service.dart';
 import 'package:arcane_odyssey/data/boss_data.dart';
+import 'package:arcane_odyssey/data/creature_skill_data.dart';
+import 'package:arcane_odyssey/models/battle_status_effect.dart';
 
 void main() {
   late BattleCreature player;
@@ -71,9 +72,7 @@ void main() {
     });
 
     test('Defend mengurangi damage sebesar 50%', () {
-      final defendingEnemy = enemy.copyWith(
-        isDefending: true,
-      );
+      final defendingEnemy = enemy.copyWith(isDefending: true);
 
       final damage = BattleService.calculateDamage(
         attacker: player,
@@ -108,10 +107,7 @@ void main() {
 
   group('BattleService - Turn Order', () {
     test('Creature dengan SPD tertinggi bergerak lebih dahulu', () {
-      final battle = BattleModel(
-        playerTeam: [player],
-        enemyTeam: [enemy],
-      );
+      final battle = BattleModel(playerTeam: [player], enemyTeam: [enemy]);
 
       final turnOrder = BattleService.getTurnOrder(battle);
 
@@ -122,10 +118,7 @@ void main() {
     test('Creature yang kalah HP tidak masuk urutan giliran', () {
       final deadEnemy = enemy.copyWith(currentHp: 0);
 
-      final battle = BattleModel(
-        playerTeam: [player],
-        enemyTeam: [deadEnemy],
-      );
+      final battle = BattleModel(playerTeam: [player], enemyTeam: [deadEnemy]);
 
       final turnOrder = BattleService.getTurnOrder(battle);
 
@@ -136,10 +129,7 @@ void main() {
 
   group('BattleService - Attack', () {
     test('Serangan mengurangi HP target', () {
-      final battle = BattleModel(
-        playerTeam: [player],
-        enemyTeam: [enemy],
-      );
+      final battle = BattleModel(playerTeam: [player], enemyTeam: [enemy]);
 
       final result = BattleService.attack(
         battle: battle,
@@ -154,10 +144,7 @@ void main() {
     test('Serangan memicu Victory ketika musuh kalah', () {
       final weakEnemy = enemy.copyWith(currentHp: 50);
 
-      final battle = BattleModel(
-        playerTeam: [player],
-        enemyTeam: [weakEnemy],
-      );
+      final battle = BattleModel(playerTeam: [player], enemyTeam: [weakEnemy]);
 
       final result = BattleService.attack(
         battle: battle,
@@ -187,10 +174,7 @@ void main() {
 
   group('BattleService - Defend', () {
     test('Defend mengaktifkan pertahanan creature', () {
-      final battle = BattleModel(
-        playerTeam: [player],
-        enemyTeam: [enemy],
-      );
+      final battle = BattleModel(playerTeam: [player], enemyTeam: [enemy]);
 
       final result = BattleService.defend(
         battle: battle,
@@ -213,10 +197,7 @@ void main() {
     );
 
     test('Signature Skill damage mengurangi HP target', () {
-      final battle = BattleModel(
-        playerTeam: [player],
-        enemyTeam: [enemy],
-      );
+      final battle = BattleModel(playerTeam: [player], enemyTeam: [enemy]);
 
       final result = BattleService.useSkill(
         battle: battle,
@@ -231,9 +212,7 @@ void main() {
     });
 
     test('Signature Skill tidak bisa digunakan saat cooldown aktif', () {
-      final playerOnCooldown = player.copyWith(
-        signatureCooldown: 2,
-      );
+      final playerOnCooldown = player.copyWith(signatureCooldown: 2);
 
       final battle = BattleModel(
         playerTeam: [playerOnCooldown],
@@ -262,10 +241,7 @@ void main() {
         essenceCost: 5,
       );
 
-      final battle = BattleModel(
-        playerTeam: [player],
-        enemyTeam: [enemy],
-      );
+      final battle = BattleModel(playerTeam: [player], enemyTeam: [enemy]);
 
       final result = BattleService.useSkill(
         battle: battle,
@@ -291,10 +267,7 @@ void main() {
         essenceCost: 5,
       );
 
-      final battle = BattleModel(
-        playerTeam: [player],
-        enemyTeam: [enemy],
-      );
+      final battle = BattleModel(playerTeam: [player], enemyTeam: [enemy]);
 
       final result = BattleService.useSkill(
         battle: battle,
@@ -345,9 +318,7 @@ void main() {
         ultimateCooldown: 3,
       );
 
-      final enemyOnCooldown = enemy.copyWith(
-        signatureCooldown: 2,
-      );
+      final enemyOnCooldown = enemy.copyWith(signatureCooldown: 2);
 
       final battle = BattleModel(
         playerTeam: [playerOnCooldown],
@@ -365,14 +336,268 @@ void main() {
     });
   });
 
+  group('BattleService - Abyssal Kingdom Skills', () {
+    final thalrionSkills = CreatureSkillData.getSkillsForCreature(
+      'abyssal_001',
+    );
+
+    final nerathysSkills = CreatureSkillData.getSkillsForCreature(
+      'abyssal_002',
+    );
+
+    test('Abyssal Challenge memberikan damage dan menerapkan Taunt', () {
+      final thalrion = const BattleCreature(
+        id: 'abyssal_001',
+        name: 'Thalrion',
+        imagePath: '',
+        element: 'Water',
+        rarity: 'Celestial',
+        maxHp: 3200,
+        currentHp: 3200,
+        attack: 280,
+        defense: 260,
+        speed: 45,
+      );
+
+      // HP dibuat tinggi agar target tetap hidup setelah menerima damage.
+      final durableEnemy = const BattleCreature(
+        id: 'enemy_taunt_test',
+        name: 'Durable Enemy',
+        imagePath: '',
+        element: 'Fire',
+        rarity: 'Legendary',
+        maxHp: 2000,
+        currentHp: 2000,
+        attack: 100,
+        defense: 20,
+        speed: 20,
+      );
+
+      final battle = BattleModel(
+        playerTeam: [thalrion],
+        enemyTeam: [durableEnemy],
+      );
+
+      final skill = thalrionSkills.firstWhere(
+        (skill) => skill.id == 'thalrion_signature',
+      );
+
+      final result = BattleService.useSkill(
+        battle: battle,
+        attackerId: thalrion.id,
+        targetId: durableEnemy.id,
+        skill: skill,
+      );
+
+      expect(
+        result.enemyTeam.first.currentHp,
+        lessThan(durableEnemy.currentHp),
+      );
+
+      expect(
+        result.statusEffects.any(
+          (effect) =>
+              effect.effectType == BattleEffectType.taunt &&
+              effect.targetCreatureId == durableEnemy.id &&
+              effect.remainingTurns == 2,
+        ),
+        isTrue,
+      );
+
+      expect(result.playerTeam.first.signatureCooldown, 2);
+    });
+
+    test('Kingdom’s Aegis memberikan Shield dan buff DEF seluruh sekutu', () {
+      final thalrion = const BattleCreature(
+        id: 'abyssal_001',
+        name: 'Thalrion',
+        imagePath: '',
+        element: 'Water',
+        rarity: 'Celestial',
+        maxHp: 3200,
+        currentHp: 3200,
+        attack: 280,
+        defense: 260,
+        speed: 45,
+      );
+
+      final ally = const BattleCreature(
+        id: 'ally_001',
+        name: 'Allied Guardian',
+        imagePath: '',
+        element: 'Light',
+        rarity: 'Legendary',
+        maxHp: 1000,
+        currentHp: 1000,
+        attack: 100,
+        defense: 100,
+        speed: 40,
+      );
+
+      final battle = BattleModel(
+        playerTeam: [thalrion, ally],
+        enemyTeam: [enemy],
+      );
+
+      final skill = thalrionSkills.firstWhere(
+        (skill) => skill.id == 'thalrion_ultimate',
+      );
+
+      final result = BattleService.useSkill(
+        battle: battle,
+        attackerId: thalrion.id,
+        targetId: thalrion.id,
+        skill: skill,
+        availableEssence: 125,
+      );
+
+      expect(result.playerTeam[0].shieldHp, 1120);
+      expect(result.playerTeam[1].shieldHp, 350);
+
+      for (final creature in result.playerTeam) {
+        expect(
+          result.statusEffects.any(
+            (effect) =>
+                effect.targetCreatureId == creature.id &&
+                effect.affectedStat == SkillStat.defense &&
+                effect.statMultiplier == 0.50 &&
+                effect.remainingTurns == 2,
+          ),
+          isTrue,
+        );
+
+        expect(
+          result.statusEffects.any(
+            (effect) =>
+                effect.targetCreatureId == creature.id &&
+                effect.effectType == BattleEffectType.shield &&
+                effect.remainingTurns == 2,
+          ),
+          isTrue,
+        );
+      }
+
+      expect(result.playerTeam.first.ultimateCooldown, 4);
+    });
+
+    test('Tidal Lance memberikan damage single-target', () {
+      final nerathys = const BattleCreature(
+        id: 'abyssal_002',
+        name: 'Nerathys',
+        imagePath: '',
+        element: 'Water',
+        rarity: 'Divine',
+        maxHp: 1850,
+        currentHp: 1850,
+        attack: 440,
+        defense: 135,
+        speed: 78,
+      );
+
+      final battle = BattleModel(playerTeam: [nerathys], enemyTeam: [enemy]);
+
+      final skill = nerathysSkills.firstWhere(
+        (skill) => skill.id == 'nerathys_signature',
+      );
+
+      final result = BattleService.useSkill(
+        battle: battle,
+        attackerId: nerathys.id,
+        targetId: enemy.id,
+        skill: skill,
+      );
+
+      expect(result.enemyTeam.first.currentHp, lessThan(enemy.currentHp));
+
+      expect(result.playerTeam.first.signatureCooldown, 2);
+    });
+
+    test('Ocean’s Judgment memberikan damage dan healing seluruh sekutu', () {
+      final nerathys = const BattleCreature(
+        id: 'abyssal_002',
+        name: 'Nerathys',
+        imagePath: '',
+        element: 'Water',
+        rarity: 'Divine',
+        maxHp: 1850,
+        currentHp: 1000,
+        attack: 440,
+        defense: 135,
+        speed: 78,
+      );
+
+      final ally = const BattleCreature(
+        id: 'ally_002',
+        name: 'Allied Guardian',
+        imagePath: '',
+        element: 'Light',
+        rarity: 'Legendary',
+        maxHp: 1000,
+        currentHp: 500,
+        attack: 100,
+        defense: 100,
+        speed: 40,
+      );
+
+      final durableEnemy = const BattleCreature(
+        id: 'enemy_ocean_test',
+        name: 'Abyssal Training Dummy',
+        imagePath: '',
+        element: 'Earth',
+        rarity: 'Legendary',
+        maxHp: 10000,
+        currentHp: 10000,
+        attack: 100,
+        defense: 20,
+        speed: 20,
+      );
+
+      final battle = BattleModel(
+        playerTeam: [nerathys, ally],
+        enemyTeam: [durableEnemy],
+      );
+
+      final skill = nerathysSkills.firstWhere(
+        (skill) => skill.id == 'nerathys_ultimate',
+      );
+
+      final result = BattleService.useSkill(
+        battle: battle,
+        attackerId: nerathys.id,
+        targetId: durableEnemy.id,
+        skill: skill,
+        availableEssence: 125,
+      );
+
+      // Damage single-target.
+      expect(
+        result.enemyTeam.first.currentHp,
+        lessThan(durableEnemy.currentHp),
+      );
+
+      // Healing 1.5x ATK = 660 HP untuk setiap sekutu.
+      expect(result.playerTeam[0].currentHp, 1660);
+      expect(result.playerTeam[1].currentHp, 1000);
+
+      // Tidak menyerang musuh lain atau mengubah tim musuh lainnya.
+      expect(result.enemyTeam.length, 1);
+
+      expect(result.playerTeam.first.ultimateCooldown, 4);
+
+      expect(
+        result.battleLogs.any(
+          (log) => log.contains('memulihkan') && log.contains('HP'),
+        ),
+        isTrue,
+      );
+    });
+  });
+
   group('BattleService - Eternal Reaper Skills', () {
     final boss = BossData.eternalReaper.creature;
 
     test('Soul Rend memberikan damage dan debuff DEF -15%', () {
-      final battle = BattleModel(
-        playerTeam: [player],
-        enemyTeam: [boss],
-      );
+      final battle = BattleModel(playerTeam: [player], enemyTeam: [boss]);
 
       final skill = BossData.eternalReaper.phases[0].skills[0];
 
@@ -393,10 +618,7 @@ void main() {
       expect(effect.statMultiplier, -0.15);
       expect(effect.remainingTurns, 2);
 
-      expect(
-        result.bossSkillCooldowns[skill.id],
-        skill.cooldown,
-      );
+      expect(result.bossSkillCooldowns[skill.id], skill.cooldown);
     });
 
     test('Soul Harvest memberikan damage area dan memulihkan HP boss', () {
@@ -420,15 +642,9 @@ void main() {
       expect(result.playerTeam[0].currentHp, lessThan(400));
       expect(result.playerTeam[1].currentHp, lessThan(300));
 
-      expect(
-        result.enemyTeam.first.currentHp,
-        greaterThan(5000),
-      );
+      expect(result.enemyTeam.first.currentHp, greaterThan(5000));
 
-      expect(
-        result.bossSkillCooldowns[skill.id],
-        skill.cooldown,
-      );
+      expect(result.bossSkillCooldowns[skill.id], skill.cooldown);
     });
 
     test('Deathly Chains memberikan damage area dan debuff SPD -20%', () {
@@ -487,10 +703,7 @@ void main() {
         useBossCooldown: true,
       );
 
-      expect(
-        result.playerTeam.first.currentHp,
-        lessThan(1000),
-      );
+      expect(result.playerTeam.first.currentHp, lessThan(1000));
 
       final effect = result.statusEffects.single;
 
@@ -558,10 +771,7 @@ void main() {
     test('Status Victory ketika semua musuh kalah', () {
       final deadEnemy = enemy.copyWith(currentHp: 0);
 
-      final battle = BattleModel(
-        playerTeam: [player],
-        enemyTeam: [deadEnemy],
-      );
+      final battle = BattleModel(playerTeam: [player], enemyTeam: [deadEnemy]);
 
       expect(battle.calculatedStatus, BattleStatus.victory);
     });
