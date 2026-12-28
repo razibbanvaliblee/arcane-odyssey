@@ -56,7 +56,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
       _isEclipseLostSoulsEvent;
 
   String get _tokenName {
-    if (_isEternalDawnEvent) return 'Primordial Essence';
+    if (_isEternalDawnEvent) return 'Primordial Tokens';
     if (_isSoloLevelingEvent) return 'Shadow Tokens';
     if (_isEldenRingEvent) return 'Great Runes';
     if (_isBen10Event) return 'Omnitrix Energy';
@@ -66,7 +66,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
   }
 
   String get _tokenLabel {
-    if (_isEternalDawnEvent) return 'PRIMORDIAL ESSENCE';
+    if (_isEternalDawnEvent) return 'PRIMORDIAL TOKENS';
     if (_isSoloLevelingEvent) return 'SHADOW TOKENS';
     if (_isEldenRingEvent) return 'GREAT RUNES';
     if (_isBen10Event) return 'OMNITRIX ENERGY';
@@ -229,7 +229,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                   ),
                   const SizedBox(height: 20),
 
-                  if (_isEclipseLostSoulsEvent) ...[
+                  if (_isEclipseLostSoulsEvent || _isEternalDawnEvent) ...[
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(
@@ -563,8 +563,11 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
       description = 'When the Golden Order Falls, a New Age Begins.';
     } else if (_isEternalDawnEvent) {
       title = 'ETERNAL DAWN';
-      subtitle = 'PRIMORDIAL AWAKENING';
-      description = 'Embrace the power of the eternal dawn and shape the fate of the world.';
+      subtitle = 'THE GODDESS OF PRIMORDIAL LIFE';
+      description =
+          'Witness the awakening of Sylvaria, the Goddess of '
+          'Primordial Life. Gather Primordial Tokens to recruit '
+          'the Eternal Goddess.';
     } else if (_isBen10Event) {
       title = 'BEN 10';
       subtitle = 'OMNITRIX AWAKENING';
@@ -721,7 +724,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
         runSpacing: 14,
         children: [
           _currencyInfo(Icons.monetization_on, 'GOLD', gold),
-          if (_isEclipseLostSoulsEvent)
+          if (_isEclipseLostSoulsEvent || _isEternalDawnEvent)
             _currencyInfo(Icons.auto_awesome, 'ESSENCE', essence),
           _currencyInfo(Icons.token, _tokenLabel, tokens),
         ],
@@ -875,15 +878,21 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
     final canInteract = _isEventActive && !_isProcessing;
 
     final isEclipse = _isEclipseLostSoulsEvent;
+    final isEternalDawn = _isEternalDawnEvent;
 
-    final summonCost = isEclipse
-        ? 1000
+    final summonCost = isEternalDawn
+        ? LimitedEventData.eternalDawnTicketGoldCost
+        : isEclipse
+        ? LimitedEventData.eclipseLostSoulsTicketGoldCost
         : _isBen10Event
         ? 2000
         : widget.event.ticketGoldCost;
 
-    final summonQuantity = isEclipse ? 5 : 10;
-    final summonMultiCost = summonCost * summonQuantity;
+    final summonQuantity = (isEclipse || isEternalDawn) ? 5 : 10;
+
+    final summonMultiCost = isEternalDawn
+        ? LimitedEventData.eternalDawnX5GoldCost
+        : summonCost * summonQuantity;
 
     final canSummonOne = canInteract && gold >= summonCost;
     final canSummonMulti = canInteract && gold >= summonMultiCost;
@@ -901,10 +910,12 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
           Text(
             isEclipse
                 ? 'Setiap summon memberikan 1–50 Essence secara acak. '
-                      'Peluang mendapatkan 1 Eclipse Token adalah 0,1% '
+                      'Peluang mendapatkan 1 Eclipse Token adalah 0,5% '
                       'untuk setiap summon. Creature hanya tersedia melalui Exchange.'
                 : _isEternalDawnEvent
-                ? 'Setiap summon mendapatkan 1–10 Primordial Essence secara acak.'
+                ? 'Setiap summon memberikan 1–50 Primordial Essence secara acak. '
+                      'Peluang mendapatkan 1 Primordial Token adalah 0,3% '
+                      'untuk setiap summon. Sylvaria hanya tersedia melalui Exchange.'
                 : _isBen10Event
                 ? 'Summon untuk mendapatkan 1–10 Omnitrix Energy secara acak.'
                 : _isLeviathansDominionEvent

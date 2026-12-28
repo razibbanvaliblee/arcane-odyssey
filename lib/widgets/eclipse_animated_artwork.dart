@@ -14,6 +14,44 @@ class EclipseAnimatedArtwork extends StatefulWidget {
     this.fit = BoxFit.cover,
   });
 
+  Color get primaryColor {
+    switch (creatureId) {
+      // Kaelen - Crimson / Scarlet
+      case 'eclipse_lost_souls_001':
+        return const Color(0xFFB71C1C);
+
+      // Nerissa - Cyan / Aqua
+      case 'eclipse_lost_souls_002':
+        return const Color(0xFF42D9E8);
+
+      // Orvath - Emerald / Green
+      case 'eclipse_lost_souls_003':
+        return const Color(0xFF168B45);
+
+      default:
+        return const Color(0xFF9B8CFF);
+    }
+  }
+
+  Color get secondaryColor {
+    switch (creatureId) {
+      // Kaelen - Bright Scarlet Glow
+      case 'eclipse_lost_souls_001':
+        return const Color(0xFFFF5252);
+
+      // Nerissa - Bright Aqua Glow
+      case 'eclipse_lost_souls_002':
+        return const Color(0xFFB8FFFF);
+
+      // Orvath - Emerald Green Glow
+      case 'eclipse_lost_souls_003':
+        return const Color(0xFF76FF7A);
+
+      default:
+        return const Color(0xFFE2D8FF);
+    }
+  }
+
   @override
   State<EclipseAnimatedArtwork> createState() => _EclipseAnimatedArtworkState();
 }
@@ -21,32 +59,6 @@ class EclipseAnimatedArtwork extends StatefulWidget {
 class _EclipseAnimatedArtworkState extends State<EclipseAnimatedArtwork>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-
-  Color get _primaryColor {
-    switch (widget.creatureId) {
-      case 'eclipse_lost_souls_001':
-        return const Color(0xFF9B8CFF);
-      case 'eclipse_lost_souls_002':
-        return const Color(0xFF42D9E8);
-      case 'eclipse_lost_souls_003':
-        return const Color(0xFF6B42A8);
-      default:
-        return const Color(0xFF9B8CFF);
-    }
-  }
-
-  Color get _secondaryColor {
-    switch (widget.creatureId) {
-      case 'eclipse_lost_souls_001':
-        return const Color(0xFFE2D8FF);
-      case 'eclipse_lost_souls_002':
-        return const Color(0xFFB8FFFF);
-      case 'eclipse_lost_souls_003':
-        return const Color(0xFFCC66FF);
-      default:
-        return const Color(0xFFE2D8FF);
-    }
-  }
 
   @override
   void initState() {
@@ -83,21 +95,25 @@ class _EclipseAnimatedArtworkState extends State<EclipseAnimatedArtwork>
                 gradient: RadialGradient(
                   radius: 0.85 + pulse * 0.15,
                   colors: [
-                    _secondaryColor.withValues(alpha: 0.22 + pulse * 0.22),
-                    _primaryColor.withValues(alpha: 0.18 + pulse * 0.18),
-                    _primaryColor.withValues(alpha: 0.08 + pulse * 0.12),
+                    widget.secondaryColor.withValues(
+                      alpha: 0.22 + pulse * 0.22,
+                    ),
+                    widget.primaryColor.withValues(alpha: 0.18 + pulse * 0.18),
+                    widget.primaryColor.withValues(alpha: 0.08 + pulse * 0.12),
                     Colors.transparent,
                   ],
                   stops: const [0.0, 0.35, 0.65, 1.0],
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: _primaryColor.withValues(alpha: 0.18 + pulse * 0.25),
+                    color: widget.primaryColor.withValues(
+                      alpha: 0.18 + pulse * 0.25,
+                    ),
                     blurRadius: 30 + pulse * 25,
                     spreadRadius: 5 + pulse * 8,
                   ),
                   BoxShadow(
-                    color: _secondaryColor.withValues(
+                    color: widget.secondaryColor.withValues(
                       alpha: 0.10 + secondaryPulse * 0.18,
                     ),
                     blurRadius: 45,
@@ -111,8 +127,8 @@ class _EclipseAnimatedArtworkState extends State<EclipseAnimatedArtwork>
             CustomPaint(
               painter: _EclipseRingPainter(
                 progress,
-                _primaryColor,
-                _secondaryColor,
+                widget.primaryColor,
+                widget.secondaryColor,
               ),
             ),
 
@@ -144,8 +160,8 @@ class _EclipseAnimatedArtworkState extends State<EclipseAnimatedArtwork>
             CustomPaint(
               painter: _EclipseParticlePainter(
                 progress,
-                _primaryColor,
-                _secondaryColor,
+                widget.primaryColor,
+                widget.secondaryColor,
               ),
             ),
 
@@ -160,10 +176,10 @@ class _EclipseAnimatedArtworkState extends State<EclipseAnimatedArtwork>
                       endAngle: progress * math.pi * 2 + math.pi * 1.5,
                       colors: [
                         Colors.transparent,
-                        _secondaryColor.withValues(alpha: 0.25),
-                        _primaryColor.withValues(alpha: 0.55),
+                        widget.secondaryColor.withValues(alpha: 0.25),
+                        widget.primaryColor.withValues(alpha: 0.55),
                         Colors.transparent,
-                        _secondaryColor.withValues(alpha: 0.25),
+                        widget.secondaryColor.withValues(alpha: 0.25),
                         Colors.transparent,
                       ],
                       stops: const [0.0, 0.2, 0.3, 0.5, 0.7, 1.0],

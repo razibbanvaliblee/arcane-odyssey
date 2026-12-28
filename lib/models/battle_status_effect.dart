@@ -1,6 +1,18 @@
 import 'battle_skill.dart';
 
-enum BattleEffectType { statModifier, mark, damageReduction, shield, taunt }
+enum BattleEffectType {
+  statModifier,
+  mark,
+  damageReduction,
+  shield,
+  taunt,
+  stun,
+  poison,
+  burn,
+  criticalRate,
+  criticalDamage,
+  regeneration,
+}
 
 class BattleStatusEffect {
   final String id;
@@ -10,7 +22,7 @@ class BattleStatusEffect {
 
   final BattleEffectType effectType;
 
-  // Tetap dipertahankan untuk kompatibilitas.
+  // Dipertahankan untuk kompatibilitas dengan sistem lama.
   final SkillType type;
 
   final SkillStat? affectedStat;
@@ -20,6 +32,16 @@ class BattleStatusEffect {
   final String? effectKey;
 
   final double damageReductionRatio;
+
+  // Damage berkala berdasarkan Attack sumber efek.
+  final double periodicDamageMultiplier;
+
+  // Bonus critical rate / damage.
+  final double criticalRateBonus;
+  final double criticalDamageBonus;
+
+  // Regeneration berdasarkan Max HP target.
+  final double regenerationMaxHpRatio;
 
   final int remainingTurns;
 
@@ -34,6 +56,10 @@ class BattleStatusEffect {
     this.statMultiplier = 0.0,
     this.effectKey,
     this.damageReductionRatio = 0.0,
+    this.periodicDamageMultiplier = 0.0,
+    this.criticalRateBonus = 0.0,
+    this.criticalDamageBonus = 0.0,
+    this.regenerationMaxHpRatio = 0.0,
     required this.remainingTurns,
   });
 
@@ -49,6 +75,10 @@ class BattleStatusEffect {
       statMultiplier: statMultiplier,
       effectKey: effectKey,
       damageReductionRatio: damageReductionRatio,
+      periodicDamageMultiplier: periodicDamageMultiplier,
+      criticalRateBonus: criticalRateBonus,
+      criticalDamageBonus: criticalDamageBonus,
+      regenerationMaxHpRatio: regenerationMaxHpRatio,
       remainingTurns: remainingTurns ?? this.remainingTurns,
     );
   }

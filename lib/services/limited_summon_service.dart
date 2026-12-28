@@ -43,13 +43,8 @@ class LimitedSummonService {
   }
 
   /// Harga Limited Summon.
-  ///
-  /// Eclipse of the Lost Souls:
-  /// x1 = 1.000 Gold
-  /// x5 = 5.000 Gold
-  ///
-  /// Event lain tetap menggunakan x1/x10.
   int getSummonGoldCost(LimitedEvent event, int quantity) {
+    // Eclipse of the Lost Souls: x1 dan x5.
     if (event.id == LimitedEventData.eclipseLostSoulsId) {
       if (quantity != 1 && quantity != 5) {
         throw ArgumentError(
@@ -58,6 +53,19 @@ class LimitedSummonService {
       }
 
       return LimitedEventData.eclipseLostSoulsTicketGoldCost * quantity;
+    }
+
+    // Eternal Dawn: x1 = 2.500 dan x5 = 10.000 Gold.
+    if (event.id == LimitedEventData.eternalDawnId) {
+      if (quantity == 1) {
+        return LimitedEventData.eternalDawnTicketGoldCost;
+      }
+
+      if (quantity == 5) {
+        return LimitedEventData.eternalDawnX5GoldCost;
+      }
+
+      throw ArgumentError('Eternal Dawn hanya menyediakan summon x1 atau x5.');
     }
 
     if (quantity != 1 && quantity != 10) {
@@ -73,19 +81,23 @@ class LimitedSummonService {
       return 2000 * quantity;
     }
 
-    // Event lain menggunakan harga berdasarkan ticketGoldCost.
     return event.ticketGoldCost * quantity;
   }
 
   /// Limited Summon.
   ///
-  /// Eclipse of the Lost Souls:
+  /// Eclipse:
   /// - x1 atau x5.
-  /// - Setiap summon memberi Essence random 1-50.
-  /// - Setiap summon punya peluang 0.1% mendapatkan 1 Eclipse Token.
-  /// - Tidak memberikan creature langsung.
+  /// - Essence random 1-50 per summon.
+  /// - Peluang token 0.5% per summon (mekanik lama dipertahankan).
   ///
-  /// Event lain tetap menghasilkan token random 1-10 per summon.
+  /// Eternal Dawn:
+  /// - x1 = 2.500 Gold.
+  /// - x5 = 10.000 Gold.
+  /// - Essence random 1-50 per summon.
+  /// - Peluang 0.3% untuk mendapatkan 1 Primordial Token per summon.
+  ///
+  /// Event lain tetap menggunakan mekanik token lama.
   LimitedSummonResult summon(
     Player player,
     LimitedEvent event, {
@@ -105,19 +117,27 @@ class LimitedSummonService {
     final tokenRewards = <int>[];
     var essenceGained = 0;
 
-    if (event.id == LimitedEventData.eclipseLostSoulsId) {
+    final isEclipse = event.id == LimitedEventData.eclipseLostSoulsId;
+    final isEternalDawn = event.id == LimitedEventData.eternalDawnId;
+
+    if (isEclipse || isEternalDawn) {
       for (var i = 0; i < quantity; i++) {
-        // Essence random 1-50 per summon.
+        // Essence random 1-50 untuk setiap summon.
         essenceGained += _random.nextInt(50) + 1;
 
-        // Peluang 0.5% per summon untuk memperoleh 1 token.
-        // 1 dari 200 kemungkinan.
-        final tokenDropped = _random.nextInt(200) == 0;
+        final bool tokenDropped;
+
+        if (isEternalDawn) {
+          // 3 dari 1.000 kemungkinan = 0.3%.
+          tokenDropped = _random.nextInt(1000) < 3;
+        } else {
+          // Pertahankan peluang Eclipse yang sudah berjalan.
+          tokenDropped = _random.nextInt(200) == 0;
+        }
 
         tokenRewards.add(tokenDropped ? 1 : 0);
       }
 
-      // Tambahkan Essence ke saldo player yang sudah dikurangi Gold.
       updatedPlayer = updatedPlayer.copyWith(
         essence: updatedPlayer.essence + essenceGained,
       );

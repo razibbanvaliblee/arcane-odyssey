@@ -1,3 +1,4 @@
+
 import '../models/item_model.dart';
 import '../models/rarity_model.dart';
 import '../models/creature_role.dart';
@@ -22,5 +23,28 @@ class EternalCreatureData {
     primaryRole: CreatureRole.dps,
   );
 
-  static const List<Creature> creatures = [azariel];
+  static const Creature sylvaria = Creature(
+    id: 'eternal_002',
+    name: 'Sylvaria',
+    description:
+        'The Goddess of Primordial Life. An eternal goddess of Nature '
+        'who embodies the origin of all living things. With the power '
+        'of primordial life, Sylvaria restores wounded allies, grants '
+        'the blessing of eternal regeneration, and protects her team '
+        'from the brink of death itself.',
+    rarity: Rarity.eternal,
+    element: 'Nature',
+    power: 25000,
+    imagePath: 'assets/images/creatures/sylvaria.png',
+    baseHp: 2200,
+    baseAtk: 500,
+    baseDef: 220,
+    baseSpd: 110,
+    primaryRole: CreatureRole.healer,
+  );
+
+  static const List<Creature> creatures = [
+    azariel,
+    sylvaria,
+  ];
 }

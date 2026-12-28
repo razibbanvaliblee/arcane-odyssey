@@ -1745,6 +1745,63 @@ class CreatureSkillData {
         cooldown: 4,
       ),
     ],
+    // ============================================================
+    // ETERNAL DAWN — SYLVARIA (ETERNAL)
+    // ============================================================
+
+    'eternal_002': [
+      // SKILL 1 — BLESSING OF ETERNAL BLOOM
+      BattleSkill(
+        id: 'sylvaria_blessing_of_eternal_bloom',
+        name: 'Blessing of Eternal Bloom',
+        description:
+            'Sylvaria memancarkan energi kehidupan primordial '
+            'yang memulihkan HP seluruh sekutu sebesar 2.0x ATK.',
+        type: SkillType.heal,
+        target: SkillTarget.allAllies,
+        powerMultiplier: 2.0,
+        cooldown: 2,
+      ),
+
+      // SKILL 2 — EMBRACE OF PRIMORDIAL LIFE
+      BattleSkill(
+        id: 'sylvaria_embrace_of_primordial_life',
+        name: 'Embrace of Primordial Life',
+        description:
+            'Sylvaria menyelimuti satu sekutu dengan energi kehidupan, '
+            'memulihkan HP sebesar 3.0x ATK dan memberikan Regeneration '
+            'sebesar 15% Max HP selama 3 giliran.',
+        type: SkillType.heal,
+        target: SkillTarget.singleAlly,
+        powerMultiplier: 3.0,
+        regenerationMaxHpRatio: 0.15,
+        regenerationDuration: 3,
+        cooldown: 3,
+      ),
+
+      // SKILL 3 — GENESIS OF THE ETERNAL GODDESS
+      BattleSkill(
+        id: 'sylvaria_genesis_of_the_eternal_goddess',
+        name: 'Genesis of the Eternal Goddess',
+        description:
+            'Sylvaria melepaskan kekuatan penciptaan primordial, '
+            'memulihkan 60% Max HP seluruh sekutu, meningkatkan DEF '
+            'seluruh sekutu sebesar 40% selama 3 giliran, dan '
+            'membangkitkan satu sekutu yang tumbang dengan 35% Max HP.',
+        type: SkillType.heal,
+        target: SkillTarget.allAllies,
+        healMaxHpRatio: 0.60,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.defense,
+            multiplier: 0.40,
+            duration: 3,
+          ),
+        ],
+        reviveHpRatio: 0.35,
+        cooldown: 4,
+      ),
+    ],
     'ben10_001': [
       BattleSkill(
         id: 'ben10_001_signature',
@@ -2114,108 +2171,102 @@ class CreatureSkillData {
       ),
     ],
     // ============================================================
-// ECLIPSE OF THE LOST SOULS
-// ============================================================
+    // ECLIPSE OF THE LOST SOULS
+    // ============================================================
 
-// KAELEN — THE ASHEN BELLKEEPER
-'eclipse_lost_souls_001': [
-  BattleSkill(
-    id: 'kaelen_signature',
-    name: 'Ashen Resonance',
-    description:
-        'Resonansi lonceng abu meningkatkan ATK dan DEF seluruh sekutu sebesar 25% selama 2 giliran.',
-    type: SkillType.buff,
-    target: SkillTarget.allAllies,
-    affectedStat: SkillStat.attack,
-    statMultiplier: 0.25,
-    effectDuration: 2,
-    additionalStatEffects: [
-      SkillStatEffect(
-        stat: SkillStat.defense,
-        multiplier: 0.25,
-        duration: 2,
+    // KAELEN — THE ASHEN BELLKEEPER
+    'eclipse_lost_souls_001': [
+      BattleSkill(
+        id: 'kaelen_signature',
+        name: 'Ashen Resonance',
+        description: 'Resonansi lonceng abu meningkatkan ATK dan DEF seluruh sekutu sebesar 25% selama 2 giliran.',
+        type: SkillType.buff,
+        target: SkillTarget.allAllies,
+        affectedStat: SkillStat.attack,
+        statMultiplier: 0.25,
+        effectDuration: 2,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.defense,
+            multiplier: 0.25,
+            duration: 2,
+          ),
+        ],
+        cooldown: 2,
+        essenceCost: 0,
+      ),
+      BattleSkill(
+        id: 'kaelen_ultimate',
+        name: 'Bell of the Departed',
+        description: 'Lonceng para arwah memberikan Shield sebesar 30% Max HP kepada seluruh sekutu dan meningkatkan ATK mereka sebesar 30% selama 2 giliran.',
+        type: SkillType.buff,
+        target: SkillTarget.allAllies,
+        affectedStat: SkillStat.attack,
+        statMultiplier: 0.30,
+        effectDuration: 2,
+        shieldMaxHpRatio: 0.30,
+        shieldDuration: 2,
+        cooldown: 4,
+        essenceCost: 125,
       ),
     ],
-    cooldown: 2,
-    essenceCost: 0,
-  ),
-  BattleSkill(
-    id: 'kaelen_ultimate',
-    name: 'Bell of the Departed',
-    description:
-        'Lonceng para arwah memberikan Shield sebesar 30% Max HP kepada seluruh sekutu dan meningkatkan ATK mereka sebesar 30% selama 2 giliran.',
-    type: SkillType.buff,
-    target: SkillTarget.allAllies,
-    affectedStat: SkillStat.attack,
-    statMultiplier: 0.30,
-    effectDuration: 2,
-    shieldMaxHpRatio: 0.30,
-    shieldDuration: 2,
-    cooldown: 4,
-    essenceCost: 125,
-  ),
-],
 
-// NERISSA — THE TIDEBOUND ORACLE
-'eclipse_lost_souls_002': [
-  BattleSkill(
-    id: 'nerissa_signature',
-    name: 'Tidal Grace',
-    description:
-        'Anugerah pasang surut memulihkan HP seluruh sekutu sebesar 1.5x ATK Nerissa.',
-    type: SkillType.heal,
-    target: SkillTarget.allAllies,
-    powerMultiplier: 1.5,
-    cooldown: 2,
-    essenceCost: 0,
-  ),
-  BattleSkill(
-    id: 'nerissa_ultimate',
-    name: 'Oracle of the Eternal Tide',
-    description:
-        'Ramalan pasang surut abadi memulihkan 50% Max HP seluruh sekutu dan meningkatkan DEF mereka sebesar 40% selama 2 giliran.',
-    type: SkillType.heal,
-    target: SkillTarget.allAllies,
-    healMaxHpRatio: 0.50,
-    additionalStatEffects: [
-      SkillStatEffect(
-        stat: SkillStat.defense,
-        multiplier: 0.40,
-        duration: 2,
+    // NERISSA — THE TIDEBOUND ORACLE
+    'eclipse_lost_souls_002': [
+      BattleSkill(
+        id: 'nerissa_signature',
+        name: 'Tidal Grace',
+        description: 'Anugerah pasang surut memulihkan HP seluruh sekutu sebesar 1.5x ATK Nerissa.',
+        type: SkillType.heal,
+        target: SkillTarget.allAllies,
+        powerMultiplier: 1.5,
+        cooldown: 2,
+        essenceCost: 0,
+      ),
+      BattleSkill(
+        id: 'nerissa_ultimate',
+        name: 'Oracle of the Eternal Tide',
+        description: 'Ramalan pasang surut abadi memulihkan 50% Max HP seluruh sekutu dan meningkatkan DEF mereka sebesar 40% selama 2 giliran.',
+        type: SkillType.heal,
+        target: SkillTarget.allAllies,
+        healMaxHpRatio: 0.50,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.defense,
+            multiplier: 0.40,
+            duration: 2,
+          ),
+        ],
+        cooldown: 4,
+        essenceCost: 125,
       ),
     ],
-    cooldown: 4,
-    essenceCost: 125,
-  ),
-],
 
-// ORVATH — THE LAST FERRYMAN KING
-'eclipse_lost_souls_003': [
-  BattleSkill(
-    id: 'orvath_signature',
-    name: 'Ferryman’s Judgment',
-    description:
-        'Penghakiman sang ferryman menyerang seluruh musuh dengan damage 1.8x ATK dan mengabaikan 10% DEF mereka.',
-    type: SkillType.damage,
-    target: SkillTarget.allEnemies,
-    powerMultiplier: 1.8,
-    defenseIgnoreRatio: 0.10,
-    cooldown: 2,
-    essenceCost: 0,
-  ),
-  BattleSkill(
-    id: 'orvath_ultimate',
-    name: 'The Final Crossing',
-    description:
-        'Penyeberangan terakhir menyerang seluruh musuh dengan damage 3.8x ATK dan mengabaikan 25% DEF mereka.',
-    type: SkillType.damage,
-    target: SkillTarget.allEnemies,
-    powerMultiplier: 3.8,
-    defenseIgnoreRatio: 0.25,
-    cooldown: 4,
-    essenceCost: 125,
-  ),
-],
+    // ORVATH — THE LAST FERRYMAN KING
+    'eclipse_lost_souls_003': [
+      BattleSkill(
+        id: 'orvath_signature',
+        name: 'Ferryman’s Judgment',
+        description: 'Penghakiman sang ferryman menyerang seluruh musuh dengan damage 1.8x ATK dan mengabaikan 10% DEF mereka.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 1.8,
+        defenseIgnoreRatio: 0.10,
+        cooldown: 2,
+        essenceCost: 0,
+      ),
+      BattleSkill(
+        id: 'orvath_ultimate',
+        name: 'The Final Crossing',
+        description: 'Penyeberangan terakhir menyerang seluruh musuh dengan damage 3.8x ATK dan mengabaikan 25% DEF mereka.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 3.8,
+        defenseIgnoreRatio: 0.25,
+        cooldown: 4,
+        essenceCost: 125,
+      ),
+    ],
   };
 
   static List<BattleSkill> getSkillsForCreature(String creatureId) {

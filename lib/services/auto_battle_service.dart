@@ -2,6 +2,7 @@ import '../data/creature_skill_data.dart';
 import '../models/battle_creature.dart';
 import '../models/battle_model.dart';
 import '../models/battle_skill.dart';
+import '../models/battle_status_effect.dart';
 import 'battle_service.dart';
 
 enum AutoBattleActionType { attack, skill, defend }
@@ -37,11 +38,18 @@ class AutoBattleService {
 
     if (actor == null || !actor.isAlive) return null;
 
-    final isPlayer = battle.playerTeam.any((c) => c.id == actorId);
+    final isPlayer = battle.playerTeam.any(
+      (creature) => creature.id == actorId,
+    );
+
     if (!isPlayer) return null;
 
     final enemies = battle.livingEnemyTeam;
     final allies = battle.livingPlayerTeam;
+
+    final knockedOutAllies = battle.playerTeam
+        .where((creature) => !creature.isAlive)
+        .toList();
 
     if (enemies.isEmpty || allies.isEmpty) return null;
 
@@ -56,6 +64,7 @@ class AutoBattleService {
       actor: actor,
       availableEssence: availableEssence,
       allies: allies,
+      knockedOutAllies: knockedOutAllies,
       enemies: enemies,
       attackScore: attackDecision.score,
     );
@@ -118,6 +127,7 @@ class AutoBattleService {
     required BattleCreature actor,
     required int availableEssence,
     required List<BattleCreature> allies,
+    required List<BattleCreature> knockedOutAllies,
     required List<BattleCreature> enemies,
     required double attackScore,
   }) {
@@ -126,14 +136,15 @@ class AutoBattleService {
     AutoBattleDecision? bestDecision;
 
     for (final skill in skills) {
-      final targets = _getCandidates(
+      final candidates = _getCandidates(
         actor: actor,
         skill: skill,
         allies: allies,
+        knockedOutAllies: knockedOutAllies,
         enemies: enemies,
       );
 
-      for (final target in targets) {
+      for (final target in candidates) {
         final targetId = _validationTargetId(
           actor: actor,
           skill: skill,
@@ -155,6 +166,7 @@ class AutoBattleService {
           skill: skill,
           selectedTarget: target,
           allies: allies,
+          knockedOutAllies: knockedOutAllies,
           enemies: enemies,
         );
 
@@ -172,9 +184,11 @@ class AutoBattleService {
           skill: skill,
           target: target,
           allies: allies,
+          knockedOutAllies: knockedOutAllies,
           enemies: enemies,
         );
 
+        // Skill harus memiliki nilai lebih tinggi daripada serangan biasa.
         if (score <= attackScore * 1.05) continue;
 
         if (bestDecision == null || score > bestDecision.score) {
@@ -196,6 +210,7 @@ class AutoBattleService {
     required BattleCreature actor,
     required BattleSkill skill,
     required List<BattleCreature> allies,
+    required List<BattleCreature> knockedOutAllies,
     required List<BattleCreature> enemies,
   }) {
     switch (skill.target) {
@@ -203,10 +218,16 @@ class AutoBattleService {
         return enemies;
 
       case SkillTarget.singleAlly:
+        // Prioritaskan sekutu KO untuk skill yang memiliki Revive.
+        if (skill.reviveHpRatio > 0 && knockedOutAllies.isNotEmpty) {
+          return knockedOutAllies;
+        }
+
         return allies.where((ally) {
           if (skill.type == SkillType.heal) {
             return ally.currentHp < ally.maxHp;
           }
+
           return true;
         }).toList();
 
@@ -241,6 +262,7 @@ class AutoBattleService {
     required BattleSkill skill,
     required BattleCreature selectedTarget,
     required List<BattleCreature> allies,
+    required List<BattleCreature> knockedOutAllies,
     required List<BattleCreature> enemies,
   }) {
     switch (skill.target) {
@@ -255,6 +277,11 @@ class AutoBattleService {
         return enemies;
 
       case SkillTarget.allAllies:
+        if (skill.reviveHpRatio > 0 && knockedOutAllies.isNotEmpty) {
+          // Ultimate hanya menghidupkan satu sekutu KO.
+          return [...allies, knockedOutAllies.first];
+        }
+
         return allies;
     }
   }
@@ -265,38 +292,51 @@ class AutoBattleService {
     required BattleSkill skill,
     required BattleCreature target,
     required List<BattleCreature> allies,
+    required List<BattleCreature> knockedOutAllies,
     required List<BattleCreature> enemies,
   }) {
+    final affectedTargets = _affectedTargets(
+      actor: actor,
+      skill: skill,
+      selectedTarget: target,
+      allies: allies,
+      knockedOutAllies: knockedOutAllies,
+      enemies: enemies,
+    );
+
+    final additionalEffectScore = _additionalStatEffectScore(
+      battle: battle,
+      actor: actor,
+      skill: skill,
+      targets: affectedTargets,
+    );
+
     switch (skill.type) {
       case SkillType.damage:
         return _damageScore(
-          battle: battle,
-          actor: actor,
-          skill: skill,
-          target: target,
-          enemies: enemies,
-        );
+              battle: battle,
+              actor: actor,
+              skill: skill,
+              target: target,
+              enemies: enemies,
+            ) +
+            additionalEffectScore;
 
       case SkillType.heal:
         return _healScore(
-          actor: actor,
-          skill: skill,
-          target: target,
-          allies: allies,
-        );
+              battle: battle,
+              actor: actor,
+              skill: skill,
+              target: target,
+              allies: allies,
+              knockedOutAllies: knockedOutAllies,
+            ) +
+            additionalEffectScore;
 
       case SkillType.buff:
       case SkillType.debuff:
-        return _effectScore(
-          skill: skill,
-          targets: _affectedTargets(
-            actor: actor,
-            skill: skill,
-            selectedTarget: target,
-            allies: allies,
-            enemies: enemies,
-          ),
-        );
+        return _effectScore(skill: skill, targets: affectedTargets) +
+            additionalEffectScore;
     }
   }
 
@@ -338,49 +378,118 @@ class AutoBattleService {
     return totalScore;
   }
 
+  /// Menghitung nilai healing, Revive, dan Regeneration.
   static double _healScore({
+    required BattleModel battle,
     required BattleCreature actor,
     required BattleSkill skill,
     required BattleCreature target,
     required List<BattleCreature> allies,
+    required List<BattleCreature> knockedOutAllies,
   }) {
-    final targets = skill.target == SkillTarget.allAllies ? allies : [target];
+    final targets = skill.target == SkillTarget.allAllies
+        ? [
+            ...allies,
+            if (skill.reviveHpRatio > 0 && knockedOutAllies.isNotEmpty)
+              knockedOutAllies.first,
+          ]
+        : [target];
 
-    final healAmount = (actor.attack * skill.powerMultiplier).round();
+    final effectiveAttack = BattleService.getEffectiveAttack(
+      battle: battle,
+      creature: actor,
+    );
 
     var totalScore = 0.0;
 
     for (final ally in targets) {
-      final missingHp = ally.maxHp - ally.currentHp;
+      final wasKnockedOut = !ally.isAlive;
+
+      if (wasKnockedOut && skill.reviveHpRatio <= 0) {
+        continue;
+      }
+
+      // Perkirakan HP setelah Revive.
+      final currentHp = wasKnockedOut
+          ? (ally.maxHp * skill.reviveHpRatio)
+                .round()
+                .clamp(1, ally.maxHp)
+                .toInt()
+          : ally.currentHp;
+
+      // Revive mendapat prioritas tambahan karena
+      // mengembalikan creature yang KO ke dalam pertempuran.
+      if (wasKnockedOut) {
+        totalScore += currentHp * 1.5;
+      }
+
+      final missingHp = ally.maxHp - currentHp;
 
       if (missingHp <= 0) continue;
 
       final missingRatio = missingHp / ally.maxHp;
 
-      if (missingRatio < _minimumHealRatio) continue;
+      // Healing berdasarkan persentase Max HP atau multiplier ATK.
+      final healAmount = skill.healMaxHpRatio > 0
+          ? (ally.maxHp * skill.healMaxHpRatio).round()
+          : (effectiveAttack * skill.powerMultiplier).round();
 
-      final actualHeal = missingHp.clamp(0, healAmount);
+      final actualHeal = missingRatio >= _minimumHealRatio
+          ? missingHp.clamp(0, healAmount).toInt()
+          : 0;
 
       totalScore += actualHeal * (1.0 + missingRatio);
+
+      // Hitung potensi healing dari Regeneration.
+      final remainingMissingHp = missingHp - actualHeal;
+
+      if (skill.regenerationMaxHpRatio > 0 &&
+          skill.regenerationDuration > 0 &&
+          remainingMissingHp > 0) {
+        final alreadyRegenerating = battle.statusEffects.any(
+          (effect) =>
+              effect.targetCreatureId == ally.id &&
+              effect.sourceCreatureId == actor.id &&
+              effect.effectType == BattleEffectType.regeneration &&
+              effect.skillName == skill.name &&
+              effect.remainingTurns > 0,
+        );
+
+        if (!alreadyRegenerating) {
+          final totalRegeneration =
+              (ally.maxHp *
+                      skill.regenerationMaxHpRatio *
+                      skill.regenerationDuration)
+                  .round();
+
+          final actualRegeneration = remainingMissingHp
+              .clamp(0, totalRegeneration)
+              .toInt();
+
+          totalScore += actualRegeneration * (1.0 + missingRatio) * 0.75;
+        }
+      }
     }
 
     return totalScore;
   }
 
+  /// Menghitung nilai buff atau debuff legacy.
   static double _effectScore({
     required BattleSkill skill,
     required List<BattleCreature> targets,
   }) {
+    final affectedStat = skill.affectedStat;
     final multiplier = skill.statMultiplier.abs();
 
-    if (multiplier <= 0) return 0;
+    if (affectedStat == null || multiplier <= 0) {
+      return 0;
+    }
 
     var totalScore = 0.0;
 
     for (final target in targets) {
-      final statValue = skill.affectedStat == SkillStat.attack
-          ? target.attack
-          : target.defense;
+      final statValue = _getStatValue(target, affectedStat);
 
       totalScore += statValue * multiplier;
     }
@@ -388,6 +497,85 @@ class AutoBattleService {
     return totalScore;
   }
 
+  /// Menghitung nilai stat effect tambahan dan self stat effect.
+  static double _additionalStatEffectScore({
+    required BattleModel battle,
+    required BattleCreature actor,
+    required BattleSkill skill,
+    required List<BattleCreature> targets,
+  }) {
+    var totalScore = 0.0;
+
+    // Stat effect tambahan pada target.
+    for (final statEffect in skill.additionalStatEffects) {
+      for (final target in targets) {
+        if (_hasActiveStatEffect(
+          battle: battle,
+          target: target,
+          stat: statEffect.stat,
+          multiplier: statEffect.multiplier,
+        )) {
+          continue;
+        }
+
+        final statValue = _getStatValue(target, statEffect.stat);
+
+        totalScore += statValue * statEffect.multiplier.abs();
+      }
+    }
+
+    // Stat effect tambahan pada diri sendiri.
+    for (final statEffect in skill.selfStatEffects) {
+      if (_hasActiveStatEffect(
+        battle: battle,
+        target: actor,
+        stat: statEffect.stat,
+        multiplier: statEffect.multiplier,
+      )) {
+        continue;
+      }
+
+      final statValue = _getStatValue(actor, statEffect.stat);
+
+      totalScore += statValue * statEffect.multiplier.abs();
+    }
+
+    return totalScore;
+  }
+
+  /// Memeriksa apakah target sudah mempunyai stat effect sejenis.
+  static bool _hasActiveStatEffect({
+    required BattleModel battle,
+    required BattleCreature target,
+    required SkillStat stat,
+    required double multiplier,
+  }) {
+    final expectedType = multiplier < 0 ? SkillType.debuff : SkillType.buff;
+
+    return battle.statusEffects.any(
+      (effect) =>
+          effect.targetCreatureId == target.id &&
+          effect.effectType == BattleEffectType.statModifier &&
+          effect.type == expectedType &&
+          effect.affectedStat == stat &&
+          effect.remainingTurns > 0,
+    );
+  }
+
+  static int _getStatValue(BattleCreature creature, SkillStat stat) {
+    switch (stat) {
+      case SkillStat.attack:
+        return creature.attack;
+
+      case SkillStat.defense:
+        return creature.defense;
+
+      case SkillStat.speed:
+        return creature.speed;
+    }
+  }
+
+  /// Memeriksa apakah efek buff/debuff sudah aktif pada seluruh target.
   static bool _hasRedundantEffect({
     required BattleModel battle,
     required BattleSkill skill,
@@ -399,11 +587,16 @@ class AutoBattleService {
 
     if (targets.isEmpty) return true;
 
+    final affectedStat = skill.affectedStat;
+
+    if (affectedStat == null) return false;
+
     return targets.every((target) {
       return battle.statusEffects.any((effect) {
         return effect.targetCreatureId == target.id &&
+            effect.effectType == BattleEffectType.statModifier &&
             effect.type == skill.type &&
-            effect.affectedStat == skill.affectedStat &&
+            effect.affectedStat == affectedStat &&
             effect.remainingTurns > 0;
       });
     });

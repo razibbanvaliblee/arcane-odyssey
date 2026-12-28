@@ -178,13 +178,39 @@ class _BattleScreenState extends State<BattleScreen> {
   bool _isSkillTargetable(BattleCreature creature, bool isEnemy) {
     final skill = _pendingSkill;
 
-    if (skill == null || !creature.isAlive) return false;
+    if (skill == null) return false;
+
+    final isSingleAllyRevive =
+        skill.target == SkillTarget.singleAlly && skill.reviveHpRatio > 0;
+
+    // Skill Revive singleAlly hanya dapat memilih sekutu satu tim.
+    if (isSingleAllyRevive && !isEnemy) {
+      final knockedOutAllies = _battle.playerTeam
+          .where((ally) => !ally.isAlive)
+          .toList();
+
+      // Jika terdapat sekutu KO, hanya kartu mereka yang dapat dipilih.
+      if (knockedOutAllies.isNotEmpty) {
+        return !creature.isAlive;
+      }
+
+      // Jika tidak ada sekutu KO, skill masih dapat digunakan
+      // untuk menyembuhkan sekutu yang masih hidup.
+      return creature.isAlive;
+    }
+
+    // Skill biasa tidak dapat menargetkan creature yang KO.
+    if (!creature.isAlive) {
+      return false;
+    }
 
     switch (skill.target) {
       case SkillTarget.singleEnemy:
         return isEnemy;
+
       case SkillTarget.singleAlly:
         return !isEnemy;
+
       default:
         return false;
     }
@@ -848,6 +874,16 @@ class _BattleScreenState extends State<BattleScreen> {
         return _battle.livingEnemyTeam.firstOrNull?.id;
 
       case SkillTarget.singleAlly:
+        if (skill.reviveHpRatio > 0) {
+          final knockedOutAlly = _battle.playerTeam
+              .where((creature) => !creature.isAlive)
+              .firstOrNull;
+
+          if (knockedOutAlly != null) {
+            return knockedOutAlly.id;
+          }
+        }
+
         return _battle.livingPlayerTeam.firstOrNull?.id;
 
       case SkillTarget.allEnemies:
@@ -968,15 +1004,15 @@ class _BattleScreenState extends State<BattleScreen> {
     required BuildContext sheetContext,
   }) {
     final isUltimate = skill.essenceCost > 0;
-    final isAzariel = actor.id == 'eternal_001';
+    final usesIndividualSkillCooldown = actor.id.startsWith('eternal_');
 
-    final cooldown = isAzariel
+    final cooldown = usesIndividualSkillCooldown
         ? (actor.skillCooldowns[skill.id] ?? 0)
         : isUltimate
         ? actor.ultimateCooldown
         : actor.signatureCooldown;
 
-    final skillTypeLabel = isAzariel
+    final skillTypeLabel = usesIndividualSkillCooldown
         ? 'SPECIAL SKILL'
         : isUltimate
         ? 'ULTIMATE'

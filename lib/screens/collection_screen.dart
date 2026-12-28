@@ -13,6 +13,7 @@ import '../data/eternal_creature_data.dart';
 import '../widgets/azariel_animated_artwork.dart';
 import '../data/abyssal_exchange_data.dart';
 import '../widgets/eclipse_animated_artwork.dart';
+import '../widgets/sylvaria_animated_artwork.dart';
 
 class CollectionScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -31,14 +32,24 @@ class _CollectionScreenState extends State<CollectionScreen> {
   static const Color _accent = Color(0xFFFFD166);
   static const Color _purple = Color(0xFFB388FF);
 
-  List<Creature> get _allCreatures => [
-    ...ItemData.creatures,
-    ...LimitedCreatureData.creatures.map((item) => item.creature),
-    ...LimitedEventData.allEventCreatures,
-    ...NexusExchangeData.rewards.map((item) => item.creature),
-    ...EternalCreatureData.creatures,
-    ...AbyssalExchangeData.rewards.map((item) => item.creature),
-  ];
+  List<Creature> get _allCreatures {
+    final creatures = [
+      ...ItemData.creatures,
+      ...LimitedCreatureData.creatures.map((item) => item.creature),
+      ...LimitedEventData.allEventCreatures,
+      ...NexusExchangeData.rewards.map((item) => item.creature),
+      ...EternalCreatureData.creatures,
+      ...AbyssalExchangeData.rewards.map((item) => item.creature),
+    ];
+
+    final uniqueCreatures = <String, Creature>{};
+
+    for (final creature in creatures) {
+      uniqueCreatures.putIfAbsent(creature.id, () => creature);
+    }
+
+    return uniqueCreatures.values.toList();
+  }
 
   bool _isLimited(String creatureId) {
     return LimitedCreatureData.creatures.any(
@@ -611,6 +622,11 @@ class _CollectionScreenState extends State<CollectionScreen> {
                       borderRadius: BorderRadius.circular(14),
                       child: creature.id == 'eternal_001'
                           ? AzarielAnimatedArtwork(
+                              imagePath: creature.imagePath,
+                              fit: BoxFit.cover,
+                            )
+                          : creature.id == 'eternal_002'
+                          ? SylvariaAnimatedArtwork(
                               imagePath: creature.imagePath,
                               fit: BoxFit.cover,
                             )

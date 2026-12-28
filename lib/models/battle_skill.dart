@@ -43,22 +43,54 @@ class BattleSkill {
   final int removeDebuffCount;
 
   final double healMaxHpRatio;
-  // Healing seluruh sekutu setelah skill damage digunakan.
   final double alliesHealMultiplier;
 
   final double damageReductionRatio;
   final int damageReductionDuration;
 
-  // Shield berdasarkan persentase Max HP target.
   final double shieldMaxHpRatio;
   final int shieldDuration;
 
-  // Taunt: memaksa AI musuh normal memprioritaskan target.
   final bool applyTaunt;
   final int tauntDuration;
 
   final List<SkillStatEffect> selfStatEffects;
   final List<SkillStatEffect> additionalStatEffects;
+
+  // Stun: target melewati giliran.
+  final bool applyStun;
+  final int stunDuration;
+
+  // Poison dan Burn: damage berkala berdasarkan Attack pengguna skill.
+  final double poisonDamageMultiplier;
+  final int poisonDuration;
+
+  final double burnDamageMultiplier;
+  final int burnDuration;
+
+  // Critical Rate: bonus peluang critical dalam bentuk desimal.
+  // Contoh 0.15 = +15%.
+  final double criticalRateBonus;
+  final int criticalRateDuration;
+
+  // Critical Damage: bonus damage critical dalam bentuk desimal.
+  // Contoh 0.50 = +50%.
+  final double criticalDamageBonus;
+  final int criticalDamageDuration;
+
+  // Dispel: menghapus buff dari target.
+  final bool dispel;
+
+  // Cleanse: menghapus debuff dari target.
+  final bool cleanse;
+  final int cleanseCount;
+
+  // Regeneration: pemulihan Max HP berkala.
+  final double regenerationMaxHpRatio;
+  final int regenerationDuration;
+
+  // Revive: menghidupkan ally KO dengan persentase Max HP.
+  final double reviveHpRatio;
 
   final int cooldown;
   final int essenceCost;
@@ -91,6 +123,22 @@ class BattleSkill {
     this.tauntDuration = 2,
     this.selfStatEffects = const [],
     this.additionalStatEffects = const [],
+    this.applyStun = false,
+    this.stunDuration = 1,
+    this.poisonDamageMultiplier = 0.0,
+    this.poisonDuration = 0,
+    this.burnDamageMultiplier = 0.0,
+    this.burnDuration = 0,
+    this.criticalRateBonus = 0.0,
+    this.criticalRateDuration = 2,
+    this.criticalDamageBonus = 0.0,
+    this.criticalDamageDuration = 2,
+    this.dispel = false,
+    this.cleanse = false,
+    this.cleanseCount = 1,
+    this.regenerationMaxHpRatio = 0.0,
+    this.regenerationDuration = 0,
+    this.reviveHpRatio = 0.0,
     this.cooldown = 0,
     this.essenceCost = 0,
   });

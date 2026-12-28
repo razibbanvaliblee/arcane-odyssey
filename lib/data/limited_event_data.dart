@@ -652,29 +652,31 @@ class LimitedEventData {
 
   static const String eternalDawnId = 'eternal_dawn_01';
 
-  // 25 December 2026, 19:07:42 WIB (12:07:42 UTC).
-  // Event berlangsung tepat 72 jam.
+  // Event Eternal Dawn dimulai 28 Desember 2026 pukul 18:00 WIB.
+  // Waktu UTC: 28 Desember 2026 pukul 11:00.
   static final DateTime eternalDawnStartAt = DateTime.utc(
     2026,
     12,
-    25,
-    12,
-    7,
-    42,
+    28,
+    11,
+    0,
+    0,
   );
 
-  static const int eternalDawnTicketGoldCost = 1000;
-  static const int azarielTokenCost = 15000;
+  static const int eternalDawnTicketGoldCost = 2500;
+  static const int eternalDawnX5GoldCost = 10000;
+  static const int sylvariaTokenCost = 10;
 
   // ------------------------------------------------------------
-  // AZARIEL - ETERNAL
+  // SYLVARIA - ETERNAL
   // ------------------------------------------------------------
 
   static const List<Creature> eternalDawnCreatures = [
-    EternalCreatureData.azariel,
+    EternalCreatureData.sylvaria,
   ];
 
-  // Summon Eternal Dawn hanya menghasilkan Primordial Essence.
+  // Summon Eternal Dawn hanya menghasilkan Primordial Essence
+  // dan memiliki peluang 0.3% untuk mendapatkan 1 Primordial Token.
   static const Map<Rarity, int> eternalDawnRarityWeights = {};
 
   // ------------------------------------------------------------
@@ -688,18 +690,19 @@ class LimitedEventData {
       id: eternalDawnId,
       name: 'Eternal Dawn: The First Light',
       description:
-          'Witness the awakening of the first light and summon '
-          'the primordial power of Azariel, The Eternal Dawn.',
+          'Witness the awakening of Sylvaria, the Goddess of '
+          'Primordial Life. Gather Primordial Tokens and recruit '
+          'the Eternal Goddess.',
       startAt: utcStart,
       endAt: utcStart.add(const Duration(hours: 72)),
       ticketGoldCost: eternalDawnTicketGoldCost,
       creatures: eternalDawnCreatures,
       rarityWeights: eternalDawnRarityWeights,
-      featuredCreatureId: EternalCreatureData.azariel.id,
+      featuredCreatureId: EternalCreatureData.sylvaria.id,
       exchangeRewards: const [
         LimitedEventExchangeReward(
-          creatureId: 'eternal_001',
-          tokenCost: azarielTokenCost,
+          creatureId: 'eternal_002',
+          tokenCost: sylvariaTokenCost,
         ),
       ],
     );
@@ -1206,6 +1209,7 @@ class LimitedEventData {
     ...scpFoundationCreatures,
     ...eldenRingCreatures,
     ...soloLevelingCreatures,
+    ...eternalDawnCreatures,
     ...ben10Creatures,
     ...leviathansDominionCreatures,
     ...eclipseLostSoulsCreatures,

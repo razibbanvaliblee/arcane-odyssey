@@ -307,7 +307,7 @@ class BattleService {
       }
     } else {
       // Azariel menggunakan cooldown individual untuk setiap skill.
-      if (attacker.id == 'eternal_001') {
+      if (attacker.id.startsWith('eternal_')) {
         if ((attacker.skillCooldowns[skill.id] ?? 0) > 0) {
           return false;
         }
@@ -417,7 +417,51 @@ class BattleService {
     if (skill.alliesHealMultiplier > 0 && skill.type != SkillType.damage) {
       return false;
     }
+    // Validasi Stun.
+    if (skill.applyStun && skill.stunDuration <= 0) {
+      return false;
+    }
 
+    // Validasi Poison dan Burn.
+    if (skill.poisonDamageMultiplier < 0 || skill.burnDamageMultiplier < 0) {
+      return false;
+    }
+
+    if (skill.poisonDamageMultiplier > 0 && skill.poisonDuration <= 0) {
+      return false;
+    }
+
+    if (skill.burnDamageMultiplier > 0 && skill.burnDuration <= 0) {
+      return false;
+    }
+
+    // Validasi Critical.
+    if (skill.criticalRateBonus < 0 ||
+        skill.criticalRateBonus > 1 ||
+        skill.criticalDamageBonus < 0 ||
+        skill.criticalRateDuration <= 0 ||
+        skill.criticalDamageDuration <= 0) {
+      return false;
+    }
+
+    // Validasi Regeneration dan Revive.
+    if (skill.regenerationMaxHpRatio < 0 ||
+        skill.regenerationMaxHpRatio > 1 ||
+        skill.reviveHpRatio < 0 ||
+        skill.reviveHpRatio > 1) {
+      return false;
+    }
+
+    if (skill.regenerationMaxHpRatio > 0 && skill.regenerationDuration <= 0) {
+      return false;
+    }
+
+    if (skill.reviveHpRatio > 0 &&
+        skill.target != SkillTarget.singleAlly &&
+        skill.target != SkillTarget.allAllies &&
+        skill.target != SkillTarget.self) {
+      return false;
+    }
     // Skill harus mempunyai target yang valid.
     final targets = _getSkillTargets(
       battle: battle,
@@ -427,6 +471,32 @@ class BattleService {
     );
 
     if (targets.isEmpty) return false;
+
+    final isAllyTarget =
+        skill.target == SkillTarget.self ||
+        skill.target == SkillTarget.singleAlly ||
+        skill.target == SkillTarget.allAllies;
+
+    // Validasi target Revive.
+    // Skill allAllies memilih satu sekutu KO secara otomatis.
+    if (skill.reviveHpRatio > 0 && skill.target == SkillTarget.singleAlly) {
+      final team = _isPlayerCreature(battle, attackerId)
+          ? battle.playerTeam
+          : battle.enemyTeam;
+
+      final hasKnockedOutAlly = team.any((creature) => !creature.isAlive);
+
+      final reviveTarget = _findCreature(battle, targetId);
+
+      if (reviveTarget == null || !_isSameTeam(battle, attackerId, targetId)) {
+        return false;
+      }
+
+      // Jika ada sekutu KO, pemain harus memilih sekutu tersebut.
+      if (hasKnockedOutAlly && reviveTarget.isAlive) {
+        return false;
+      }
+    }
 
     // Menentukan sisi target berdasarkan SkillTarget.
     switch (skill.target) {
@@ -439,13 +509,15 @@ class BattleService {
       case SkillTarget.self:
       case SkillTarget.singleAlly:
       case SkillTarget.allAllies:
-        return targets.every(
-          (target) => _isSameTeam(battle, attackerId, target.id),
-        );
+        return isAllyTarget &&
+            targets.every(
+              (target) => _isSameTeam(battle, attackerId, target.id),
+            );
     }
   }
 
   /// Menentukan target berdasarkan jenis skill.
+  /// Skill Revive dapat memilih sekutu yang sedang KO.
   static List<BattleCreature> _getSkillTargets({
     required BattleModel battle,
     required String attackerId,
@@ -456,15 +528,13 @@ class BattleService {
 
     if (attacker == null || !attacker.isAlive) return [];
 
-    final sameTeam = _isPlayerCreature(battle, attackerId);
+    final isPlayer = _isPlayerCreature(battle, attackerId);
 
-    final List<BattleCreature> allies = sameTeam
-        ? battle.livingPlayerTeam
-        : battle.livingEnemyTeam;
+    final team = isPlayer ? battle.playerTeam : battle.enemyTeam;
 
-    final List<BattleCreature> enemies = sameTeam
-        ? battle.livingEnemyTeam
-        : battle.livingPlayerTeam;
+    final allies = isPlayer ? battle.livingPlayerTeam : battle.livingEnemyTeam;
+
+    final enemies = isPlayer ? battle.livingEnemyTeam : battle.livingPlayerTeam;
 
     switch (skill.target) {
       case SkillTarget.singleEnemy:
@@ -477,7 +547,15 @@ class BattleService {
         return [attacker];
 
       case SkillTarget.singleAlly:
-        return allies.where((c) => c.id == targetId).toList();
+        return team.where((creature) {
+          if (creature.id != targetId) return false;
+
+          if (skill.reviveHpRatio > 0 && !creature.isAlive) {
+            return true;
+          }
+
+          return creature.isAlive;
+        }).toList();
 
       case SkillTarget.allAllies:
         return allies;
@@ -507,8 +585,62 @@ class BattleService {
       return battle;
     }
 
+    var updatedBattle = battle;
+    final logs = <String>[];
+
+    // REVIVE SEBELUM MEMPROSES EFEK SKILL.
+    // Skill allAllies otomatis menghidupkan satu sekutu KO pertama.
+    if (skill.reviveHpRatio > 0) {
+      final isPlayerAttacker = _isPlayerCreature(updatedBattle, attackerId);
+
+      final allies = isPlayerAttacker
+          ? updatedBattle.playerTeam
+          : updatedBattle.enemyTeam;
+
+      BattleCreature? reviveTarget;
+
+      if (skill.target == SkillTarget.singleAlly) {
+        final selectedTarget = _findCreature(updatedBattle, targetId);
+
+        if (selectedTarget != null &&
+            !selectedTarget.isAlive &&
+            _isSameTeam(updatedBattle, attackerId, targetId)) {
+          reviveTarget = selectedTarget;
+        }
+      } else if (skill.target == SkillTarget.allAllies) {
+        for (final ally in allies) {
+          if (!ally.isAlive) {
+            reviveTarget = ally;
+            break;
+          }
+        }
+      }
+
+      if (reviveTarget != null) {
+        final revivedHp = (reviveTarget.maxHp * skill.reviveHpRatio)
+            .round()
+            .clamp(1, reviveTarget.maxHp);
+
+        final revivedCreature = reviveTarget.copyWith(
+          currentHp: revivedHp,
+          isDefending: false,
+          clearShield: true,
+        );
+
+        updatedBattle = _replaceCreature(updatedBattle, revivedCreature);
+
+        logs.add(
+          '${reviveTarget.name} dihidupkan kembali oleh '
+          '${skill.name} dengan $revivedHp HP!',
+        );
+      }
+    }
+
+    // Target diperbarui setelah proses Revive.
+    // Creature yang baru dihidupkan sekarang ikut menerima
+    // efek skill allAllies.
     final targets = _getSkillTargets(
-      battle: battle,
+      battle: updatedBattle,
       attackerId: attackerId,
       targetId: targetId,
       skill: skill,
@@ -516,17 +648,17 @@ class BattleService {
 
     final isUltimate = skill.essenceCost > 0;
 
-    var updatedBattle = battle;
-    final logs = <String>[];
     var totalDamageDealt = 0;
 
     // Memproses setiap target.
     for (final target in targets) {
-      var currentTarget = _findCreature(updatedBattle, target.id);
+      final foundTarget = _findCreature(updatedBattle, target.id);
 
-      if (currentTarget == null || !currentTarget.isAlive) {
+      if (foundTarget == null || !foundTarget.isAlive) {
         continue;
       }
+
+      BattleCreature currentTarget = foundTarget;
 
       final currentAttacker = _findCreature(updatedBattle, attackerId);
 
@@ -566,8 +698,8 @@ class BattleService {
           'Shield menyerap ${damageResult.absorbed})!',
         );
       }
+
       // APPLY TAUNT
-      // Taunt hanya diterapkan jika target masih hidup setelah menerima damage.
       if (skill.applyTaunt && currentTarget.isAlive) {
         final tauntDuration =
             (skill.tauntDuration - currentTarget.debuffDurationReduction)
@@ -594,8 +726,9 @@ class BattleService {
           '${currentAttacker.name} selama $tauntDuration giliran!',
         );
       }
+
       // HEAL
-      if (skill.type == SkillType.heal) {
+      if (skill.type == SkillType.heal && currentTarget.isAlive) {
         final healAmount = skill.healMaxHpRatio > 0
             ? (currentTarget.maxHp * skill.healMaxHpRatio).round()
             : (getEffectiveAttack(
@@ -626,7 +759,8 @@ class BattleService {
 
       // LEGACY BUFF / DEBUFF
       if ((skill.type == SkillType.buff || skill.type == SkillType.debuff) &&
-          skill.affectedStat != null) {
+          skill.affectedStat != null &&
+          currentTarget.isAlive) {
         final isDebuff = skill.type == SkillType.debuff;
 
         final effect = BattleStatusEffect(
@@ -695,8 +829,6 @@ class BattleService {
       }
 
       // ADDITIONAL STAT EFFECTS
-      // Multiplier negatif = debuff.
-      // Multiplier positif = buff.
       if (currentTarget.isAlive) {
         for (final statEffect in skill.additionalStatEffects) {
           final isDebuff = statEffect.multiplier < 0;
@@ -762,7 +894,7 @@ class BattleService {
       }
 
       // DAMAGE REDUCTION
-      if (skill.damageReductionRatio > 0) {
+      if (skill.damageReductionRatio > 0 && currentTarget.isAlive) {
         final reduction = BattleStatusEffect(
           id: '${skill.id}_${currentTarget.id}_reduction',
           targetCreatureId: currentTarget.id,
@@ -786,6 +918,7 @@ class BattleService {
           'pengurangan damage $percentage%!',
         );
       }
+
       // SHIELD
       if (skill.shieldMaxHpRatio > 0 && currentTarget.isAlive) {
         final shieldAmount = (currentTarget.maxHp * skill.shieldMaxHpRatio)
@@ -798,7 +931,6 @@ class BattleService {
 
           updatedBattle = _replaceCreature(updatedBattle, currentTarget);
 
-          // Satu target hanya memiliki satu Shield aktif.
           final remainingEffects = updatedBattle.statusEffects
               .where(
                 (effect) =>
@@ -832,12 +964,13 @@ class BattleService {
           );
         }
       }
-      // REMOVE DEBUFF
+
+      // REMOVE DEBUFF LEGACY
       if (skill.removeDebuffCount > 0) {
         final beforeCount = updatedBattle.statusEffects
             .where(
               (effect) =>
-                  effect.targetCreatureId == currentTarget!.id &&
+                  effect.targetCreatureId == currentTarget.id &&
                   effect.type == SkillType.debuff &&
                   effect.effectType == BattleEffectType.statModifier,
             )
@@ -854,7 +987,7 @@ class BattleService {
             updatedBattle.statusEffects
                 .where(
                   (effect) =>
-                      effect.targetCreatureId == currentTarget!.id &&
+                      effect.targetCreatureId == currentTarget.id &&
                       effect.type == SkillType.debuff &&
                       effect.effectType == BattleEffectType.statModifier,
                 )
@@ -864,6 +997,131 @@ class BattleService {
           logs.add(
             '${currentTarget.name} terbebas dari '
             '$removedCount debuff!',
+          );
+        }
+      }
+
+      // DISPEL: menghapus buff target.
+      if (skill.dispel) {
+        final dispelledEffects = updatedBattle.statusEffects
+            .where(
+              (effect) =>
+                  effect.targetCreatureId == currentTarget.id &&
+                  effect.type == SkillType.buff,
+            )
+            .toList();
+
+        if (dispelledEffects.isNotEmpty) {
+          final removedShield = dispelledEffects.any(
+            (effect) => effect.effectType == BattleEffectType.shield,
+          );
+
+          updatedBattle = updatedBattle.copyWith(
+            statusEffects: updatedBattle.statusEffects
+                .where(
+                  (effect) =>
+                      effect.targetCreatureId != currentTarget.id ||
+                      effect.type != SkillType.buff,
+                )
+                .toList(),
+          );
+
+          if (removedShield) {
+            final dispelTarget = _findCreature(updatedBattle, currentTarget.id);
+
+            if (dispelTarget != null) {
+              updatedBattle = _replaceCreature(
+                updatedBattle,
+                dispelTarget.copyWith(clearShield: true),
+              );
+            }
+          }
+
+          logs.add(
+            '${currentTarget.name} kehilangan '
+            '${dispelledEffects.length} buff akibat Dispel!',
+          );
+        }
+      }
+
+      // CLEANSE: menghapus debuff target.
+      if (skill.cleanse && skill.cleanseCount > 0) {
+        final debuffs = updatedBattle.statusEffects
+            .where(
+              (effect) =>
+                  effect.targetCreatureId == currentTarget.id &&
+                  effect.type == SkillType.debuff,
+            )
+            .toList();
+
+        final removeIds = debuffs
+            .take(skill.cleanseCount)
+            .map((effect) => effect.id)
+            .toSet();
+
+        if (removeIds.isNotEmpty) {
+          updatedBattle = updatedBattle.copyWith(
+            statusEffects: updatedBattle.statusEffects
+                .where((effect) => !removeIds.contains(effect.id))
+                .toList(),
+          );
+
+          logs.add(
+            '${currentTarget.name} dibersihkan dari '
+            '${removeIds.length} debuff!',
+          );
+        }
+      }
+
+      // STATUS EFFECT BARU:
+      // Stun, Poison, Burn, Critical Rate, Critical Damage, Regeneration.
+      if (currentTarget.isAlive) {
+        updatedBattle = applySpecialStatusEffects(
+          battle: updatedBattle,
+          attacker: currentAttacker,
+          target: currentTarget,
+          skill: skill,
+        );
+
+        if (skill.applyStun) {
+          logs.add(
+            '${currentTarget.name} terkena Stun selama '
+            '${skill.stunDuration} giliran!',
+          );
+        }
+
+        if (skill.poisonDamageMultiplier > 0) {
+          logs.add(
+            '${currentTarget.name} terkena Poison selama '
+            '${skill.poisonDuration} giliran!',
+          );
+        }
+
+        if (skill.burnDamageMultiplier > 0) {
+          logs.add(
+            '${currentTarget.name} terkena Burn selama '
+            '${skill.burnDuration} giliran!',
+          );
+        }
+
+        if (skill.criticalRateBonus > 0) {
+          logs.add(
+            '${currentTarget.name} mendapatkan Critical Rate '
+            '+${(skill.criticalRateBonus * 100).round()}%!',
+          );
+        }
+
+        if (skill.criticalDamageBonus > 0) {
+          logs.add(
+            '${currentTarget.name} mendapatkan Critical Damage '
+            '+${(skill.criticalDamageBonus * 100).round()}%!',
+          );
+        }
+
+        if (skill.regenerationMaxHpRatio > 0) {
+          logs.add(
+            '${currentTarget.name} mendapatkan Regeneration '
+            'selama ${skill.regenerationDuration} giliran!',
           );
         }
       }
@@ -916,6 +1174,7 @@ class BattleService {
         }
       }
     }
+
     // SELF STAT EFFECTS
     final updatedAttacker = _findCreature(updatedBattle, attackerId);
 
@@ -995,8 +1254,7 @@ class BattleService {
       if (currentAttacker != null) {
         BattleCreature cooldownAttacker;
 
-        if (currentAttacker.id == 'eternal_001') {
-          // Simpan cooldown berdasarkan ID skill Azariel.
+        if (currentAttacker.id.startsWith('eternal_')) {
           final updatedSkillCooldowns = {
             ...currentAttacker.skillCooldowns,
             skill.id: skill.cooldown,
@@ -1006,7 +1264,6 @@ class BattleService {
             skillCooldowns: updatedSkillCooldowns,
           );
         } else {
-          // Creature lain tetap menggunakan signature/ultimate.
           cooldownAttacker = currentAttacker.copyWith(
             signatureCooldown: isUltimate ? null : skill.cooldown,
             ultimateCooldown: isUltimate ? skill.cooldown : null,
@@ -1019,6 +1276,110 @@ class BattleService {
 
     for (final log in logs) {
       updatedBattle = _updateStatus(updatedBattle, log);
+    }
+
+    return updatedBattle;
+  }
+
+  /// Memasang efek status baru ke target.
+  static BattleModel applySpecialStatusEffects({
+    required BattleModel battle,
+    required BattleCreature attacker,
+    required BattleCreature target,
+    required BattleSkill skill,
+  }) {
+    var updatedBattle = battle;
+
+    void addEffect({
+      required BattleEffectType effectType,
+      required SkillType type,
+      required int duration,
+      double statMultiplier = 0,
+      double periodicDamageMultiplier = 0,
+      double criticalRateBonus = 0,
+      double criticalDamageBonus = 0,
+      double regenerationMaxHpRatio = 0,
+    }) {
+      if (duration <= 0) return;
+
+      final effect = BattleStatusEffect(
+        id: '${skill.id}_${target.id}_${effectType.name}',
+        targetCreatureId: target.id,
+        sourceCreatureId: attacker.id,
+        skillName: skill.name,
+        effectType: effectType,
+        type: type,
+        statMultiplier: statMultiplier,
+        periodicDamageMultiplier: periodicDamageMultiplier,
+        criticalRateBonus: criticalRateBonus,
+        criticalDamageBonus: criticalDamageBonus,
+        regenerationMaxHpRatio: regenerationMaxHpRatio,
+        remainingTurns: duration,
+      );
+
+      updatedBattle = _addOrRefreshEffect(
+        battle: updatedBattle,
+        effect: effect,
+      );
+    }
+
+    // STUN
+    if (skill.applyStun) {
+      addEffect(
+        effectType: BattleEffectType.stun,
+        type: SkillType.debuff,
+        duration: skill.stunDuration,
+      );
+    }
+
+    // POISON
+    if (skill.poisonDamageMultiplier > 0) {
+      addEffect(
+        effectType: BattleEffectType.poison,
+        type: SkillType.debuff,
+        duration: skill.poisonDuration,
+        periodicDamageMultiplier: skill.poisonDamageMultiplier,
+      );
+    }
+
+    // BURN
+    if (skill.burnDamageMultiplier > 0) {
+      addEffect(
+        effectType: BattleEffectType.burn,
+        type: SkillType.debuff,
+        duration: skill.burnDuration,
+        periodicDamageMultiplier: skill.burnDamageMultiplier,
+      );
+    }
+
+    // CRITICAL RATE
+    if (skill.criticalRateBonus > 0) {
+      addEffect(
+        effectType: BattleEffectType.criticalRate,
+        type: SkillType.buff,
+        duration: skill.criticalRateDuration,
+        criticalRateBonus: skill.criticalRateBonus,
+      );
+    }
+
+    // CRITICAL DAMAGE
+    if (skill.criticalDamageBonus > 0) {
+      addEffect(
+        effectType: BattleEffectType.criticalDamage,
+        type: SkillType.buff,
+        duration: skill.criticalDamageDuration,
+        criticalDamageBonus: skill.criticalDamageBonus,
+      );
+    }
+
+    // REGENERATION
+    if (skill.regenerationMaxHpRatio > 0) {
+      addEffect(
+        effectType: BattleEffectType.regeneration,
+        type: SkillType.buff,
+        duration: skill.regenerationDuration,
+        regenerationMaxHpRatio: skill.regenerationMaxHpRatio,
+      );
     }
 
     return updatedBattle;
@@ -1149,7 +1510,7 @@ class BattleService {
     if (creature == null || !creature.isAlive) return battle;
 
     // Azariel menggunakan cooldown individual per skill.
-    if (creature.id == 'eternal_001') {
+    if (creature.id.startsWith('eternal_')) {
       if (creature.skillCooldowns.isEmpty) return battle;
 
       final updatedSkillCooldowns = {
@@ -1181,15 +1542,97 @@ class BattleService {
     return _replaceCreature(battle, updatedCreature);
   }
 
-  /// Mengurangi durasi efek setelah creature menyelesaikan gilirannya.
+  /// Memproses efek berkala setelah creature menyelesaikan gilirannya.
+  /// Regeneration memulihkan HP, sedangkan Poison dan Burn memberikan damage.
   static BattleModel tickStatusEffectsForCreature({
     required BattleModel battle,
     required String creatureId,
   }) {
-    final updatedEffects = <BattleStatusEffect>[];
+    var updatedBattle = battle;
+
+    final activeEffects = battle.statusEffects
+        .where(
+          (effect) =>
+              effect.targetCreatureId == creatureId &&
+              effect.remainingTurns > 0,
+        )
+        .toList();
+
     final expiredShieldTargets = <String>{};
 
-    for (final effect in battle.statusEffects) {
+    // Proses efek berkala sebelum durasinya dikurangi.
+    for (final effect in activeEffects) {
+      var target = _findCreature(updatedBattle, creatureId);
+
+      if (target == null || !target.isAlive) break;
+
+      // POISON DAN BURN.
+      if (effect.effectType == BattleEffectType.poison ||
+          effect.effectType == BattleEffectType.burn) {
+        final source = _findCreature(updatedBattle, effect.sourceCreatureId);
+
+        if (source != null && effect.periodicDamageMultiplier > 0) {
+          final damage = calculateDamage(
+            attacker: source,
+            defender: target,
+            skillMultiplier: effect.periodicDamageMultiplier,
+            battle: updatedBattle,
+          );
+
+          final result = _applyDamageWithShield(
+            battle: updatedBattle,
+            targetId: creatureId,
+            damage: damage,
+          );
+
+          updatedBattle = result.battle;
+
+          final effectName = effect.effectType == BattleEffectType.poison
+              ? 'Poison'
+              : 'Burn';
+
+          updatedBattle = _updateStatus(
+            updatedBattle,
+            '${target.name} menerima $damage damage dari '
+            '$effectName (HP berkurang ${result.hpDamage}, '
+            'Shield menyerap ${result.absorbed})!',
+          );
+        }
+      }
+
+      // REGENERATION.
+      if (effect.effectType == BattleEffectType.regeneration) {
+        target = _findCreature(updatedBattle, creatureId);
+
+        if (target != null && target.isAlive) {
+          final healAmount = (target.maxHp * effect.regenerationMaxHpRatio)
+              .round();
+
+          final actualHeal = (target.maxHp - target.currentHp)
+              .clamp(0, healAmount)
+              .toInt();
+
+          if (actualHeal > 0) {
+            final healedTarget = target.copyWith(
+              currentHp: target.currentHp + actualHeal,
+            );
+
+            updatedBattle = _replaceCreature(updatedBattle, healedTarget);
+
+            updatedBattle = _updateStatus(
+              updatedBattle,
+              '${target.name} memulihkan $actualHeal HP '
+              'melalui Regeneration!',
+            );
+          }
+        }
+      }
+    }
+
+    // Kurangi durasi semua efek milik creature.
+    final updatedEffects = <BattleStatusEffect>[];
+
+    for (final effect in updatedBattle.statusEffects) {
       if (effect.targetCreatureId != creatureId) {
         updatedEffects.add(effect);
         continue;
@@ -1204,7 +1647,7 @@ class BattleService {
       }
     }
 
-    var updatedBattle = battle.copyWith(statusEffects: updatedEffects);
+    updatedBattle = updatedBattle.copyWith(statusEffects: updatedEffects);
 
     // Bersihkan kapasitas Shield setelah durasinya habis.
     for (final targetId in expiredShieldTargets) {
@@ -1227,7 +1670,19 @@ class BattleService {
       }
     }
 
-    return updatedBattle;
+    return updatedBattle.copyWith(status: updatedBattle.calculatedStatus);
+  }
+
+  static bool isCreatureStunned({
+    required BattleModel battle,
+    required String creatureId,
+  }) {
+    return battle.statusEffects.any(
+      (effect) =>
+          effect.targetCreatureId == creatureId &&
+          effect.effectType == BattleEffectType.stun &&
+          effect.remainingTurns > 0,
+    );
   }
 
   static bool _isPlayerCreature(BattleModel battle, String creatureId) {

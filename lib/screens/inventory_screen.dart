@@ -17,6 +17,7 @@ import '../data/creature_skill_data.dart';
 import '../models/battle_skill.dart';
 import '../data/abyssal_exchange_data.dart';
 import '../widgets/eclipse_animated_artwork.dart';
+import '../widgets/sylvaria_animated_artwork.dart';
 
 class InventoryScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -662,8 +663,14 @@ class _InventoryScreenState extends State<InventoryScreen> {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
+
         child: creature.id == 'eternal_001'
             ? AzarielAnimatedArtwork(
+                imagePath: creature.imagePath,
+                fit: BoxFit.cover,
+              )
+            : creature.id == 'eternal_002'
+            ? SylvariaAnimatedArtwork(
                 imagePath: creature.imagePath,
                 fit: BoxFit.cover,
               )
