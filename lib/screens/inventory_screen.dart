@@ -37,7 +37,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
   static const Color _purple = Color(0xFFB388FF);
   static const Color _nexusColor = Color(0xFF80DEEA);
 
-  List<Creature> get _allCreatures => [
+  List<Creature> get _allCreatures {
+  final creatures = [
     ...ItemData.creatures,
     ...LimitedCreatureData.creatures.map((item) => item.creature),
     ...LimitedEventData.allEventCreatures,
@@ -45,6 +46,15 @@ class _InventoryScreenState extends State<InventoryScreen> {
     ...NexusExchangeData.rewards.map((item) => item.creature),
     ...AbyssalExchangeData.rewards.map((item) => item.creature),
   ];
+
+  final uniqueCreatures = <String, Creature>{};
+
+  for (final creature in creatures) {
+    uniqueCreatures.putIfAbsent(creature.id, () => creature);
+  }
+
+  return uniqueCreatures.values.toList();
+}
 
   bool _isLimited(String creatureId) {
     return LimitedCreatureData.creatures.any(

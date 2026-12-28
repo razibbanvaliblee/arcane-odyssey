@@ -88,10 +88,14 @@ class _GameStartupScreenState extends State<GameStartupScreen> {
     await saveService.migrateLegacySave();
 
     final savedPlayer = await saveService.loadPlayer();
+
+    final migratedPlayer = await saveService.migrateOldEternalDawnTokens(
+      savedPlayer,
+    );
     final now = DateTime.now();
 
     final player =
-        savedPlayer ?? Player(playerName: user.playerName, lastActive: now);
+        migratedPlayer ?? Player(playerName: user.playerName, lastActive: now);
 
     // Sinkronisasi region berdasarkan riwayat Boss yang dikalahkan.
     final synchronizedPlayer = RegionProgressService()

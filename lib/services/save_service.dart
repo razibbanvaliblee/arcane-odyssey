@@ -1,15 +1,14 @@
-
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/player_model.dart';
+import '../data/limited_event_data.dart';
 
 class SaveService {
   static const String _legacyPlayerKey = 'arcane_odyssey_player';
   static const String _playerKeyPrefix = 'arcane_odyssey_player_';
-  static const String _legacyMigrationKey =
-      'arcane_odyssey_legacy_migrated';
+  static const String _legacyMigrationKey = 'arcane_odyssey_legacy_migrated';
 
   final String? userId;
 
@@ -27,10 +26,7 @@ class SaveService {
     final preferences = await SharedPreferences.getInstance();
     final playerJson = jsonEncode(player.toJson());
 
-    final success = await preferences.setString(
-      _playerKey,
-      playerJson,
-    );
+    final success = await preferences.setString(_playerKey, playerJson);
 
     if (!success) {
       throw StateError('Gagal menyimpan data pemain.');
@@ -65,8 +61,7 @@ class SaveService {
 
     final preferences = await SharedPreferences.getInstance();
 
-    final alreadyMigrated =
-        preferences.getBool(_legacyMigrationKey) ?? false;
+    final alreadyMigrated = preferences.getBool(_legacyMigrationKey) ?? false;
 
     if (alreadyMigrated) return false;
 
@@ -85,10 +80,7 @@ class SaveService {
 
       Player.fromJson(playerData);
 
-      final saved = await preferences.setString(
-        _playerKey,
-        legacyData,
-      );
+      final saved = await preferences.setString(_playerKey, legacyData);
 
       if (!saved) {
         return false;
@@ -101,6 +93,35 @@ class SaveService {
       await preferences.setBool(_legacyMigrationKey, true);
       return false;
     }
+  }
+
+  /// Reset saldo Primordial Token lama dari banner Azariel.
+  /// Migrasi hanya dilakukan satu kali untuk setiap save pemain.
+  Future<Player?> migrateOldEternalDawnTokens(Player? player) async {
+    if (player == null) return null;
+
+    final preferences = await SharedPreferences.getInstance();
+
+    final migrationKey = '${_playerKey}_eternal_dawn_tokens_migrated';
+
+    final alreadyMigrated = preferences.getBool(migrationKey) ?? false;
+
+    if (alreadyMigrated) return player;
+
+    final updatedTokens = Map<String, int>.from(player.eventTokens)
+      ..remove(LimitedEventData.eternalDawnId);
+
+    final updatedPlayer = player.copyWith(eventTokens: updatedTokens);
+
+    await savePlayer(updatedPlayer);
+
+    final success = await preferences.setBool(migrationKey, true);
+
+    if (!success) {
+      throw StateError('Gagal menyimpan status migrasi Eternal Dawn.');
+    }
+
+    return updatedPlayer;
   }
 
   Future<void> clearSave() async {
