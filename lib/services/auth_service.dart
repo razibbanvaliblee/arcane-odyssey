@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 import 'dart:math';
 
@@ -22,16 +21,10 @@ class AuthService {
   final Random _random = Random.secure();
 
   List<int> _generateRandomBytes(int length) {
-    return List<int>.generate(
-      length,
-      (_) => _random.nextInt(256),
-    );
+    return List<int>.generate(length, (_) => _random.nextInt(256));
   }
 
-  Future<String> _hashPassword(
-    String password,
-    List<int> salt,
-  ) async {
+  Future<String> _hashPassword(String password, List<int> salt) async {
     final key = await _pbkdf2.deriveKey(
       secretKey: SecretKey(utf8.encode(password)),
       nonce: salt,
@@ -55,9 +48,8 @@ class AuthService {
 
       return decoded
           .map(
-            (item) => UserModel.fromJson(
-              Map<String, dynamic>.from(item as Map),
-            ),
+            (item) =>
+                UserModel.fromJson(Map<String, dynamic>.from(item as Map)),
           )
           .toList();
     } catch (_) {
@@ -68,9 +60,7 @@ class AuthService {
   Future<void> _saveUsers(List<UserModel> users) async {
     final preferences = await SharedPreferences.getInstance();
 
-    final encoded = jsonEncode(
-      users.map((user) => user.toJson()).toList(),
-    );
+    final encoded = jsonEncode(users.map((user) => user.toJson()).toList());
 
     await preferences.setString(_usersKey, encoded);
   }
@@ -83,23 +73,17 @@ class AuthService {
     final cleanName = playerName.trim();
     final cleanUsername = username.trim().toLowerCase();
 
-    if (cleanName.isEmpty ||
-        cleanUsername.isEmpty ||
-        password.isEmpty) {
+    if (cleanName.isEmpty || cleanUsername.isEmpty || password.isEmpty) {
       throw ArgumentError('Semua data wajib diisi.');
     }
 
     if (password.length < 8) {
-      throw ArgumentError(
-        'Password minimal 8 karakter.',
-      );
+      throw ArgumentError('Password minimal 8 karakter.');
     }
 
     final users = await _getUsers();
 
-    final usernameExists = users.any(
-      (user) => user.username == cleanUsername,
-    );
+    final usernameExists = users.any((user) => user.username == cleanUsername);
 
     if (usernameExists) {
       throw StateError('Username sudah digunakan.');
@@ -147,10 +131,7 @@ class AuthService {
 
     final salt = base64Decode(matchedUser.passwordSalt);
 
-    final enteredHash = await _hashPassword(
-      password,
-      salt,
-    );
+    final enteredHash = await _hashPassword(password, salt);
 
     if (enteredHash != matchedUser.passwordHash) {
       throw StateError('Username atau password salah.');
@@ -158,10 +139,7 @@ class AuthService {
 
     final preferences = await SharedPreferences.getInstance();
 
-    await preferences.setString(
-      _currentUserKey,
-      matchedUser.id,
-    );
+    await preferences.setString(_currentUserKey, matchedUser.id);
 
     return matchedUser;
   }

@@ -54,7 +54,11 @@ class CollaborationBadgeData {
     backgroundColor: Color(0xFF103B4A),
     textColor: Color(0xFF72E6E8),
   );
-
+  static const CollaborationBadge renegadeImmortal = CollaborationBadge(
+    label: 'RENEGADE IMMORTAL',
+    backgroundColor: Color(0xFF54251F),
+    textColor: Color(0xFFFFD18A),
+  );
   static const Map<String, CollaborationBadge> badgesByCreatureId = {
     'ancient_gods_001': ancientGods,
     'ancient_gods_002': ancientGods,
@@ -94,6 +98,13 @@ class CollaborationBadgeData {
     'leviathans_dominion_003': leviathansDominion,
     'leviathans_dominion_004': leviathansDominion,
     'leviathans_dominion_005': leviathansDominion,
+
+    'renegade_immortal_wang_lin_life_death': renegadeImmortal,
+    'renegade_immortal_wang_lin_ancient_god': renegadeImmortal,
+    'renegade_immortal_wang_lin_ancient_dao': renegadeImmortal,
+    'renegade_immortal_li_muwan': renegadeImmortal,
+    'renegade_immortal_situ_nan': renegadeImmortal,
+    'renegade_immortal_tuo_sen': renegadeImmortal,
   };
 
   static CollaborationBadge? getBadge(String creatureId) {

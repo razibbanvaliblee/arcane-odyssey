@@ -1,7 +1,4 @@
-enum ShopRewardType {
-  gold,
-  essence,
-}
+enum ShopRewardType { gold, essence }
 
 class ShopPackage {
   final String id;

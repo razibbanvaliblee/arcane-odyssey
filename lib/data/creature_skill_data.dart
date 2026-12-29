@@ -2267,6 +2267,161 @@ class CreatureSkillData {
         essenceCost: 125,
       ),
     ],
+    // ============================================================
+    // RENEGADE IMMORTAL LIMITED EVENT
+    // PATH BEYOND HEAVEN
+    // ============================================================
+
+    'renegade_immortal_wang_lin_life_death': [
+      BattleSkill(
+        id: 'renegade_wang_lin_life_signature',
+        name: 'Cycle of Life and Death',
+        description: 'Deals massive damage to one enemy and inflicts Poison for 3 turns.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 2.2,
+        poisonDamageMultiplier: 0.35,
+        poisonDuration: 3,
+      ),
+      BattleSkill(
+        id: 'renegade_wang_lin_life_ultimate',
+        name: 'Samsara Annihilation',
+        description: 'Deals devastating damage to one enemy and reduces their ATK by 25% for 2 turns.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 4.5,
+        affectedStat: SkillStat.attack,
+        statMultiplier: 0.75,
+        effectDuration: 2,
+      ),
+    ],
+
+    'renegade_immortal_wang_lin_ancient_god': [
+      BattleSkill(
+        id: 'renegade_wang_lin_god_signature',
+        name: 'Ancient God Fist',
+        description: 'Deals powerful damage to one enemy and applies the Ancient God Mark for 2 turns.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 3.0,
+        applyMark: true,
+        markId: 'ancient_god_mark',
+        markDuration: 2,
+      ),
+      BattleSkill(
+        id: 'renegade_wang_lin_god_ultimate',
+        name: 'Seven-Star Ancient God Descent',
+        description: 'Deals devastating damage, ignores 20% DEF, and deals 30% bonus damage against enemies with the Ancient God Mark.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 6.0,
+        defenseIgnoreRatio: 0.20,
+        requiredMarkId: 'ancient_god_mark',
+        bonusDamageAgainstMarked: 0.30,
+      ),
+    ],
+
+    'renegade_immortal_wang_lin_ancient_dao': [
+      BattleSkill(
+        id: 'renegade_wang_lin_dao_signature',
+        name: 'Three Ancient Powers',
+        description: 'Deals powerful damage to one enemy and increases the user ATK by 20% for 2 turns.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 3.5,
+        selfStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.attack,
+            multiplier: 1.20,
+            duration: 2,
+          ),
+        ],
+      ),
+      BattleSkill(
+        id: 'renegade_wang_lin_dao_ultimate',
+        name: 'Ancient Dao: Heaven Suppression',
+        description: 'Unleashes the supreme power of the Ancient Dao, dealing devastating damage while ignoring 25% DEF.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 7.0,
+        defenseIgnoreRatio: 0.25,
+      ),
+    ],
+
+    'renegade_immortal_li_muwan': [
+      BattleSkill(
+        id: 'renegade_li_muwan_signature',
+        name: 'Immortal Pill Refinement',
+        description: 'Restores 35% of one ally maximum HP and grants Regeneration for 3 turns.',
+        type: SkillType.heal,
+        target: SkillTarget.singleAlly,
+        healMaxHpRatio: 0.35,
+        regenerationMaxHpRatio: 0.08,
+        regenerationDuration: 3,
+      ),
+      BattleSkill(
+        id: 'renegade_li_muwan_ultimate',
+        name: 'Nine Revolutions Immortal Pill',
+        description: 'Restores 30% maximum HP to all allies and increases their DEF by 25% for 3 turns.',
+        type: SkillType.heal,
+        target: SkillTarget.allAllies,
+        healMaxHpRatio: 0.30,
+        affectedStat: SkillStat.defense,
+        statMultiplier: 1.25,
+        effectDuration: 3,
+      ),
+    ],
+
+    'renegade_immortal_situ_nan': [
+      BattleSkill(
+        id: 'renegade_situ_nan_signature',
+        name: 'Master’s Guidance',
+        description:
+            'Increases one ally ATK by 25% and SPD by 15% for 2 turns.',
+        type: SkillType.buff,
+        target: SkillTarget.singleAlly,
+        affectedStat: SkillStat.attack,
+        statMultiplier: 1.25,
+        effectDuration: 2,
+        additionalStatEffects: [
+          SkillStatEffect(stat: SkillStat.speed, multiplier: 1.15, duration: 2),
+        ],
+      ),
+      BattleSkill(
+        id: 'renegade_situ_nan_ultimate',
+        name: 'Ancient Master’s Domain',
+        description: 'Increases the ATK of all allies by 30% for 3 turns.',
+        type: SkillType.buff,
+        target: SkillTarget.allAllies,
+        affectedStat: SkillStat.attack,
+        statMultiplier: 1.30,
+        effectDuration: 3,
+      ),
+    ],
+
+    'renegade_immortal_tuo_sen': [
+      BattleSkill(
+        id: 'renegade_tuo_sen_signature',
+        name: 'Ancient God Devastation',
+        description:
+            'Deals devastating damage to one enemy while ignoring 15% DEF.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 3.5,
+        defenseIgnoreRatio: 0.15,
+      ),
+      BattleSkill(
+        id: 'renegade_tuo_sen_ultimate',
+        name: 'Eight-Star God Destruction',
+        description: 'Unleashes overwhelming destruction, ignoring 25% DEF and inflicting Burn for 2 turns.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 6.5,
+        defenseIgnoreRatio: 0.25,
+        burnDamageMultiplier: 0.35,
+        burnDuration: 2,
+      ),
+    ],
   };
 
   static List<BattleSkill> getSkillsForCreature(String creatureId) {

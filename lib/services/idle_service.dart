@@ -1,4 +1,3 @@
-
 import '../models/player_model.dart';
 
 class IdleService {
@@ -18,8 +17,10 @@ class IdleService {
 
     final offlineDuration = currentTime.difference(lastActive);
 
-    final offlineMinutes = offlineDuration.inMinutes
-        .clamp(0, maxOfflineMinutes);
+    final offlineMinutes = offlineDuration.inMinutes.clamp(
+      0,
+      maxOfflineMinutes,
+    );
 
     return offlineMinutes * goldPerMinute;
   }

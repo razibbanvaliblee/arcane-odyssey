@@ -1,4 +1,3 @@
-
 import 'dart:math';
 
 import '../models/battle_model.dart';
@@ -21,8 +20,7 @@ class BossTurnResult {
 class BossAIService {
   final Random _random;
 
-  BossAIService({Random? random})
-      : _random = random ?? Random();
+  BossAIService({Random? random}) : _random = random ?? Random();
 
   BossTurnResult executeTurn({
     required BattleModel battle,
@@ -32,21 +30,18 @@ class BossAIService {
         .where((creature) => creature.id == boss.id)
         .firstOrNull;
 
-    final currentHp =
-    bossCreature?.currentHp ?? boss.creature.currentHp;
+    final currentHp = bossCreature?.currentHp ?? boss.creature.currentHp;
 
-final storedPhaseNumber = battle.bossPhaseNumbers[boss.id];
+    final storedPhaseNumber = battle.bossPhaseNumbers[boss.id];
 
-final phase = storedPhaseNumber == null
-    ? boss.getPhaseForHp(currentHp)
-    : boss.phases.firstWhere(
-        (phase) => phase.phaseNumber == storedPhaseNumber,
-        orElse: () => boss.getPhaseForHp(currentHp),
-      );
+    final phase = storedPhaseNumber == null
+        ? boss.getPhaseForHp(currentHp)
+        : boss.phases.firstWhere(
+            (phase) => phase.phaseNumber == storedPhaseNumber,
+            orElse: () => boss.getPhaseForHp(currentHp),
+          );
 
-    if (battle.isFinished ||
-        bossCreature == null ||
-        !bossCreature.isAlive) {
+    if (battle.isFinished || bossCreature == null || !bossCreature.isAlive) {
       return BossTurnResult(
         battle: battle,
         phase: phase,
@@ -64,19 +59,15 @@ final phase = storedPhaseNumber == null
       );
     }
 
-    targets.sort(
-      (a, b) => a.currentHp.compareTo(b.currentHp),
-    );
+    targets.sort((a, b) => a.currentHp.compareTo(b.currentHp));
 
     final target = targets.first;
-
-    
 
     // Cari skill yang cooldown-nya sudah selesai.
     final availableSkills = phase.skills.where((skill) {
       if ((battle.bossSkillCooldowns[skill.id] ?? 0) > 0) {
-  return false;
-}
+        return false;
+      }
 
       final targetId = _getTargetId(
         skill: skill,
@@ -85,7 +76,7 @@ final phase = storedPhaseNumber == null
       );
 
       return BattleService.canUseSkill(
-  battle: battle,
+        battle: battle,
         attackerId: boss.id,
         targetId: targetId,
         skill: skill,
@@ -95,9 +86,7 @@ final phase = storedPhaseNumber == null
     }).toList();
 
     if (availableSkills.isNotEmpty) {
-      final skill = availableSkills[
-        _random.nextInt(availableSkills.length)
-      ];
+      final skill = availableSkills[_random.nextInt(availableSkills.length)];
 
       final effectiveSkill = _applyPhaseMultiplier(
         skill,
@@ -111,29 +100,26 @@ final phase = storedPhaseNumber == null
       );
 
       final updatedBattle = BattleService.useSkill(
-  battle: battle,
-  attackerId: boss.id,
-  targetId: targetId,
-  skill: effectiveSkill,
-  availableEssence: 0,
-  useBossCooldown: true,
-);
+        battle: battle,
+        attackerId: boss.id,
+        targetId: targetId,
+        skill: effectiveSkill,
+        availableEssence: 0,
+        useBossCooldown: true,
+      );
 
-      if (!identical(
-  updatedBattle,
-  battle,
-)) {
-  return BossTurnResult(
-    battle: updatedBattle,
-    phase: phase,
-    actionName: skill.name,
-  );
-}
+      if (!identical(updatedBattle, battle)) {
+        return BossTurnResult(
+          battle: updatedBattle,
+          phase: phase,
+          actionName: skill.name,
+        );
+      }
     }
 
     // Jika tidak ada skill tersedia, gunakan serangan biasa.
     final updatedBattle = BattleService.attack(
-  battle: battle,
+      battle: battle,
       attackerId: boss.id,
       defenderId: target.id,
       damageMultiplier: phase.attackMultiplier,
@@ -163,25 +149,22 @@ final phase = storedPhaseNumber == null
     }
   }
 
-  BattleSkill _applyPhaseMultiplier(
-  BattleSkill skill,
-  double multiplier,
-) {
-  if (skill.type != SkillType.damage) return skill;
+  BattleSkill _applyPhaseMultiplier(BattleSkill skill, double multiplier) {
+    if (skill.type != SkillType.damage) return skill;
 
-  return BattleSkill(
-    id: skill.id,
-    name: skill.name,
-    description: skill.description,
-    type: skill.type,
-    target: skill.target,
-    powerMultiplier: skill.powerMultiplier * multiplier,
-    affectedStat: skill.affectedStat,
-    statMultiplier: skill.statMultiplier,
-    effectDuration: skill.effectDuration,
-    selfHealDamageRatio: skill.selfHealDamageRatio,
-    cooldown: skill.cooldown,
-    essenceCost: skill.essenceCost,
-  );
-}
+    return BattleSkill(
+      id: skill.id,
+      name: skill.name,
+      description: skill.description,
+      type: skill.type,
+      target: skill.target,
+      powerMultiplier: skill.powerMultiplier * multiplier,
+      affectedStat: skill.affectedStat,
+      statMultiplier: skill.statMultiplier,
+      effectDuration: skill.effectDuration,
+      selfHealDamageRatio: skill.selfHealDamageRatio,
+      cooldown: skill.cooldown,
+      essenceCost: skill.essenceCost,
+    );
+  }
 }

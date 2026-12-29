@@ -1,4 +1,3 @@
-
 import '../models/battle_model.dart';
 import '../data/boss_data.dart';
 
@@ -26,10 +25,7 @@ class BossPhaseService {
     final boss = BossData.findById(bossId);
 
     if (boss == null) {
-      return BossPhaseTransitionResult(
-        battle: battle,
-        transitioned: false,
-      );
+      return BossPhaseTransitionResult(battle: battle, transitioned: false);
     }
 
     final bossCreature = battle.enemyTeam
@@ -37,14 +33,10 @@ class BossPhaseService {
         .firstOrNull;
 
     if (bossCreature == null || !bossCreature.isAlive) {
-      return BossPhaseTransitionResult(
-        battle: battle,
-        transitioned: false,
-      );
+      return BossPhaseTransitionResult(battle: battle, transitioned: false);
     }
 
-    final initialPhaseNumber =
-        battle.bossPhaseNumbers[bossId] ?? 1;
+    final initialPhaseNumber = battle.bossPhaseNumbers[bossId] ?? 1;
 
     var currentPhaseNumber = initialPhaseNumber;
     var updatedBoss = bossCreature;
@@ -52,16 +44,14 @@ class BossPhaseService {
 
     final transitionLogs = <String>[];
 
-    final orderedPhases = boss.phases
-        .where((phase) => phase.phaseNumber > initialPhaseNumber)
-        .toList()
-      ..sort(
-        (a, b) => a.phaseNumber.compareTo(b.phaseNumber),
-      );
+    final orderedPhases =
+        boss.phases
+            .where((phase) => phase.phaseNumber > initialPhaseNumber)
+            .toList()
+          ..sort((a, b) => a.phaseNumber.compareTo(b.phaseNumber));
 
     for (final phase in orderedPhases) {
-      final hpRatio =
-          updatedBoss.currentHp / updatedBoss.maxHp;
+      final hpRatio = updatedBoss.currentHp / updatedBoss.maxHp;
 
       // Fase berikutnya belum memenuhi ambang HP.
       if (hpRatio > phase.hpThreshold) {
@@ -70,9 +60,7 @@ class BossPhaseService {
 
       currentPhaseNumber = phase.phaseNumber;
 
-      transitionLogs.add(
-        '${boss.creature.name} entered ${phase.name}!',
-      );
+      transitionLogs.add('${boss.creature.name} entered ${phase.name}!');
 
       // Heal 10% hanya untuk transisi Eternal Reaper.
       final transitionHeal = bossId == 'boss_cursed_001'
@@ -91,17 +79,12 @@ class BossPhaseService {
 
         totalHealedHp += actualHeal;
 
-        transitionLogs.add(
-          '${boss.creature.name} restored $actualHeal HP!',
-        );
+        transitionLogs.add('${boss.creature.name} restored $actualHeal HP!');
       }
     }
 
     if (currentPhaseNumber == initialPhaseNumber) {
-      return BossPhaseTransitionResult(
-        battle: battle,
-        transitioned: false,
-      );
+      return BossPhaseTransitionResult(battle: battle, transitioned: false);
     }
 
     final updatedEnemyTeam = battle.enemyTeam.map((creature) {
@@ -114,10 +97,7 @@ class BossPhaseService {
         ...battle.bossPhaseNumbers,
         bossId: currentPhaseNumber,
       },
-      battleLogs: [
-        ...battle.battleLogs,
-        ...transitionLogs,
-      ],
+      battleLogs: [...battle.battleLogs, ...transitionLogs],
     );
 
     return BossPhaseTransitionResult(

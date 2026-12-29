@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 
 import 'battle_creature.dart';
@@ -45,16 +44,14 @@ class BossDefinition {
   });
 
   BossPhase getPhaseForHp(int currentHp) {
-  final hpPercentage = creature.maxHp <= 0
-      ? 0.0
-      : currentHp / creature.maxHp;
+    final hpPercentage = creature.maxHp <= 0 ? 0.0 : currentHp / creature.maxHp;
 
-  for (final phase in phases.reversed) {
-    if (hpPercentage <= phase.hpThreshold) {
-      return phase;
+    for (final phase in phases.reversed) {
+      if (hpPercentage <= phase.hpThreshold) {
+        return phase;
+      }
     }
-  }
 
-  return phases.first;
-}
+    return phases.first;
+  }
 }

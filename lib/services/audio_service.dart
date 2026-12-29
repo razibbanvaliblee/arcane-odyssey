@@ -1,12 +1,11 @@
-
 import 'package:audioplayers/audioplayers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
 
 class AudioService extends ChangeNotifier {
   final AudioPlayer _bgmPlayer = AudioPlayer();
- final AudioPlayer _sfxPlayer = AudioPlayer();
- final AudioPlayer _revealPlayer = AudioPlayer();
+  final AudioPlayer _sfxPlayer = AudioPlayer();
+  final AudioPlayer _revealPlayer = AudioPlayer();
   final AudioPlayer _uiPlayer = AudioPlayer();
 
   static const String _bgmEnabledKey = 'audio_bgm_enabled';
@@ -91,11 +90,11 @@ class AudioService extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_sfxEnabledKey, enabled);
 
-   if (!enabled) {
-  await _sfxPlayer.stop();
-  await _revealPlayer.stop();
-  await _uiPlayer.stop();
-}
+    if (!enabled) {
+      await _sfxPlayer.stop();
+      await _revealPlayer.stop();
+      await _uiPlayer.stop();
+    }
   }
 
   Future<void> setBgmVolume(double volume) async {
@@ -121,35 +120,29 @@ class AudioService extends ChangeNotifier {
   Future<void> playSfx(String assetPath) async {
     if (!_initialized || !_sfxEnabled) return;
 
-    await _sfxPlayer.play(
-      AssetSource(assetPath),
-      volume: _sfxVolume,
-    );
+    await _sfxPlayer.play(AssetSource(assetPath), volume: _sfxVolume);
   }
-Future<void> playRevealSfx(String assetPath) async {
-  if (!_initialized || !_sfxEnabled) return;
 
-  await _revealPlayer.play(
-    AssetSource(assetPath),
-    volume: _sfxVolume,
-  );
-}
+  Future<void> playRevealSfx(String assetPath) async {
+    if (!_initialized || !_sfxEnabled) return;
+
+    await _revealPlayer.play(AssetSource(assetPath), volume: _sfxVolume);
+  }
+
   @override
-Future<void> dispose() async {
-  await _bgmPlayer.dispose();
-  await _sfxPlayer.dispose();
-  await _revealPlayer.dispose();
-  await _uiPlayer.dispose();
-  
-  _initialized = false;
-  super.dispose();
-}
-Future<void> playUiSfx(String assetPath) async {
-  if (!_initialized || !_sfxEnabled) return;
+  Future<void> dispose() async {
+    await _bgmPlayer.dispose();
+    await _sfxPlayer.dispose();
+    await _revealPlayer.dispose();
+    await _uiPlayer.dispose();
 
-  await _uiPlayer.play(
-    AssetSource(assetPath),
-    volume: _sfxVolume,
-  );
-}
+    _initialized = false;
+    super.dispose();
+  }
+
+  Future<void> playUiSfx(String assetPath) async {
+    if (!_initialized || !_sfxEnabled) return;
+
+    await _uiPlayer.play(AssetSource(assetPath), volume: _sfxVolume);
+  }
 }

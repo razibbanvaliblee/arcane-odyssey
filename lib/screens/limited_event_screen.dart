@@ -48,12 +48,16 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
       widget.event.id == LimitedEventData.leviathansDominionId;
   bool get _isEclipseLostSoulsEvent =>
       widget.event.id == LimitedEventData.eclipseLostSoulsId;
+  bool get _isRenegadeImmortalEvent =>
+      widget.event.id == LimitedEventData.renegadeImmortalId;
+
   bool get _isOneTimeExchangeEvent =>
       _isEternalDawnEvent ||
       _isEldenRingEvent ||
       _isBen10Event ||
       _isLeviathansDominionEvent ||
-      _isEclipseLostSoulsEvent;
+      _isEclipseLostSoulsEvent ||
+      _isRenegadeImmortalEvent;
 
   String get _tokenName {
     if (_isEternalDawnEvent) return 'Primordial Tokens';
@@ -62,6 +66,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
     if (_isBen10Event) return 'Omnitrix Energy';
     if (_isLeviathansDominionEvent) return 'Leviathan Tokens';
     if (_isEclipseLostSoulsEvent) return 'Eclipse Tokens';
+    if (_isRenegadeImmortalEvent) return 'Renegade Tokens';
     return 'Event Tokens';
   }
 
@@ -72,6 +77,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
     if (_isBen10Event) return 'OMNITRIX ENERGY';
     if (_isLeviathansDominionEvent) return 'LEVIATHAN TOKENS';
     if (_isEclipseLostSoulsEvent) return 'ECLIPSE TOKENS';
+    if (_isRenegadeImmortalEvent) return 'RENEGADE TOKENS';
     return 'EVENT TOKENS';
   }
 
@@ -493,6 +499,8 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                             ? 'ANCIENT SEA MONSTERS'
                             : _isEclipseLostSoulsEvent
                             ? 'GUARDIANS OF THE LOST SOULS'
+                            : _isRenegadeImmortalEvent
+                            ? 'RENEGADE IMMORTAL CHARACTERS'
                             : 'PRIMORDIAL BEINGS',
                       ),
                       const SizedBox(height: 12),
@@ -588,6 +596,13 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
           'When the final bell tolls beneath the eclipsed sky, '
           'gather Essence and rare Eclipse Tokens to recruit '
           'three Celestial guardians of the lost souls.';
+    } else if (_isRenegadeImmortalEvent) {
+      title = 'RENEGADE IMMORTAL';
+      subtitle = 'PATH BEYOND HEAVEN';
+      description =
+          'Step into the path of cultivation with Wang Lin, Li Muwan, '
+          'Situ Nan, and Tuo Sen. Gather Renegade Tokens to recruit '
+          'six powerful cultivators!';
     } else {
       title = 'ANCIENT GODS';
       subtitle = 'PRIMORDIAL COVENANT';
@@ -920,7 +935,11 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                 ? 'Summon untuk mendapatkan 1–10 Omnitrix Energy secara acak.'
                 : _isLeviathansDominionEvent
                 ? 'Summon untuk mendapatkan 1–10 Leviathan Tokens secara acak.'
+                : _isRenegadeImmortalEvent
+                ? 'Summon untuk mendapatkan 1–10 Renegade Tokens secara acak. '
+                      'All six cultivators are available exclusively through Exchange.'
                 : 'Summon untuk mendapatkan $_tokenName.',
+
             style: const TextStyle(
               color: Colors.white,
               fontSize: 12,

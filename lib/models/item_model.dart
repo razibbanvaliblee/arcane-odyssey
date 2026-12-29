@@ -1,4 +1,3 @@
-
 import 'rarity_model.dart';
 import 'creature_role.dart';
 
@@ -99,9 +98,7 @@ class Creature {
       id: json['id'] as String,
       name: json['name'] as String,
       description: json['description'] as String,
-      rarity: Rarity.values.firstWhere(
-        (value) => value.name == json['rarity'],
-      ),
+      rarity: Rarity.values.firstWhere((value) => value.name == json['rarity']),
       element: json['element'] as String,
       power: (json['power'] as num).toInt(),
       imagePath: json['imagePath'] as String,

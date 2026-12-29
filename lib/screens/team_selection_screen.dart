@@ -75,13 +75,13 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
     // Gabungkan creature reguler, Limited Shop,
     // Limited Event, dan Shattered Nexus Exchange.
     final allCreatures = [
-  ...ItemData.creatures,
-  ...LimitedCreatureData.creatures.map((limited) => limited.creature),
-  ...LimitedEventData.allEventCreatures,
-  ...EternalCreatureData.creatures,
-  ...NexusExchangeData.rewards.map((reward) => reward.creature),
-  ...AbyssalExchangeData.rewards.map((reward) => reward.creature),
-];
+      ...ItemData.creatures,
+      ...LimitedCreatureData.creatures.map((limited) => limited.creature),
+      ...LimitedEventData.allEventCreatures,
+      ...EternalCreatureData.creatures,
+      ...NexusExchangeData.rewards.map((reward) => reward.creature),
+      ...AbyssalExchangeData.rewards.map((reward) => reward.creature),
+    ];
 
     final creatures = allCreatures
         .where((creature) => (collection[creature.id] ?? 0) > 0)

@@ -39,67 +39,61 @@ class BattleTurnManager {
     return _activateActor(startedBattle, turnOrder.first.id);
   }
 
-  
-static BattleModel nextTurn(BattleModel battle) {
-  if (battle.isFinished) return battle;
+  static BattleModel nextTurn(BattleModel battle) {
+    if (battle.isFinished) return battle;
 
-  final updatedStatus = battle.calculatedStatus;
+    final updatedStatus = battle.calculatedStatus;
 
-  if (updatedStatus != BattleStatus.ongoing) {
-    return battle.copyWith(status: updatedStatus);
-  }
+    if (updatedStatus != BattleStatus.ongoing) {
+      return battle.copyWith(status: updatedStatus);
+    }
 
-  var nextBattle = battle;
+    var nextBattle = battle;
 
-  final currentActorId = battle.currentActorId;
+    final currentActorId = battle.currentActorId;
 
-  if (currentActorId != null) {
-    nextBattle = BattleService.tickStatusEffectsForCreature(
-      battle: nextBattle,
-      creatureId: currentActorId,
+    if (currentActorId != null) {
+      nextBattle = BattleService.tickStatusEffectsForCreature(
+        battle: nextBattle,
+        creatureId: currentActorId,
+      );
+
+      // Periksa hasil setelah seluruh efek status diproses.
+      final statusAfterEffects = nextBattle.calculatedStatus;
+
+      if (statusAfterEffects != BattleStatus.ongoing) {
+        return nextBattle.copyWith(status: statusAfterEffects);
+      }
+    }
+
+    final turnOrder = BattleService.getTurnOrder(nextBattle);
+
+    if (turnOrder.isEmpty) {
+      return nextBattle.copyWith(status: nextBattle.calculatedStatus);
+    }
+
+    final currentIndex = turnOrder.indexWhere(
+      (creature) => creature.id == currentActorId,
     );
 
-    // Periksa hasil setelah seluruh efek status diproses.
-    final statusAfterEffects = nextBattle.calculatedStatus;
-
-    if (statusAfterEffects != BattleStatus.ongoing) {
-      return nextBattle.copyWith(status: statusAfterEffects);
+    if (currentIndex == -1) {
+      return _activateActor(
+        nextBattle.copyWith(status: nextBattle.calculatedStatus),
+        turnOrder.first.id,
+      );
     }
-  }
 
-  final turnOrder = BattleService.getTurnOrder(nextBattle);
+    final isNewRound = currentIndex == turnOrder.length - 1;
+    final nextIndex = (currentIndex + 1) % turnOrder.length;
+    final nextActor = turnOrder[nextIndex];
 
-  if (turnOrder.isEmpty) {
-    return nextBattle.copyWith(
+    nextBattle = nextBattle.copyWith(
+      turnNumber: isNewRound
+          ? nextBattle.turnNumber + 1
+          : nextBattle.turnNumber,
       status: nextBattle.calculatedStatus,
     );
+
+    return _activateActor(nextBattle, nextActor.id);
   }
-
-  final currentIndex = turnOrder.indexWhere(
-    (creature) => creature.id == currentActorId,
-  );
-
-  if (currentIndex == -1) {
-    return _activateActor(
-      nextBattle.copyWith(
-        status: nextBattle.calculatedStatus,
-      ),
-      turnOrder.first.id,
-    );
-  }
-
-  final isNewRound = currentIndex == turnOrder.length - 1;
-  final nextIndex = (currentIndex + 1) % turnOrder.length;
-  final nextActor = turnOrder[nextIndex];
-
-  nextBattle = nextBattle.copyWith(
-    turnNumber: isNewRound
-        ? nextBattle.turnNumber + 1
-        : nextBattle.turnNumber,
-    status: nextBattle.calculatedStatus,
-  );
-
-  return _activateActor(nextBattle, nextActor.id);
-}
-
 }

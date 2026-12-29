@@ -1,4 +1,3 @@
-
 import '../models/player_model.dart';
 import '../models/region_model.dart';
 import '../data/region_data.dart';
@@ -14,8 +13,7 @@ class RegionProgressService {
 
   bool isBossUnlocked(Player player, Region region) {
     return isRegionUnlocked(player, region.id) &&
-        getNormalWins(player, region.id) >=
-            region.winsRequiredForBoss;
+        getNormalWins(player, region.id) >= region.winsRequiredForBoss;
   }
 
   bool isBossCleared(Player player, Region region) {
@@ -24,10 +22,7 @@ class RegionProgressService {
 
   /// Mencatat kemenangan Normal Battle.
   /// Progres maksimal dibatasi sesuai syarat membuka Boss.
-  Player recordNormalWin({
-    required Player player,
-    required Region region,
-  }) {
+  Player recordNormalWin({required Player player, required Region region}) {
     if (!isRegionUnlocked(player, region.id)) {
       return player;
     }
@@ -38,15 +33,11 @@ class RegionProgressService {
       return player;
     }
 
-    final updatedWins = Map<String, int>.from(
-      player.regionWins,
-    );
+    final updatedWins = Map<String, int>.from(player.regionWins);
 
     updatedWins[region.id] = currentWins + 1;
 
-    return player.copyWith(
-      regionWins: updatedWins,
-    );
+    return player.copyWith(regionWins: updatedWins);
   }
 
   /// Sinkronisasi region yang seharusnya terbuka
@@ -54,17 +45,11 @@ class RegionProgressService {
   ///
   /// Berguna untuk memperbarui save lama ketika
   /// region baru ditambahkan ke dalam game.
-  Player synchronizeUnlockedRegions({
-    required Player player,
-  }) {
-    final updatedRegions = List<String>.from(
-      player.unlockedRegions,
-    );
+  Player synchronizeUnlockedRegions({required Player player}) {
+    final updatedRegions = List<String>.from(player.unlockedRegions);
 
     for (final region in RegionData.getAll()) {
-      final hasClearedBoss = player.clearedBosses.contains(
-        region.bossId,
-      );
+      final hasClearedBoss = player.clearedBosses.contains(region.bossId);
 
       final nextRegionId = region.nextRegionId;
 
@@ -79,36 +64,25 @@ class RegionProgressService {
       return player;
     }
 
-    return player.copyWith(
-      unlockedRegions: updatedRegions,
-    );
+    return player.copyWith(unlockedRegions: updatedRegions);
   }
 
   /// Mencatat kemenangan Boss pertama kali.
   /// Kemenangan pertama membuka Region berikutnya.
-  Player recordBossClear({
-    required Player player,
-    required Region region,
-  }) {
-    if (!isBossUnlocked(player, region) ||
-        isBossCleared(player, region)) {
+  Player recordBossClear({required Player player, required Region region}) {
+    if (!isBossUnlocked(player, region) || isBossCleared(player, region)) {
       return player;
     }
 
-    final updatedBosses = List<String>.from(
-      player.clearedBosses,
-    );
+    final updatedBosses = List<String>.from(player.clearedBosses);
 
     updatedBosses.add(region.bossId);
 
-    final updatedRegions = List<String>.from(
-      player.unlockedRegions,
-    );
+    final updatedRegions = List<String>.from(player.unlockedRegions);
 
     final nextRegionId = region.nextRegionId;
 
-    if (nextRegionId != null &&
-        !updatedRegions.contains(nextRegionId)) {
+    if (nextRegionId != null && !updatedRegions.contains(nextRegionId)) {
       updatedRegions.add(nextRegionId);
     }
 

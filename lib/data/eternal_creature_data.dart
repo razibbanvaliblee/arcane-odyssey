@@ -1,4 +1,3 @@
-
 import '../models/item_model.dart';
 import '../models/rarity_model.dart';
 import '../models/creature_role.dart';
@@ -43,8 +42,5 @@ class EternalCreatureData {
     primaryRole: CreatureRole.healer,
   );
 
-  static const List<Creature> creatures = [
-    azariel,
-    sylvaria,
-  ];
+  static const List<Creature> creatures = [azariel, sylvaria];
 }

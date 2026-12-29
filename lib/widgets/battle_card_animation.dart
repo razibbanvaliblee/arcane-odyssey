@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class BattleCardAnimation extends StatefulWidget {
@@ -16,12 +15,10 @@ class BattleCardAnimation extends StatefulWidget {
   });
 
   @override
-  State<BattleCardAnimation> createState() =>
-      _BattleCardAnimationState();
+  State<BattleCardAnimation> createState() => _BattleCardAnimationState();
 }
 
-class _BattleCardAnimationState
-    extends State<BattleCardAnimation>
+class _BattleCardAnimationState extends State<BattleCardAnimation>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
 
@@ -58,9 +55,7 @@ class _BattleCardAnimationState
     _showDamage = true;
     _controller.forward(from: 0);
 
-    await Future.delayed(
-      const Duration(milliseconds: 650),
-    );
+    await Future.delayed(const Duration(milliseconds: 650));
 
     if (!mounted) return;
 
@@ -89,9 +84,7 @@ class _BattleCardAnimationState
           final progress = _controller.value;
 
           final shake = _showDamage
-              ? (1 - progress) *
-                  5 *
-                  (progress < 0.5 ? 1 : -1)
+              ? (1 - progress) * 5 * (progress < 0.5 ? 1 : -1)
               : 0.0;
 
           return Transform.translate(
@@ -106,12 +99,11 @@ class _BattleCardAnimationState
                     child: IgnorePointer(
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: (_isHealing
-                                  ? Colors.greenAccent
-                                  : Colors.redAccent)
-                              .withValues(
-                            alpha: (1 - progress) * 0.22,
-                          ),
+                          color:
+                              (_isHealing
+                                      ? Colors.greenAccent
+                                      : Colors.redAccent)
+                                  .withValues(alpha: (1 - progress) * 0.22),
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
@@ -136,10 +128,7 @@ class _BattleCardAnimationState
                             fontSize: 20,
                             fontWeight: FontWeight.w900,
                             shadows: const [
-                              Shadow(
-                                color: Colors.black,
-                                blurRadius: 5,
-                              ),
+                              Shadow(color: Colors.black, blurRadius: 5),
                             ],
                           ),
                         ),

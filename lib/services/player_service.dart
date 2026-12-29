@@ -1,4 +1,3 @@
-
 import '../models/player_model.dart';
 
 class PlayerService {
@@ -19,9 +18,7 @@ class PlayerService {
       throw ArgumentError('Jumlah Essence tidak boleh negatif.');
     }
 
-    return player.copyWith(
-      essence: player.essence + amount,
-    );
+    return player.copyWith(essence: player.essence + amount);
   }
 
   /// Mengurangi Essence.
@@ -34,23 +31,16 @@ class PlayerService {
       throw StateError('Essence tidak mencukupi.');
     }
 
-    return player.copyWith(
-      essence: player.essence - amount,
-    );
+    return player.copyWith(essence: player.essence - amount);
   }
 
   /// Menambahkan creature ke koleksi pemain.
   Player addCreature(Player player, String creatureId) {
-    final updatedCollection = Map<String, int>.from(
-      player.creatureCollection,
-    );
+    final updatedCollection = Map<String, int>.from(player.creatureCollection);
 
-    updatedCollection[creatureId] =
-        (updatedCollection[creatureId] ?? 0) + 1;
+    updatedCollection[creatureId] = (updatedCollection[creatureId] ?? 0) + 1;
 
-    return player.copyWith(
-      creatureCollection: updatedCollection,
-    );
+    return player.copyWith(creatureCollection: updatedCollection);
   }
 
   /// Memperbarui jumlah summon pemain.
@@ -59,8 +49,6 @@ class PlayerService {
       throw ArgumentError('Jumlah summon tidak boleh negatif.');
     }
 
-    return player.copyWith(
-      totalSummons: player.totalSummons + amount,
-    );
+    return player.copyWith(totalSummons: player.totalSummons + amount);
   }
 }

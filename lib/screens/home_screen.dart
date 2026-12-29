@@ -137,6 +137,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
+  void _openRenegadeImmortalEvent() {
+    unawaited(_audioService.playUiSfx('audio/sfx/menu_open.mp3'));
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => LimitedEventScreen(
+          gameState: widget.gameState,
+          event: LimitedEventData.renegadeImmortalEvent,
+        ),
+      ),
+    );
+  }
+
   void _onItemTapped(int index) {
     unawaited(_audioService.playUiSfx('audio/sfx/selection.mp3'));
 
@@ -336,6 +350,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final showEclipseOfTheLostSoulsBanner =
         LimitedEventData.eclipseLostSoulsEvent.isActive(now) ||
         now.isBefore(LimitedEventData.eclipseLostSoulsEvent.startAt);
+    final showRenegadeImmortalBanner =
+        LimitedEventData.renegadeImmortalEvent.isActive(now) ||
+        now.isBefore(LimitedEventData.renegadeImmortalEvent.startAt);
 
     return SafeArea(
       child: LayoutBuilder(
@@ -444,6 +461,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         if (showEclipseOfTheLostSoulsBanner) ...[
                           const SizedBox(height: 12),
                           _buildEclipseOfTheLostSoulsBanner(),
+                        ],
+                        if (showRenegadeImmortalBanner) ...[
+                          const SizedBox(height: 12),
+                          _buildRenegadeImmortalBanner(),
                         ],
                         if (widget.gameState.isBossRaidUnlocked) ...[
                           const SizedBox(height: 16),
@@ -1064,6 +1085,130 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 child: Icon(
                   Icons.arrow_forward_rounded,
                   color: Color(0xFFC4A7E7),
+                  size: 19,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+  // ==========================================
+  // RENEGADE IMMORTAL LIMITED EVENT BANNER
+  // ==========================================
+
+  Widget _buildRenegadeImmortalBanner() {
+    final event = LimitedEventData.renegadeImmortalEvent;
+    final now = DateTime.now().toUtc();
+    final isActive = event.isActive(now);
+    final isUpcoming = now.isBefore(event.startAt);
+
+    final characters = LimitedEventData.renegadeImmortalCreatures;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: _openRenegadeImmortalEvent,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          height: 112,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: const Color(0xFFD6AD58).withValues(alpha: 0.8),
+            ),
+            gradient: const LinearGradient(
+              colors: [Color(0xFF49351F), Color(0xFF30221C), Color(0xFF100D18)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+          child: Stack(
+            children: [
+              Positioned(
+                right: -5,
+                top: 4,
+                bottom: 4,
+                width: 190,
+                child: Stack(
+                  alignment: Alignment.centerRight,
+                  children: [
+                    for (int i = 0; i < characters.length; i++)
+                      Positioned(
+                        right: i * 23.0,
+                        top: 8,
+                        bottom: 8,
+                        child: Image.asset(
+                          characters[characters.length - 1 - i].imagePath,
+                          width: 65,
+                          fit: BoxFit.contain,
+                          errorBuilder: (context, error, stackTrace) {
+                            return const SizedBox.shrink();
+                          },
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 12, 160, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.auto_awesome,
+                          color: Color(0xFFFFD166),
+                          size: 13,
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          isActive
+                              ? 'LIMITED EVENT'
+                              : isUpcoming
+                              ? 'COMING SOON'
+                              : 'EVENT ENDED',
+                          style: const TextStyle(
+                            color: Color(0xFFFFD166),
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.3,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    const Text(
+                      'RENEGADE IMMORTAL',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 13,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    const Text(
+                      'PATH BEYOND HEAVEN',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: Color(0xFFFFD166), fontSize: 10),
+                    ),
+                  ],
+                ),
+              ),
+              const Positioned(
+                right: 12,
+                bottom: 9,
+                child: Icon(
+                  Icons.arrow_forward_rounded,
+                  color: Color(0xFFFFD166),
                   size: 19,
                 ),
               ),

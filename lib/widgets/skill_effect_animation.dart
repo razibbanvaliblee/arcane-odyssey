@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../models/battle_skill.dart';
@@ -20,8 +19,7 @@ class SkillEffectAnimation extends StatefulWidget {
   });
 
   @override
-  State<SkillEffectAnimation> createState() =>
-      _SkillEffectAnimationState();
+  State<SkillEffectAnimation> createState() => _SkillEffectAnimationState();
 }
 
 class _SkillEffectAnimationState extends State<SkillEffectAnimation>
@@ -114,9 +112,7 @@ class _SkillEffectAnimationState extends State<SkillEffectAnimation>
 
     _controller = AnimationController(
       vsync: this,
-      duration: Duration(
-        milliseconds: widget.isUltimate ? 1450 : 1050,
-      ),
+      duration: Duration(milliseconds: widget.isUltimate ? 1450 : 1050),
     );
   }
 
@@ -124,8 +120,7 @@ class _SkillEffectAnimationState extends State<SkillEffectAnimation>
   void didUpdateWidget(covariant SkillEffectAnimation oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (widget.trigger != oldWidget.trigger &&
-        widget.trigger > 0) {
+    if (widget.trigger != oldWidget.trigger && widget.trigger > 0) {
       _controller.duration = Duration(
         milliseconds: widget.isUltimate ? 1450 : 1050,
       );
@@ -152,8 +147,7 @@ class _SkillEffectAnimationState extends State<SkillEffectAnimation>
                 animation: _controller,
                 builder: (context, child) {
                   final progress = _controller.value;
-                  final opacity =
-                      (1 - progress).clamp(0.0, 1.0);
+                  final opacity = (1 - progress).clamp(0.0, 1.0);
 
                   final scale = widget.isUltimate
                       ? 0.55 + progress * 1.5
@@ -164,8 +158,7 @@ class _SkillEffectAnimationState extends State<SkillEffectAnimation>
                     children: [
                       // Elemental glow.
                       Opacity(
-                        opacity: opacity *
-                            (widget.isUltimate ? 0.55 : 0.35),
+                        opacity: opacity * (widget.isUltimate ? 0.55 : 0.35),
                         child: Container(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(14),
@@ -196,11 +189,8 @@ class _SkillEffectAnimationState extends State<SkillEffectAnimation>
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: _effectColor.withValues(
-                                    alpha: 0.7,
-                                  ),
-                                  blurRadius:
-                                      widget.isUltimate ? 28 : 16,
+                                  color: _effectColor.withValues(alpha: 0.7),
+                                  blurRadius: widget.isUltimate ? 28 : 16,
                                   spreadRadius: 3,
                                 ),
                               ],
@@ -221,8 +211,7 @@ class _SkillEffectAnimationState extends State<SkillEffectAnimation>
                             shadows: [
                               Shadow(
                                 color: _effectColor,
-                                blurRadius:
-                                    widget.isUltimate ? 30 : 18,
+                                blurRadius: widget.isUltimate ? 30 : 18,
                               ),
                             ],
                           ),
@@ -264,11 +253,9 @@ class _SkillEffectAnimationState extends State<SkillEffectAnimation>
 
                       // Magical particles.
                       ...List.generate(4, (index) {
-                        final angle =
-                            (index * 1.5708) + progress * 3.1416;
+                        final angle = (index * 1.5708) + progress * 3.1416;
                         final distance =
-                            (widget.isUltimate ? 55.0 : 38.0) *
-                                progress;
+                            (widget.isUltimate ? 55.0 : 38.0) * progress;
 
                         return Transform.translate(
                           offset: Offset(

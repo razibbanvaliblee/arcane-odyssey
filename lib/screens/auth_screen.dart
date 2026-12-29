@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../models/user_model.dart';
@@ -7,10 +6,7 @@ import '../services/auth_service.dart';
 class AuthScreen extends StatefulWidget {
   final Future<void> Function(UserModel user) onAuthenticated;
 
-  const AuthScreen({
-    super.key,
-    required this.onAuthenticated,
-  });
+  const AuthScreen({super.key, required this.onAuthenticated});
 
   @override
   State<AuthScreen> createState() => _AuthScreenState();
@@ -106,11 +102,7 @@ class _AuthScreenState extends State<AuthScreen> {
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [
-              Color(0xFF0D0B18),
-              Color(0xFF211735),
-              Color(0xFF171329),
-            ],
+            colors: [Color(0xFF0D0B18), Color(0xFF211735), Color(0xFF171329)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -120,16 +112,13 @@ class _AuthScreenState extends State<AuthScreen> {
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: 460,
-                ),
+                constraints: const BoxConstraints(maxWidth: 460),
                 child: Card(
                   color: const Color(0xFF211B38),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(22),
                     side: BorderSide(
-                      color: const Color(0xFF8B5CF6)
-                          .withValues(alpha: 0.4),
+                      color: const Color(0xFF8B5CF6).withValues(alpha: 0.4),
                     ),
                   ),
                   child: Padding(
@@ -160,9 +149,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                 ? 'Welcome back, Summoner.'
                                 : 'Begin your journey in Aetherion.',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: Colors.white60,
-                            ),
+                            style: const TextStyle(color: Colors.white60),
                           ),
                           const SizedBox(height: 28),
 
@@ -191,8 +178,7 @@ class _AuthScreenState extends State<AuthScreen> {
                             suffix: IconButton(
                               onPressed: () {
                                 setState(() {
-                                  _obscurePassword =
-                                      !_obscurePassword;
+                                  _obscurePassword = !_obscurePassword;
                                 });
                               },
                               icon: Icon(
@@ -212,8 +198,7 @@ class _AuthScreenState extends State<AuthScreen> {
                               icon: Icons.lock_reset,
                               obscure: true,
                               validator: (value) {
-                                if (value !=
-                                    _passwordController.text) {
+                                if (value != _passwordController.text) {
                                   return 'Password tidak cocok.';
                                 }
 
@@ -228,9 +213,7 @@ class _AuthScreenState extends State<AuthScreen> {
                               width: double.infinity,
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: Colors.red.withValues(
-                                  alpha: 0.12,
-                                ),
+                                color: Colors.red.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Text(
@@ -252,11 +235,9 @@ class _AuthScreenState extends State<AuthScreen> {
                             child: FilledButton(
                               onPressed: _isLoading ? null : _submit,
                               style: FilledButton.styleFrom(
-                                backgroundColor:
-                                    const Color(0xFF8B5CF6),
+                                backgroundColor: const Color(0xFF8B5CF6),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius:
-                                      BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
                               ),
                               child: _isLoading
@@ -268,9 +249,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                       ),
                                     )
                                   : Text(
-                                      _isLogin
-                                          ? 'LOGIN'
-                                          : 'CREATE ACCOUNT',
+                                      _isLogin ? 'LOGIN' : 'CREATE ACCOUNT',
                                       style: const TextStyle(
                                         fontWeight: FontWeight.bold,
                                         letterSpacing: 1.2,
@@ -282,16 +261,12 @@ class _AuthScreenState extends State<AuthScreen> {
                           const SizedBox(height: 18),
 
                           TextButton(
-                            onPressed: _isLoading
-                                ? null
-                                : _toggleMode,
+                            onPressed: _isLoading ? null : _toggleMode,
                             child: Text(
                               _isLogin
                                   ? "Don't have an account? Register"
                                   : 'Already have an account? Login',
-                              style: const TextStyle(
-                                color: Color(0xFFB794F6),
-                              ),
+                              style: const TextStyle(color: Color(0xFFB794F6)),
                             ),
                           ),
 
@@ -331,31 +306,22 @@ class _AuthScreenState extends State<AuthScreen> {
       style: const TextStyle(color: Colors.white),
       decoration: InputDecoration(
         labelText: label,
-        prefixIcon: Icon(
-          icon,
-          color: const Color(0xFFB794F6),
-        ),
+        prefixIcon: Icon(icon, color: const Color(0xFFB794F6)),
         suffixIcon: suffix,
         filled: true,
         fillColor: const Color(0xFF171329),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(
-            color: Color(0xFF493A65),
-          ),
+          borderSide: const BorderSide(color: Color(0xFF493A65)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(
-            color: Color(0xFF8B5CF6),
-            width: 1.5,
-          ),
+          borderSide: const BorderSide(color: Color(0xFF8B5CF6), width: 1.5),
         ),
       ),
-      validator: validator ??
+      validator:
+          validator ??
           (value) {
             if (value == null || value.trim().isEmpty) {
               return '$label wajib diisi.';

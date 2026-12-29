@@ -72,10 +72,6 @@ class LimitedSummonService {
       throw ArgumentError('Jumlah Limited Summon hanya boleh 1 atau 10.');
     }
 
-    if (event.ticketGoldCost <= 0) {
-      throw StateError('Harga Limited Summon tidak valid.');
-    }
-
     // Ben 10 tetap menggunakan harga summon khusus.
     if (event.id == LimitedEventData.ben10Id) {
       return 2000 * quantity;
@@ -86,18 +82,8 @@ class LimitedSummonService {
 
   /// Limited Summon.
   ///
-  /// Eclipse:
-  /// - x1 atau x5.
-  /// - Essence random 1-50 per summon.
-  /// - Peluang token 0.5% per summon (mekanik lama dipertahankan).
-  ///
-  /// Eternal Dawn:
-  /// - x1 = 2.500 Gold.
-  /// - x5 = 10.000 Gold.
-  /// - Essence random 1-50 per summon.
-  /// - Peluang 0.3% untuk mendapatkan 1 Primordial Token per summon.
-  ///
-  /// Event lain tetap menggunakan mekanik token lama.
+  /// Eclipse dan Eternal Dawn memiliki mekanik Essence/token khusus.
+  /// Event kolaborasi lainnya memperoleh 1-10 token per summon.
   LimitedSummonResult summon(
     Player player,
     LimitedEvent event, {
@@ -122,16 +108,13 @@ class LimitedSummonService {
 
     if (isEclipse || isEternalDawn) {
       for (var i = 0; i < quantity; i++) {
-        // Essence random 1-50 untuk setiap summon.
         essenceGained += _random.nextInt(50) + 1;
 
         final bool tokenDropped;
 
         if (isEternalDawn) {
-          // 3 dari 1.000 kemungkinan = 0.3%.
           tokenDropped = _random.nextInt(1000) < 3;
         } else {
-          // Pertahankan peluang Eclipse yang sudah berjalan.
           tokenDropped = _random.nextInt(200) == 0;
         }
 
@@ -142,7 +125,7 @@ class LimitedSummonService {
         essence: updatedPlayer.essence + essenceGained,
       );
     } else {
-      // Mekanik token event lama tetap dipertahankan.
+      // Renegade Immortal menggunakan sistem token event umum.
       for (var i = 0; i < quantity; i++) {
         tokenRewards.add(_random.nextInt(10) + 1);
       }
@@ -203,12 +186,13 @@ class LimitedSummonService {
       throw StateError('Data creature reward tidak ditemukan.');
     }
 
-    // Creature dari event-event ini hanya boleh ditukar satu kali.
+    // Creature dari event-event tertentu hanya boleh ditukar satu kali.
     if ((event.id == LimitedEventData.eldenRingId ||
             event.id == LimitedEventData.eternalDawnId ||
             event.id == LimitedEventData.ben10Id ||
             event.id == LimitedEventData.leviathansDominionId ||
-            event.id == LimitedEventData.eclipseLostSoulsId) &&
+            event.id == LimitedEventData.eclipseLostSoulsId ||
+            event.id == LimitedEventData.renegadeImmortalId) &&
         (player.creatureCollection[creature.id] ?? 0) > 0) {
       throw StateError('Creature ini sudah dimiliki.');
     }

@@ -1,4 +1,3 @@
-
 import 'dart:math';
 
 import '../data/item_data.dart';
@@ -24,8 +23,7 @@ class RngService {
       return rarity.weight * weightMultiplier;
     }
 
-    final multiplier =
-        weightMultiplier + (luckLevel * luckBonusPerLevel);
+    final multiplier = weightMultiplier + (luckLevel * luckBonusPerLevel);
 
     return rarity.weight * multiplier;
   }
@@ -34,8 +32,7 @@ class RngService {
   Rarity rollRarity({int luckLevel = 0}) {
     final totalWeight = Rarity.values.fold<int>(
       0,
-      (total, rarity) =>
-          total + _getAdjustedWeight(rarity, luckLevel),
+      (total, rarity) => total + _getAdjustedWeight(rarity, luckLevel),
     );
 
     final roll = _random.nextInt(totalWeight);
@@ -53,18 +50,14 @@ class RngService {
   }
 
   /// Menghasilkan rarity dengan batas minimum untuk sistem Pity.
-  Rarity rollRarityWithMinimum(
-    Rarity minimumRarity, {
-    int luckLevel = 0,
-  }) {
+  Rarity rollRarityWithMinimum(Rarity minimumRarity, {int luckLevel = 0}) {
     final eligibleRarities = Rarity.values
         .where((rarity) => rarity.index >= minimumRarity.index)
         .toList();
 
     final totalWeight = eligibleRarities.fold<int>(
       0,
-      (total, rarity) =>
-          total + _getAdjustedWeight(rarity, luckLevel),
+      (total, rarity) => total + _getAdjustedWeight(rarity, luckLevel),
     );
 
     final roll = _random.nextInt(totalWeight);

@@ -1,4 +1,3 @@
-
 import '../models/player_model.dart';
 import 'player_service.dart';
 
@@ -9,7 +8,7 @@ class LuckService {
   final PlayerService _playerService;
 
   LuckService({PlayerService? playerService})
-      : _playerService = playerService ?? PlayerService();
+    : _playerService = playerService ?? PlayerService();
 
   int getUpgradeCost(int currentLevel) {
     if (currentLevel >= maxLuckLevel) {
@@ -34,13 +33,8 @@ class LuckService {
       throw StateError('Essence tidak mencukupi.');
     }
 
-    final updatedPlayer = _playerService.spendEssence(
-      player,
-      cost,
-    );
+    final updatedPlayer = _playerService.spendEssence(player, cost);
 
-    return updatedPlayer.copyWith(
-      luckLevel: player.luckLevel + 1,
-    );
+    return updatedPlayer.copyWith(luckLevel: player.luckLevel + 1);
   }
 }

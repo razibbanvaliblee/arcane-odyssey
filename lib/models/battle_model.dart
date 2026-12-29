@@ -1,12 +1,7 @@
-
 import 'battle_creature.dart';
 import 'battle_status_effect.dart';
 
-enum BattleStatus {
-  ongoing,
-  victory,
-  defeat,
-}
+enum BattleStatus { ongoing, victory, defeat }
 
 class BattleModel {
   final List<BattleCreature> playerTeam;
@@ -60,7 +55,6 @@ class BattleModel {
     List<BattleStatusEffect>? statusEffects,
     Map<String, int>? bossSkillCooldowns,
     Map<String, int>? bossPhaseNumbers,
-    
   }) {
     return BattleModel(
       playerTeam: playerTeam ?? this.playerTeam,
@@ -70,8 +64,7 @@ class BattleModel {
       currentActorId: currentActorId ?? this.currentActorId,
       battleLogs: battleLogs ?? this.battleLogs,
       statusEffects: statusEffects ?? this.statusEffects,
-      bossSkillCooldowns:
-      bossSkillCooldowns ?? this.bossSkillCooldowns,
+      bossSkillCooldowns: bossSkillCooldowns ?? this.bossSkillCooldowns,
       bossPhaseNumbers: bossPhaseNumbers ?? this.bossPhaseNumbers,
     );
   }

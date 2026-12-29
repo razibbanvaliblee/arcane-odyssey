@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../data/item_data.dart';
@@ -47,10 +46,7 @@ class ProfileScreen extends StatelessWidget {
       builder: (dialogContext) {
         return AlertDialog(
           backgroundColor: _cardColor,
-          title: const Text(
-            'Logout',
-            style: TextStyle(color: Colors.white),
-          ),
+          title: const Text('Logout', style: TextStyle(color: Colors.white)),
           content: const Text(
             'Apakah kamu yakin ingin keluar dari akun ini?\n\n'
             'Progress permainan akan disimpan.',
@@ -63,9 +59,7 @@ class ProfileScreen extends StatelessWidget {
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              style: FilledButton.styleFrom(
-                backgroundColor: Colors.redAccent,
-              ),
+              style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
               child: const Text('LOGOUT'),
             ),
           ],
@@ -93,8 +87,7 @@ class ProfileScreen extends StatelessWidget {
 
         final ownedCreatures = allCreatures
             .where(
-              (creature) =>
-                  (player.creatureCollection[creature.id] ?? 0) > 0,
+              (creature) => (player.creatureCollection[creature.id] ?? 0) > 0,
             )
             .length;
 
@@ -276,17 +269,15 @@ class ProfileScreen extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 10),
-                              Expanded(
-                                child: _buildLuckCard(player.luckLevel),
-                              ),
+                              Expanded(child: _buildLuckCard(player.luckLevel)),
                             ],
                           ),
-const SizedBox(height: 20),
+                          const SizedBox(height: 20),
 
-_buildSectionTitle('AUDIO SETTINGS'),
-const SizedBox(height: 10),
+                          _buildSectionTitle('AUDIO SETTINGS'),
+                          const SizedBox(height: 10),
 
-_buildAudioSettings(),
+                          _buildAudioSettings(),
                           const SizedBox(height: 20),
                         ],
                       ),
@@ -304,24 +295,15 @@ _buildAudioSettings(),
   Widget _buildIdentityCard(String playerName) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 24,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         gradient: const LinearGradient(
-          colors: [
-            Color(0xFF58318C),
-            Color(0xFF302047),
-            Color(0xFF211B38),
-          ],
+          colors: [Color(0xFF58318C), Color(0xFF302047), Color(0xFF211B38)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        border: Border.all(
-          color: _purple.withValues(alpha: 0.6),
-        ),
+        border: Border.all(color: _purple.withValues(alpha: 0.6)),
         boxShadow: [
           BoxShadow(
             color: _purple.withValues(alpha: 0.12),
@@ -338,22 +320,12 @@ _buildAudioSettings(),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: _purple.withValues(alpha: 0.25),
-              border: Border.all(
-                color: _gold,
-                width: 2.5,
-              ),
+              border: Border.all(color: _gold, width: 2.5),
               boxShadow: [
-                BoxShadow(
-                  color: _gold.withValues(alpha: 0.15),
-                  blurRadius: 18,
-                ),
+                BoxShadow(color: _gold.withValues(alpha: 0.15), blurRadius: 18),
               ],
             ),
-            child: const Icon(
-              Icons.person,
-              size: 52,
-              color: _gold,
-            ),
+            child: const Icon(Icons.person, size: 52, color: _gold),
           ),
           const SizedBox(height: 16),
           const Text(
@@ -381,23 +353,15 @@ _buildAudioSettings(),
           const Text(
             'Adventurer of Aetherion',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Colors.white60,
-              fontSize: 12,
-            ),
+            style: TextStyle(color: Colors.white60, fontSize: 12),
           ),
           const SizedBox(height: 16),
           Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 6,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             decoration: BoxDecoration(
               color: _gold.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: _gold.withValues(alpha: 0.4),
-              ),
+              border: Border.all(color: _gold.withValues(alpha: 0.4)),
             ),
             child: const Text(
               '✦  ETERNAL SUMMONER  ✦',
@@ -413,155 +377,143 @@ _buildAudioSettings(),
       ),
     );
   }
-Widget _buildAudioSettings() {
-  return ListenableBuilder(
-    listenable: audioService,
-    builder: (context, child) {
-      return _panel(
-        padding: const EdgeInsets.all(16),
-        borderColor: _purple.withValues(alpha: 0.35),
-        child: Column(
-          children: [
-            _buildAudioToggle(
-              icon: Icons.music_note,
-              title: 'Background Music',
-              subtitle: 'Play music during your adventure',
-              value: audioService.bgmEnabled,
-              onChanged: audioService.setBgmEnabled,
-            ),
 
-            const SizedBox(height: 12),
+  Widget _buildAudioSettings() {
+    return ListenableBuilder(
+      listenable: audioService,
+      builder: (context, child) {
+        return _panel(
+          padding: const EdgeInsets.all(16),
+          borderColor: _purple.withValues(alpha: 0.35),
+          child: Column(
+            children: [
+              _buildAudioToggle(
+                icon: Icons.music_note,
+                title: 'Background Music',
+                subtitle: 'Play music during your adventure',
+                value: audioService.bgmEnabled,
+                onChanged: audioService.setBgmEnabled,
+              ),
 
-            _buildVolumeSlider(
-              title: 'Music Volume',
-              value: audioService.bgmVolume,
-              enabled: audioService.bgmEnabled,
-              onChanged: audioService.setBgmVolume,
-            ),
+              const SizedBox(height: 12),
 
-            const Divider(
-              color: Colors.white12,
-              height: 28,
-            ),
+              _buildVolumeSlider(
+                title: 'Music Volume',
+                value: audioService.bgmVolume,
+                enabled: audioService.bgmEnabled,
+                onChanged: audioService.setBgmVolume,
+              ),
 
-            _buildAudioToggle(
-              icon: Icons.volume_up,
-              title: 'Sound Effects',
-              subtitle: 'Play sounds during game actions',
-              value: audioService.sfxEnabled,
-              onChanged: audioService.setSfxEnabled,
-            ),
+              const Divider(color: Colors.white12, height: 28),
 
-            const SizedBox(height: 12),
+              _buildAudioToggle(
+                icon: Icons.volume_up,
+                title: 'Sound Effects',
+                subtitle: 'Play sounds during game actions',
+                value: audioService.sfxEnabled,
+                onChanged: audioService.setSfxEnabled,
+              ),
 
-            _buildVolumeSlider(
-              title: 'Sound Effects Volume',
-              value: audioService.sfxVolume,
-              enabled: audioService.sfxEnabled,
-              onChanged: audioService.setSfxVolume,
-            ),
-          ],
+              const SizedBox(height: 12),
+
+              _buildVolumeSlider(
+                title: 'Sound Effects Volume',
+                value: audioService.sfxVolume,
+                enabled: audioService.sfxEnabled,
+                onChanged: audioService.setSfxVolume,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildAudioToggle({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) {
+    return Row(
+      children: [
+        Icon(icon, color: _gold, size: 25),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                subtitle,
+                style: const TextStyle(color: Colors.white54, fontSize: 10),
+              ),
+            ],
+          ),
         ),
-      );
-    },
-  );
-}
+        Switch(value: value, activeThumbColor: _gold, onChanged: onChanged),
+      ],
+    );
+  }
 
-Widget _buildAudioToggle({
-  required IconData icon,
-  required String title,
-  required String subtitle,
-  required bool value,
-  required ValueChanged<bool> onChanged,
-}) {
-  return Row(
-    children: [
-      Icon(icon, color: _gold, size: 25),
-      const SizedBox(width: 12),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildVolumeSlider({
+    required String title,
+    required double value,
+    required bool enabled,
+    required ValueChanged<double> onChanged,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
               title,
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: 13,
+              style: TextStyle(
+                color: enabled ? Colors.white70 : Colors.white30,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
               ),
             ),
-            const SizedBox(height: 3),
             Text(
-              subtitle,
-              style: const TextStyle(
-                color: Colors.white54,
-                fontSize: 10,
+              '${(value * 100).round()}%',
+              style: TextStyle(
+                color: enabled ? _gold : Colors.white30,
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
               ),
             ),
           ],
         ),
-      ),
-      Switch(
-        value: value,
-        activeThumbColor: _gold,
-        onChanged: onChanged,
-      ),
-    ],
-  );
-}
+        Slider(
+          value: value,
+          min: 0,
+          max: 1,
+          divisions: 20,
+          activeColor: _purple,
+          inactiveColor: Colors.white12,
+          onChanged: enabled ? onChanged : null,
+        ),
+      ],
+    );
+  }
 
-Widget _buildVolumeSlider({
-  required String title,
-  required double value,
-  required bool enabled,
-  required ValueChanged<double> onChanged,
-}) {
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            title,
-            style: TextStyle(
-              color: enabled ? Colors.white70 : Colors.white30,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          Text(
-            '${(value * 100).round()}%',
-            style: TextStyle(
-              color: enabled ? _gold : Colors.white30,
-              fontSize: 11,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
-      ),
-      Slider(
-        value: value,
-        min: 0,
-        max: 1,
-        divisions: 20,
-        activeColor: _purple,
-        inactiveColor: Colors.white12,
-        onChanged: enabled ? onChanged : null,
-      ),
-    ],
-  );
-}
   Widget _buildAccountCard() {
     return _panel(
       padding: const EdgeInsets.all(14),
       child: Row(
         children: [
-          const Icon(
-            Icons.account_circle,
-            color: _purple,
-            size: 28,
-          ),
+          const Icon(Icons.account_circle, color: _purple, size: 28),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -602,16 +554,11 @@ Widget _buildVolumeSlider({
     required Color color,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 8,
-        vertical: 14,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
       decoration: BoxDecoration(
         color: _cardColor,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: color.withValues(alpha: 0.3),
-        ),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Column(
         children: [
@@ -647,11 +594,7 @@ Widget _buildVolumeSlider({
       padding: const EdgeInsets.all(14),
       child: Column(
         children: [
-          const Icon(
-            Icons.access_time,
-            color: _gold,
-            size: 24,
-          ),
+          const Icon(Icons.access_time, color: _gold, size: 24),
           const SizedBox(height: 8),
           const Text(
             'LAST ACTIVE',
@@ -685,10 +628,7 @@ Widget _buildVolumeSlider({
         icon: const Icon(Icons.logout, size: 18),
         label: const Text(
           'LOGOUT',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            letterSpacing: 1,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1),
         ),
         style: OutlinedButton.styleFrom(
           foregroundColor: Colors.redAccent,
@@ -702,16 +642,9 @@ Widget _buildVolumeSlider({
     );
   }
 
-  Widget _buildSectionHeader(
-    String title,
-    String subtitle,
-    IconData icon,
-  ) {
+  Widget _buildSectionHeader(String title, String subtitle, IconData icon) {
     return _panel(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 18,
-        vertical: 16,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       borderColor: _purple.withValues(alpha: 0.4),
       child: Row(
         children: [
@@ -722,11 +655,7 @@ Widget _buildVolumeSlider({
               color: _purple.withValues(alpha: 0.18),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(
-              icon,
-              color: _gold,
-              size: 24,
-            ),
+            child: Icon(icon, color: _gold, size: 24),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -745,10 +674,7 @@ Widget _buildVolumeSlider({
                 const SizedBox(height: 5),
                 Text(
                   subtitle,
-                  style: const TextStyle(
-                    color: Colors.white54,
-                    fontSize: 11,
-                  ),
+                  style: const TextStyle(color: Colors.white54, fontSize: 11),
                 ),
               ],
             ),
@@ -790,16 +716,11 @@ Widget _buildVolumeSlider({
     required Color color,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 10,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: _cardColor,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: color.withValues(alpha: 0.3),
-        ),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
@@ -827,10 +748,7 @@ Widget _buildVolumeSlider({
                   label,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white54,
-                    fontSize: 10,
-                  ),
+                  style: const TextStyle(color: Colors.white54, fontSize: 10),
                 ),
               ],
             ),
@@ -853,11 +771,7 @@ Widget _buildVolumeSlider({
               color: _orange.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(
-              Icons.event,
-              color: _orange,
-              size: 23,
-            ),
+            child: const Icon(Icons.event, color: _orange, size: 23),
           ),
           const SizedBox(width: 13),
           const Expanded(
@@ -876,10 +790,7 @@ Widget _buildVolumeSlider({
                 SizedBox(height: 4),
                 Text(
                   'Total summons from limited events',
-                  style: TextStyle(
-                    color: Colors.white54,
-                    fontSize: 10,
-                  ),
+                  style: TextStyle(color: Colors.white54, fontSize: 10),
                 ),
               ],
             ),
@@ -910,11 +821,7 @@ Widget _buildVolumeSlider({
         children: [
           const Row(
             children: [
-              Icon(
-                Icons.menu_book,
-                color: _gold,
-                size: 22,
-              ),
+              Icon(Icons.menu_book, color: _gold, size: 22),
               SizedBox(width: 10),
               Text(
                 'AETHERION BESTIARY',
@@ -933,10 +840,7 @@ Widget _buildVolumeSlider({
             children: [
               Text(
                 '$owned / $total Creatures Discovered',
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 12,
-                ),
+                style: const TextStyle(color: Colors.white70, fontSize: 12),
               ),
               Text(
                 '${(progress * 100).toStringAsFixed(1)}%',
@@ -961,10 +865,7 @@ Widget _buildVolumeSlider({
           const SizedBox(height: 10),
           const Text(
             'Collect creatures from Normal Summon and Limited Events.',
-            style: TextStyle(
-              color: Colors.white38,
-              fontSize: 10,
-            ),
+            style: TextStyle(color: Colors.white38, fontSize: 10),
           ),
         ],
       ),
@@ -985,9 +886,7 @@ Widget _buildVolumeSlider({
       decoration: BoxDecoration(
         color: _cardColor,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: color.withValues(alpha: 0.35),
-        ),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1036,18 +935,12 @@ Widget _buildVolumeSlider({
       decoration: BoxDecoration(
         color: _cardColor,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: _gold.withValues(alpha: 0.35),
-        ),
+        border: Border.all(color: _gold.withValues(alpha: 0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
-            Icons.casino,
-            color: _gold,
-            size: 23,
-          ),
+          const Icon(Icons.casino, color: _gold, size: 23),
           const SizedBox(height: 9),
           const Text(
             'Luck Level',
@@ -1073,10 +966,7 @@ Widget _buildVolumeSlider({
           const SizedBox(height: 9),
           const Text(
             'Luck Upgrade',
-            style: TextStyle(
-              color: Colors.white38,
-              fontSize: 10,
-            ),
+            style: TextStyle(color: Colors.white38, fontSize: 10),
           ),
         ],
       ),

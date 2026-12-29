@@ -1,4 +1,3 @@
-
 import '../models/battle_model.dart';
 import 'battle_service.dart';
 
@@ -8,9 +7,7 @@ class BattleTurnService {
     final order = BattleService.getTurnOrder(battle);
 
     if (order.isEmpty) {
-      return battle.copyWith(
-        status: battle.calculatedStatus,
-      );
+      return battle.copyWith(status: battle.calculatedStatus);
     }
 
     return battle.copyWith(
@@ -30,18 +27,14 @@ class BattleTurnService {
     final order = BattleService.getTurnOrder(battle);
 
     if (order.isEmpty) {
-      return battle.copyWith(
-        status: battle.calculatedStatus,
-      );
+      return battle.copyWith(status: battle.calculatedStatus);
     }
 
     final currentIndex = order.indexWhere(
       (creature) => creature.id == battle.currentActorId,
     );
 
-    final nextIndex = currentIndex < 0
-        ? 0
-        : (currentIndex + 1) % order.length;
+    final nextIndex = currentIndex < 0 ? 0 : (currentIndex + 1) % order.length;
 
     final nextActor = order[nextIndex];
 
@@ -50,9 +43,7 @@ class BattleTurnService {
 
     final updatedBattle = battle.copyWith(
       currentActorId: nextActor.id,
-      turnNumber: isNewRound
-          ? battle.turnNumber + 1
-          : battle.turnNumber,
+      turnNumber: isNewRound ? battle.turnNumber + 1 : battle.turnNumber,
     );
 
     return updatedBattle.copyWith(

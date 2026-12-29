@@ -1,9 +1,6 @@
-
 import 'item_model.dart';
 
-enum ShopCurrency {
-  gold,
-}
+enum ShopCurrency { gold }
 
 class LimitedCreature {
   final Creature creature;

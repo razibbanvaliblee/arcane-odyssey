@@ -1,4 +1,3 @@
-
 import 'item_model.dart';
 import 'rarity_model.dart';
 

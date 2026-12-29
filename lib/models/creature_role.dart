@@ -1,6 +1,1 @@
-enum CreatureRole {
-  dps,
-  healer,
-  support,
-  tank,
-}
+enum CreatureRole { dps, healer, support, tank }

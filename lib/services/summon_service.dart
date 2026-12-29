@@ -1,4 +1,3 @@
-
 import '../models/player_model.dart';
 import '../models/summon_result_model.dart';
 import '../models/item_model.dart';
@@ -16,11 +15,9 @@ class SummonService {
   final RngService _rngService;
   final PlayerService _playerService;
 
-  SummonService({
-    RngService? rngService,
-    PlayerService? playerService,
-  })  : _rngService = rngService ?? RngService(),
-        _playerService = playerService ?? PlayerService();
+  SummonService({RngService? rngService, PlayerService? playerService})
+    : _rngService = rngService ?? RngService(),
+      _playerService = playerService ?? PlayerService();
 
   SummonResult summon(Player player, {required int quantity}) {
     if (quantity != 1 && quantity != 10) {
@@ -31,9 +28,7 @@ class SummonService {
       throw ArgumentError('Level Luck tidak valid.');
     }
 
-    final cost = quantity == 1
-        ? singleSummonCost
-        : tenSummonCost;
+    final cost = quantity == 1 ? singleSummonCost : tenSummonCost;
 
     if (player.gold < cost) {
       throw StateError('Gold tidak mencukupi.');
@@ -52,34 +47,22 @@ class SummonService {
       final alreadyOwned =
           (updatedPlayer.creatureCollection[creature.id] ?? 0) > 0;
 
-      updatedPlayer = _playerService.addCreature(
-        updatedPlayer,
-        creature.id,
-      );
+      updatedPlayer = _playerService.addCreature(updatedPlayer, creature.id);
 
       if (alreadyOwned) {
         final essence = creature.rarity.essenceValue;
 
-        updatedPlayer = _playerService.addEssence(
-          updatedPlayer,
-          essence,
-        );
+        updatedPlayer = _playerService.addEssence(updatedPlayer, essence);
 
         essenceGained += essence;
       }
 
-      updatedPlayer = _updatePityCounters(
-        updatedPlayer,
-        rarity,
-      );
+      updatedPlayer = _updatePityCounters(updatedPlayer, rarity);
 
       results.add(creature);
     }
 
-    updatedPlayer = _playerService.updateTotalSummons(
-      updatedPlayer,
-      quantity,
-    );
+    updatedPlayer = _playerService.updateTotalSummons(updatedPlayer, quantity);
 
     return SummonResult(
       creatures: results,
@@ -103,17 +86,12 @@ class SummonService {
       );
     }
 
-    return _rngService.rollRarity(
-      luckLevel: player.luckLevel,
-    );
+    return _rngService.rollRarity(luckLevel: player.luckLevel);
   }
 
   Player _updatePityCounters(Player player, Rarity rarity) {
     if (rarity.index >= Rarity.legendary.index) {
-      return player.copyWith(
-        epicPity: 0,
-        legendaryPity: 0,
-      );
+      return player.copyWith(epicPity: 0, legendaryPity: 0);
     }
 
     if (rarity.index >= Rarity.epic.index) {

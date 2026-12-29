@@ -1200,6 +1200,232 @@ class LimitedEventData {
     startAt: eclipseLostSoulsStartAt,
   );
 
+  // ============================================================
+  // RENEGADE IMMORTAL LIMITED EVENT
+  // PATH BEYOND HEAVEN
+  // ============================================================
+
+  static const String renegadeImmortalId = 'renegade_immortal_01';
+
+  // 29 December 2026, 12:00 WIB (05:00 UTC).
+  // Event berlangsung tepat 48 jam.
+  static final DateTime renegadeImmortalStartAt = DateTime.utc(
+    2026,
+    12,
+    29,
+    5,
+    0,
+  );
+
+  static const int renegadeImmortalTicketGoldCost = 2500;
+  static const int renegadeImmortalX10GoldCost = 25000;
+
+  static const int wangLinLifeDeathTokenCost = 2500;
+  static const int liMuwanTokenCost = 3500;
+  static const int situNanTokenCost = 4000;
+  static const int wangLinAncientGodTokenCost = 6500;
+  static const int tuoSenTokenCost = 7000;
+  static const int wangLinAncientDaoTokenCost = 8000;
+
+  // ------------------------------------------------------------
+  // WANG LIN - LIFE AND DEATH DAO - MYTHICAL
+  // ------------------------------------------------------------
+
+  static const Creature renegadeWangLinLifeDeath = Creature(
+    id: 'renegade_immortal_wang_lin_life_death',
+    name: 'Wang Lin - Life and Death Dao',
+    description:
+        'The Daoist of Life and Death. A cultivator who comprehends '
+        'the cycle of life, death, and reincarnation, wielding the '
+        'power of Samsara against his enemies.',
+    rarity: Rarity.mythical,
+    element: 'Dark',
+    power: 16000,
+    imagePath: 'assets/images/creatures/wang_lin_life_and_death_dao.png',
+    baseHp: 1500,
+    baseAtk: 420,
+    baseDef: 135,
+    baseSpd: 70,
+    primaryRole: CreatureRole.dps,
+  );
+
+  // ------------------------------------------------------------
+  // WANG LIN - ANCIENT GOD 7-STAR - CELESTIAL
+  // ------------------------------------------------------------
+
+  static const Creature renegadeWangLinAncientGod = Creature(
+    id: 'renegade_immortal_wang_lin_ancient_god',
+    name: 'Wang Lin - Ancient God 7-Star',
+    description:
+        'The Seven-Star Ancient God. A supreme physical cultivator '
+        'whose immense strength and ancient bloodline empower '
+        'devastating strikes against powerful enemies.',
+    rarity: Rarity.celestial,
+    element: 'Light',
+    power: 20500,
+    imagePath: 'assets/images/creatures/wang_lin_ancient_god_7_star.png',
+    baseHp: 2200,
+    baseAtk: 460,
+    baseDef: 190,
+    baseSpd: 65,
+    primaryRole: CreatureRole.dps,
+  );
+
+  // ------------------------------------------------------------
+  // WANG LIN - ANCIENT DAO - CELESTIAL
+  // ------------------------------------------------------------
+
+  static const Creature renegadeWangLinAncientDao = Creature(
+    id: 'renegade_immortal_wang_lin_ancient_dao',
+    name: 'Wang Lin - Ancient Dao',
+    description:
+        'The Ancient Dao Sovereign. A cultivator who unites the '
+        'powers of Ancient God, Ancient Demon, and Ancient '
+        'Devil, suppressing all opposition with supreme Dao power.',
+    rarity: Rarity.celestial,
+    element: 'Dark',
+    power: 22000,
+    imagePath: 'assets/images/creatures/wang_lin_ancient_dao.png',
+    baseHp: 2100,
+    baseAtk: 520,
+    baseDef: 180,
+    baseSpd: 72,
+    primaryRole: CreatureRole.dps,
+    secondaryRole: CreatureRole.support,
+  );
+
+  // ------------------------------------------------------------
+  // LI MUWAN - IMMORTAL ALCHEMIST - DIVINE
+  // ------------------------------------------------------------
+
+  static const Creature renegadeLiMuwan = Creature(
+    id: 'renegade_immortal_li_muwan',
+    name: 'Li Muwan - Immortal Alchemist',
+    description:
+        'The Immortal Alchemist. A gifted cultivator and Wang Lin’s '
+        'beloved, whose mastery of alchemy and profound devotion '
+        'bring healing and protection to her companions.',
+    rarity: Rarity.divine,
+    element: 'Nature',
+    power: 18500,
+    imagePath: 'assets/images/creatures/li_muwan_immortal_alchemist.png',
+    baseHp: 2000,
+    baseAtk: 300,
+    baseDef: 180,
+    baseSpd: 68,
+    primaryRole: CreatureRole.healer,
+    secondaryRole: CreatureRole.support,
+  );
+
+  // ------------------------------------------------------------
+  // SITU NAN - ANCIENT MENTOR - DIVINE
+  // ------------------------------------------------------------
+
+  static const Creature renegadeSituNan = Creature(
+    id: 'renegade_immortal_situ_nan',
+    name: 'Situ Nan - Ancient Mentor',
+    description:
+        'The Ancient Immortal. A powerful and mysterious cultivator '
+        'who guides Wang Lin through the path of cultivation, '
+        'sharing his wisdom and formidable ancient techniques.',
+    rarity: Rarity.divine,
+    element: 'Dark',
+    power: 17000,
+    imagePath: 'assets/images/creatures/situ_nan_ancient_mentor.png',
+    baseHp: 1750,
+    baseAtk: 300,
+    baseDef: 170,
+    baseSpd: 75,
+    primaryRole: CreatureRole.support,
+  );
+
+  // ------------------------------------------------------------
+  // TUO SEN - EIGHT-STAR ANCIENT GOD - CELESTIAL
+  // ------------------------------------------------------------
+
+  static const Creature renegadeTuoSen = Creature(
+    id: 'renegade_immortal_tuo_sen',
+    name: 'Tuo Sen - Eight-Star Ancient God',
+    description:
+        'The Eight-Star Ancient God. A ruthless and terrifying '
+        'ancient being whose overwhelming physical power and '
+        'destructive fury threaten all who oppose him.',
+    rarity: Rarity.celestial,
+    element: 'Fire',
+    power: 21500,
+    imagePath: 'assets/images/creatures/tuo_sen_eight_star_ancient_god.png',
+    baseHp: 2300,
+    baseAtk: 500,
+    baseDef: 200,
+    baseSpd: 60,
+    primaryRole: CreatureRole.dps,
+  );
+
+  static const List<Creature> renegadeImmortalCreatures = [
+    renegadeWangLinLifeDeath,
+    renegadeWangLinAncientGod,
+    renegadeWangLinAncientDao,
+    renegadeLiMuwan,
+    renegadeSituNan,
+    renegadeTuoSen,
+  ];
+
+  // Summon Renegade Immortal hanya menghasilkan Renegade Tokens.
+  static const Map<Rarity, int> renegadeImmortalRarityWeights = {};
+
+  // ------------------------------------------------------------
+  // RENEGADE IMMORTAL EVENT CREATION
+  // ------------------------------------------------------------
+
+  static LimitedEvent createRenegadeImmortalEvent({required DateTime startAt}) {
+    final utcStart = startAt.toUtc();
+
+    return LimitedEvent(
+      id: renegadeImmortalId,
+      name: 'Renegade Immortal: Path Beyond Heaven',
+      description:
+          'Walk the path beyond heaven with Wang Lin and the '
+          'legendary cultivators of Renegade Immortal. Gather '
+          'Renegade Tokens and recruit six powerful beings.',
+      startAt: utcStart,
+      endAt: utcStart.add(const Duration(hours: 48)),
+      ticketGoldCost: renegadeImmortalTicketGoldCost,
+      creatures: renegadeImmortalCreatures,
+      rarityWeights: renegadeImmortalRarityWeights,
+      featuredCreatureId: renegadeWangLinAncientDao.id,
+      exchangeRewards: const [
+        LimitedEventExchangeReward(
+          creatureId: 'renegade_immortal_wang_lin_life_death',
+          tokenCost: wangLinLifeDeathTokenCost,
+        ),
+        LimitedEventExchangeReward(
+          creatureId: 'renegade_immortal_li_muwan',
+          tokenCost: liMuwanTokenCost,
+        ),
+        LimitedEventExchangeReward(
+          creatureId: 'renegade_immortal_situ_nan',
+          tokenCost: situNanTokenCost,
+        ),
+        LimitedEventExchangeReward(
+          creatureId: 'renegade_immortal_wang_lin_ancient_god',
+          tokenCost: wangLinAncientGodTokenCost,
+        ),
+        LimitedEventExchangeReward(
+          creatureId: 'renegade_immortal_tuo_sen',
+          tokenCost: tuoSenTokenCost,
+        ),
+        LimitedEventExchangeReward(
+          creatureId: 'renegade_immortal_wang_lin_ancient_dao',
+          tokenCost: wangLinAncientDaoTokenCost,
+        ),
+      ],
+    );
+  }
+
+  static final LimitedEvent renegadeImmortalEvent = createRenegadeImmortalEvent(
+    startAt: renegadeImmortalStartAt,
+  );
+
   // ------------------------------------------------------------
   // ALL EVENT CREATURES
   // ------------------------------------------------------------
@@ -1213,5 +1439,6 @@ class LimitedEventData {
     ...ben10Creatures,
     ...leviathansDominionCreatures,
     ...eclipseLostSoulsCreatures,
+    ...renegadeImmortalCreatures,
   ];
 }
