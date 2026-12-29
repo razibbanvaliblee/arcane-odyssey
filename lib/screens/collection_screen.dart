@@ -618,43 +618,55 @@ class _CollectionScreenState extends State<CollectionScreen> {
                 children: [
                   Expanded(
                     flex: 5,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(14),
-                      child: creature.id == 'eternal_001'
-                          ? AzarielAnimatedArtwork(
-                              imagePath: creature.imagePath,
-                              fit: BoxFit.cover,
-                            )
-                          : creature.id == 'eternal_002'
-                          ? SylvariaAnimatedArtwork(
-                              imagePath: creature.imagePath,
-                              fit: BoxFit.cover,
-                            )
-                          : creature.id.startsWith('eclipse_lost_souls_')
-                          ? EclipseAnimatedArtwork(
-                              imagePath: creature.imagePath,
-                              creatureId: creature.id,
-                              fit: BoxFit.cover,
-                            )
-                          : Image.asset(
-                              creature.imagePath,
+                    child: creature.id == 'eternal_001'
+                        ? OverflowBox(
+                            minWidth: 0,
+                            maxWidth: double.infinity,
+                            minHeight: 0,
+                            maxHeight: double.infinity,
+                            alignment: Alignment.center,
+                            child: SizedBox(
+                              width: 330,
                               height: 330,
-                              width: double.infinity,
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) {
-                                return Container(
-                                  height: 330,
-                                  color: _panel,
-                                  child: const Icon(
-                                    Icons.pets,
-                                    size: 65,
-                                    color: Colors.white38,
-                                  ),
-                                );
-                              },
+                              child: AzarielAnimatedArtwork(
+                                imagePath: creature.imagePath,
+                                fit: BoxFit.contain,
+                              ),
                             ),
-                    ),
+                          )
+                        : ClipRRect(
+                            borderRadius: BorderRadius.circular(14),
+                            child: creature.id == 'eternal_002'
+                                ? SylvariaAnimatedArtwork(
+                                    imagePath: creature.imagePath,
+                                    fit: BoxFit.cover,
+                                  )
+                                : creature.id.startsWith('eclipse_lost_souls_')
+                                ? EclipseAnimatedArtwork(
+                                    imagePath: creature.imagePath,
+                                    creatureId: creature.id,
+                                    fit: BoxFit.cover,
+                                  )
+                                : Image.asset(
+                                    creature.imagePath,
+                                    height: 330,
+                                    width: double.infinity,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return Container(
+                                        height: 330,
+                                        color: _panel,
+                                        child: const Icon(
+                                          Icons.pets,
+                                          size: 65,
+                                          color: Colors.white38,
+                                        ),
+                                      );
+                                    },
+                                  ),
+                          ),
                   ),
+
                   const SizedBox(width: 20),
                   Expanded(
                     flex: 6,

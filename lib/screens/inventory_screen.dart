@@ -658,6 +658,37 @@ class _InventoryScreenState extends State<InventoryScreen> {
     double height,
     Color rarityColor,
   ) {
+    Widget artwork;
+
+    if (creature.id == 'eternal_001') {
+      artwork = AzarielAnimatedArtwork(
+        imagePath: creature.imagePath,
+        fit: BoxFit.contain,
+      );
+    } else if (creature.id == 'eternal_002') {
+      artwork = SylvariaAnimatedArtwork(
+        imagePath: creature.imagePath,
+        fit: BoxFit.cover,
+      );
+    } else if (creature.id.startsWith('eclipse_lost_souls_')) {
+      artwork = EclipseAnimatedArtwork(
+        imagePath: creature.imagePath,
+        creatureId: creature.id,
+        fit: BoxFit.cover,
+      );
+    } else {
+      artwork = Image.asset(
+        creature.imagePath,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) {
+          return Container(
+            color: _panel,
+            child: const Icon(Icons.pets, size: 70, color: Colors.white38),
+          );
+        },
+      );
+    }
+
     return Container(
       height: height,
       width: width,
@@ -671,40 +702,20 @@ class _InventoryScreenState extends State<InventoryScreen> {
           BoxShadow(color: rarityColor.withValues(alpha: 0.14), blurRadius: 18),
         ],
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-
-        child: creature.id == 'eternal_001'
-            ? AzarielAnimatedArtwork(
-                imagePath: creature.imagePath,
-                fit: BoxFit.cover,
-              )
-            : creature.id == 'eternal_002'
-            ? SylvariaAnimatedArtwork(
-                imagePath: creature.imagePath,
-                fit: BoxFit.cover,
-              )
-            : creature.id.startsWith('eclipse_lost_souls_')
-            ? EclipseAnimatedArtwork(
-                imagePath: creature.imagePath,
-                creatureId: creature.id,
-                fit: BoxFit.cover,
-              )
-            : Image.asset(
-                creature.imagePath,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    color: _panel,
-                    child: const Icon(
-                      Icons.pets,
-                      size: 70,
-                      color: Colors.white38,
-                    ),
-                  );
-                },
+      child: creature.id == 'eternal_001'
+          ? OverflowBox(
+              minWidth: width,
+              maxWidth: width * 1.35,
+              minHeight: height,
+              maxHeight: height * 1.35,
+              alignment: Alignment.center,
+              child: SizedBox(
+                width: width * 1.35,
+                height: height * 1.35,
+                child: artwork,
               ),
-      ),
+            )
+          : ClipRRect(borderRadius: BorderRadius.circular(16), child: artwork),
     );
   }
 
