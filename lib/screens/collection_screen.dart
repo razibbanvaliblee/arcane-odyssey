@@ -618,7 +618,9 @@ class _CollectionScreenState extends State<CollectionScreen> {
                 children: [
                   Expanded(
                     flex: 5,
-                    child: creature.id == 'eternal_001'
+                    child:
+                        creature.id == 'eternal_001' ||
+                            creature.id == 'eternal_002'
                         ? OverflowBox(
                             minWidth: 0,
                             maxWidth: double.infinity,
@@ -628,20 +630,20 @@ class _CollectionScreenState extends State<CollectionScreen> {
                             child: SizedBox(
                               width: 330,
                               height: 330,
-                              child: AzarielAnimatedArtwork(
-                                imagePath: creature.imagePath,
-                                fit: BoxFit.contain,
-                              ),
+                              child: creature.id == 'eternal_001'
+                                  ? AzarielAnimatedArtwork(
+                                      imagePath: creature.imagePath,
+                                      fit: BoxFit.contain,
+                                    )
+                                  : SylvariaAnimatedArtwork(
+                                      imagePath: creature.imagePath,
+                                      fit: BoxFit.contain,
+                                    ),
                             ),
                           )
                         : ClipRRect(
                             borderRadius: BorderRadius.circular(14),
-                            child: creature.id == 'eternal_002'
-                                ? SylvariaAnimatedArtwork(
-                                    imagePath: creature.imagePath,
-                                    fit: BoxFit.cover,
-                                  )
-                                : creature.id.startsWith('eclipse_lost_souls_')
+                            child: creature.id.startsWith('eclipse_lost_souls_')
                                 ? EclipseAnimatedArtwork(
                                     imagePath: creature.imagePath,
                                     creatureId: creature.id,
@@ -666,7 +668,6 @@ class _CollectionScreenState extends State<CollectionScreen> {
                                   ),
                           ),
                   ),
-
                   const SizedBox(width: 20),
                   Expanded(
                     flex: 6,

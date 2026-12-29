@@ -668,7 +668,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
     } else if (creature.id == 'eternal_002') {
       artwork = SylvariaAnimatedArtwork(
         imagePath: creature.imagePath,
-        fit: BoxFit.cover,
+        fit: BoxFit.contain,
       );
     } else if (creature.id.startsWith('eclipse_lost_souls_')) {
       artwork = EclipseAnimatedArtwork(
@@ -688,6 +688,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
         },
       );
     }
+    final artworkScale = creature.id == 'eternal_001' ? 1.35 : 1.25;
 
     return Container(
       height: height,
@@ -702,16 +703,16 @@ class _InventoryScreenState extends State<InventoryScreen> {
           BoxShadow(color: rarityColor.withValues(alpha: 0.14), blurRadius: 18),
         ],
       ),
-      child: creature.id == 'eternal_001'
+      child: creature.id == 'eternal_001' || creature.id == 'eternal_002'
           ? OverflowBox(
               minWidth: width,
-              maxWidth: width * 1.35,
+              maxWidth: width * artworkScale,
               minHeight: height,
-              maxHeight: height * 1.35,
+              maxHeight: height * artworkScale,
               alignment: Alignment.center,
               child: SizedBox(
-                width: width * 1.35,
-                height: height * 1.35,
+                width: width * artworkScale,
+                height: height * artworkScale,
                 child: artwork,
               ),
             )
