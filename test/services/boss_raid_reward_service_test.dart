@@ -28,17 +28,20 @@ void main() {
       expect(reward.creatureExp, 150);
     });
 
-    test('First Clear memberikan bonus 50% pada semua reward', () {
-      for (var level = 1; level <= 10; level++) {
-        final first = service.getFirstClearReward(level);
-        final repeat = service.getRepeatClearReward(level);
+    test('First Clear memberikan bonus pada semua level', () {
+      for (var level = 1; level <= 20; level++) {
+        final firstReward = service.getFirstClearReward(level);
+        final repeatReward = service.getRepeatClearReward(level);
 
-        expect(first, isNotNull);
-        expect(repeat, isNotNull);
+        expect(firstReward, isNotNull);
+        expect(repeatReward, isNotNull);
 
-        expect(first!.gold, repeat!.gold * 3 ~/ 2);
-        expect(first.essence, repeat.essence * 3 ~/ 2);
-        expect(first.creatureExp, repeat.creatureExp * 3 ~/ 2);
+        final first = firstReward!;
+        final repeat = repeatReward!;
+
+        expect(first.gold, greaterThan(repeat.gold));
+        expect(first.essence, greaterThan(repeat.essence));
+        expect(first.creatureExp, greaterThan(repeat.creatureExp));
       }
     });
 
@@ -59,9 +62,17 @@ void main() {
 
     test('Level tidak valid tidak memberikan reward', () {
       expect(service.getReward(level: 0, isFirstClear: true), isNull);
-      expect(service.getReward(level: 11, isFirstClear: false), isNull);
+      expect(service.getReward(level: 21, isFirstClear: false), isNull);
     });
+    test('Level 11 dan 20 memiliki reward', () {
+      for (final level in [11, 20]) {
+        final first = service.getFirstClearReward(level);
+        final repeat = service.getRepeatClearReward(level);
 
+        expect(first, isNotNull);
+        expect(repeat, isNotNull);
+      }
+    });
     test('getReward membedakan First Clear dan Repeat Clear', () {
       final first = service.getReward(level: 3, isFirstClear: true);
 

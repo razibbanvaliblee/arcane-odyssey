@@ -183,6 +183,205 @@ class BossRaidData {
         creatureExp: 975,
       ),
     ),
+    // LEVEL 11
+    BossRaidLevel(
+      level: 11,
+      difficulty: 'Hell',
+      maxHp: 353527,
+      attack: 2363,
+      defense: 889,
+      speed: 110,
+      repeatReward: BossRaidReward(
+        gold: 12000,
+        essence: 3000,
+        creatureExp: 700,
+      ),
+      firstClearReward: BossRaidReward(
+        gold: 18000,
+        essence: 4500,
+        creatureExp: 1050,
+      ),
+    ),
+
+    // LEVEL 12
+    BossRaidLevel(
+      level: 12,
+      difficulty: 'Hell',
+      maxHp: 459585,
+      attack: 2599,
+      defense: 978,
+      speed: 112,
+      repeatReward: BossRaidReward(
+        gold: 14000,
+        essence: 3250,
+        creatureExp: 750,
+      ),
+      firstClearReward: BossRaidReward(
+        gold: 21000,
+        essence: 4875,
+        creatureExp: 1125,
+      ),
+    ),
+
+    // LEVEL 13
+    BossRaidLevel(
+      level: 13,
+      difficulty: 'Abyss',
+      maxHp: 597461,
+      attack: 2859,
+      defense: 1076,
+      speed: 114,
+      repeatReward: BossRaidReward(
+        gold: 16000,
+        essence: 3500,
+        creatureExp: 800,
+      ),
+      firstClearReward: BossRaidReward(
+        gold: 24000,
+        essence: 5250,
+        creatureExp: 1200,
+      ),
+    ),
+
+    // LEVEL 14
+    BossRaidLevel(
+      level: 14,
+      difficulty: 'Abyss',
+      maxHp: 776699,
+      attack: 3145,
+      defense: 1184,
+      speed: 116,
+      repeatReward: BossRaidReward(
+        gold: 18000,
+        essence: 3750,
+        creatureExp: 850,
+      ),
+      firstClearReward: BossRaidReward(
+        gold: 27000,
+        essence: 5625,
+        creatureExp: 1275,
+      ),
+    ),
+
+    // LEVEL 15
+    BossRaidLevel(
+      level: 15,
+      difficulty: 'Catastrophic',
+      maxHp: 1009709,
+      attack: 3460,
+      defense: 1302,
+      speed: 118,
+      repeatReward: BossRaidReward(
+        gold: 20000,
+        essence: 4000,
+        creatureExp: 900,
+      ),
+      firstClearReward: BossRaidReward(
+        gold: 30000,
+        essence: 6000,
+        creatureExp: 1350,
+      ),
+    ),
+
+    // LEVEL 16
+    BossRaidLevel(
+      level: 16,
+      difficulty: 'Catastrophic',
+      maxHp: 1312622,
+      attack: 3806,
+      defense: 1432,
+      speed: 120,
+      repeatReward: BossRaidReward(
+        gold: 22000,
+        essence: 4250,
+        creatureExp: 950,
+      ),
+      firstClearReward: BossRaidReward(
+        gold: 33000,
+        essence: 6375,
+        creatureExp: 1425,
+      ),
+    ),
+
+    // LEVEL 17
+    BossRaidLevel(
+      level: 17,
+      difficulty: 'Apocalyptic',
+      maxHp: 1706409,
+      attack: 4187,
+      defense: 1575,
+      speed: 122,
+      repeatReward: BossRaidReward(
+        gold: 24000,
+        essence: 4500,
+        creatureExp: 1000,
+      ),
+      firstClearReward: BossRaidReward(
+        gold: 36000,
+        essence: 6750,
+        creatureExp: 1500,
+      ),
+    ),
+
+    // LEVEL 18
+    BossRaidLevel(
+      level: 18,
+      difficulty: 'Apocalyptic',
+      maxHp: 2218332,
+      attack: 4606,
+      defense: 1733,
+      speed: 124,
+      repeatReward: BossRaidReward(
+        gold: 26000,
+        essence: 4750,
+        creatureExp: 1050,
+      ),
+      firstClearReward: BossRaidReward(
+        gold: 39000,
+        essence: 7125,
+        creatureExp: 1575,
+      ),
+    ),
+
+    // LEVEL 19
+    BossRaidLevel(
+      level: 19,
+      difficulty: 'Godslayer',
+      maxHp: 2883832,
+      attack: 5067,
+      defense: 1906,
+      speed: 126,
+      repeatReward: BossRaidReward(
+        gold: 28000,
+        essence: 5000,
+        creatureExp: 1100,
+      ),
+      firstClearReward: BossRaidReward(
+        gold: 42000,
+        essence: 7500,
+        creatureExp: 1650,
+      ),
+    ),
+
+    // LEVEL 20
+    BossRaidLevel(
+      level: 20,
+      difficulty: 'Godslayer',
+      maxHp: 3748972,
+      attack: 5574,
+      defense: 2097,
+      speed: 128,
+      repeatReward: BossRaidReward(
+        gold: 30000,
+        essence: 5500,
+        creatureExp: 1200,
+      ),
+      firstClearReward: BossRaidReward(
+        gold: 45000,
+        essence: 8250,
+        creatureExp: 1800,
+      ),
+    ),
   ];
 
   static BossRaidLevel? getLevel(int level) {

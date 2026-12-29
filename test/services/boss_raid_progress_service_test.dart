@@ -122,15 +122,16 @@ void main() {
       expect(service.getClearedLevelCount(player), 5);
     });
 
-    test('Progress maksimal adalah 10 level', () {
+    test('Progress maksimal adalah 20 level', () {
       final player = createPlayer(
         clearedBosses: [BossRaidProgressService.unlockBossId],
-        highestCleared: 10,
+        highestCleared: 20,
       );
 
-      expect(service.getClearedLevelCount(player), 10);
+      expect(service.getClearedLevelCount(player), 20);
       expect(service.getNextAvailableLevel(player), isNull);
-      expect(service.isLevelUnlocked(player: player, level: 10), isTrue);
+      expect(service.isLevelUnlocked(player: player, level: 20), isTrue);
+      expect(service.isLevelUnlocked(player: player, level: 21), isFalse);
     });
 
     test('Level tidak valid tidak tersedia', () {
@@ -139,7 +140,7 @@ void main() {
       );
 
       expect(service.getAvailableLevel(player: player, level: 0), isNull);
-      expect(service.getAvailableLevel(player: player, level: 11), isNull);
+      expect(service.getAvailableLevel(player: player, level: 21), isNull);
     });
 
     test('Mengambil konfigurasi level yang sudah terbuka', () {

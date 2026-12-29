@@ -35,6 +35,16 @@ class BossRaidDetailScreen extends StatelessWidget {
         return Colors.redAccent;
       case 'Nightmare':
         return Colors.purpleAccent;
+      case 'Hell':
+        return const Color(0xFFFF5722);
+      case 'Abyss':
+        return const Color(0xFFE53935);
+      case 'Catastrophic':
+        return const Color(0xFFFF1744);
+      case 'Apocalyptic':
+        return const Color(0xFFB71C1C);
+      case 'Godslayer':
+        return const Color(0xFFFFD700);
       default:
         return Colors.white70;
     }
@@ -205,7 +215,6 @@ class BossRaidDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isCleared = gameState.isBossRaidLevelCleared(level.level);
     final firstReward = level.firstClearReward;
     final repeatReward = level.repeatReward;
 
@@ -219,6 +228,8 @@ class BossRaidDetailScreen extends StatelessWidget {
       body: ListenableBuilder(
         listenable: gameState,
         builder: (context, child) {
+          final isCleared = gameState.isBossRaidLevelCleared(level.level);
+
           return SingleChildScrollView(
             padding: const EdgeInsets.all(18),
             child: Column(
@@ -400,7 +411,7 @@ class BossRaidDetailScreen extends StatelessWidget {
                         child: Text(
                           isCleared
                               ? 'This level has been cleared. You can replay it for repeat rewards.'
-                              : 'First clear grants a 50% bonus to all rewards.',
+                              : 'First clear grants bonus rewards.',
                           style: const TextStyle(
                             color: Colors.white70,
                             fontSize: 12,

@@ -13,6 +13,7 @@ import 'region_selection_screen.dart';
 import 'shop_screen.dart';
 import 'summon_screen.dart';
 import 'boss_raid_screen.dart';
+import '../data/boss_raid_data.dart';
 
 class HomeScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -594,7 +595,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      '$cleared / 10 RAID LEVELS CLEARED',
+                      '$cleared / ${BossRaidData.totalLevels} RAID LEVELS CLEARED',
                       style: const TextStyle(
                         color: Colors.white70,
                         fontSize: 10,

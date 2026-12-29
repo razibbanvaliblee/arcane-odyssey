@@ -23,6 +23,7 @@ import 'boss_raid_progress_service.dart';
 import 'boss_raid_reward_service.dart';
 import '../models/nexus_exchange_model.dart';
 import '../models/abyssal_exchange_model.dart';
+import '../data/boss_raid_data.dart';
 
 class GameStateService extends ChangeNotifier {
   Player _player;
@@ -38,6 +39,9 @@ class GameStateService extends ChangeNotifier {
 
   final Set<String> _claimedBattleIds = {};
   final Set<String> _processingBattleIds = {};
+
+  /// Mengurutkan proses klaim Boss Raid agar First Clear aman.
+  Future<void> _bossRaidClaimQueue = Future<void>.value();
 
   Timer? _eldenRingRuneExpiryTimer;
 
@@ -517,73 +521,110 @@ class GameStateService extends ChangeNotifier {
 
   /// Mengklaim reward kemenangan Boss Raid.
   ///
-  /// First Clear memberikan bonus reward 50%.
-  /// Repeat Clear memberikan reward normal.
+  /// First Clear menggunakan reward khusus setiap level.
+  /// Repeat Clear menggunakan reward normal.
   /// Empat anggota tim mendapatkan EXP penuh.
-  /// Progress Boss Raid disimpan melalui Player.
+  /// Battle ID disimpan permanen untuk mencegah klaim ulang.
+  /// Semua klaim Boss Raid diproses secara berurutan.
   Future<BossRaidReward?> claimBossRaidReward({
     required String battleId,
     required int raidLevel,
     required List<String> creatureIds,
   }) async {
-    if (battleId.trim().isEmpty ||
-        _claimedBattleIds.contains(battleId) ||
-        _processingBattleIds.contains(battleId)) {
-      return null;
-    }
+    // Antrekan klaim agar pemeriksaan First Clear tidak berjalan
+    // bersamaan dengan klaim Boss Raid lainnya.
+    final previousClaim = _bossRaidClaimQueue;
+    final claimFinished = Completer<void>();
 
-    if (!_hasValidBattleTeam(creatureIds)) {
-      return null;
-    }
+    _bossRaidClaimQueue = claimFinished.future;
 
-    if (!_bossRaidProgressService.isLevelUnlocked(
-      player: _player,
-      level: raidLevel,
-    )) {
-      return null;
-    }
-
-    final isFirstClear = _bossRaidProgressService.isFirstClear(
-      player: _player,
-      level: raidLevel,
-    );
-
-    final reward = _bossRaidRewardService.getReward(
-      level: raidLevel,
-      isFirstClear: isFirstClear,
-    );
-
-    if (reward == null) return null;
-
-    _processingBattleIds.add(battleId);
+    await previousClaim;
 
     try {
-      final updatedPlayer = _bossRaidProgressService.recordLevelClear(
+      final normalizedBattleId = battleId.trim();
+
+      // Validasi identitas battle.
+      if (normalizedBattleId.isEmpty ||
+          _claimedBattleIds.contains(normalizedBattleId) ||
+          _player.claimedBossRaidBattleIds.contains(normalizedBattleId) ||
+          _processingBattleIds.contains(normalizedBattleId)) {
+        return null;
+      }
+
+      // Validasi rentang level Boss Raid.
+      if (raidLevel < 1 || raidLevel > BossRaidData.totalLevels) {
+        return null;
+      }
+
+      // Validasi empat creature yang mengikuti battle.
+      if (!_hasValidBattleTeam(creatureIds)) {
+        return null;
+      }
+
+      // Pastikan level sudah terbuka.
+      if (!_bossRaidProgressService.isLevelUnlocked(
+        player: _player,
+        level: raidLevel,
+      )) {
+        return null;
+      }
+
+      // Status First Clear dihitung setelah klaim sebelumnya selesai.
+      final isFirstClear = _bossRaidProgressService.isFirstClear(
         player: _player,
         level: raidLevel,
       );
 
-      final playerWithCurrency = updatedPlayer.copyWith(
-        gold: updatedPlayer.gold + reward.gold,
-        essence: updatedPlayer.essence + reward.essence,
+      final reward = _bossRaidRewardService.getReward(
+        level: raidLevel,
+        isFirstClear: isFirstClear,
       );
 
-      final rewardedPlayer = _applyCreatureExp(
-        player: playerWithCurrency,
-        creatureIds: creatureIds,
-        gainedExp: reward.creatureExp,
-      );
+      if (reward == null) {
+        return null;
+      }
 
-      await _saveService.savePlayer(rewardedPlayer);
+      _processingBattleIds.add(normalizedBattleId);
 
-      _player = rewardedPlayer;
-      _claimedBattleIds.add(battleId);
+      try {
+        // Catat progress level.
+        final updatedPlayer = _bossRaidProgressService.recordLevelClear(
+          player: _player,
+          level: raidLevel,
+        );
 
-      notifyListeners();
+        // Tambahkan reward dan simpan identitas battle.
+        final playerWithReward = updatedPlayer.copyWith(
+          gold: updatedPlayer.gold + reward.gold,
+          essence: updatedPlayer.essence + reward.essence,
+          claimedBossRaidBattleIds: [
+            ...updatedPlayer.claimedBossRaidBattleIds,
+            normalizedBattleId,
+          ],
+        );
 
-      return reward;
+        // Berikan EXP kepada seluruh creature dalam tim.
+        final rewardedPlayer = _applyCreatureExp(
+          player: playerWithReward,
+          creatureIds: creatureIds,
+          gainedExp: reward.creatureExp,
+        );
+
+        // Simpan seluruh perubahan sebelum memperbarui state.
+        await _saveService.savePlayer(rewardedPlayer);
+
+        _player = rewardedPlayer;
+        _claimedBattleIds.add(normalizedBattleId);
+
+        notifyListeners();
+
+        return reward;
+      } finally {
+        _processingBattleIds.remove(normalizedBattleId);
+      }
     } finally {
-      _processingBattleIds.remove(battleId);
+      // Lepaskan antrean agar klaim berikutnya dapat diproses.
+      claimFinished.complete();
     }
   }
 

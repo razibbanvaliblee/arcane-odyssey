@@ -32,6 +32,7 @@ class Player {
 
   // Boss Raid progression.
   final int highestBossRaidLevelCleared;
+  final List<String> claimedBossRaidBattleIds;
 
   Player({
     this.playerName = 'Summoner',
@@ -55,6 +56,7 @@ class Player {
     this.nexusTokens = 0,
     this.abyssalCore = 0,
     this.highestBossRaidLevelCleared = 0,
+    this.claimedBossRaidBattleIds = const [],
   });
 
   Player copyWith({
@@ -79,6 +81,7 @@ class Player {
     int? nexusTokens,
     int? abyssalCore,
     int? highestBossRaidLevelCleared,
+    List<String>? claimedBossRaidBattleIds,
   }) {
     return Player(
       playerName: playerName ?? this.playerName,
@@ -103,6 +106,8 @@ class Player {
       abyssalCore: abyssalCore ?? this.abyssalCore,
       highestBossRaidLevelCleared:
           highestBossRaidLevelCleared ?? this.highestBossRaidLevelCleared,
+      claimedBossRaidBattleIds:
+          claimedBossRaidBattleIds ?? this.claimedBossRaidBattleIds,
     );
   }
 
@@ -129,6 +134,7 @@ class Player {
       'nexusTokens': nexusTokens,
       'abyssalCore': abyssalCore,
       'highestBossRaidLevelCleared': highestBossRaidLevelCleared,
+      'claimedBossRaidBattleIds': claimedBossRaidBattleIds,
     };
   }
 
@@ -166,6 +172,9 @@ class Player {
       abyssalCore: (json['abyssalCore'] as num?)?.toInt() ?? 0,
       highestBossRaidLevelCleared:
           (json['highestBossRaidLevelCleared'] as num?)?.toInt() ?? 0,
+      claimedBossRaidBattleIds: List<String>.from(
+        json['claimedBossRaidBattleIds'] ?? [],
+      ),
     );
   }
 

@@ -32,6 +32,16 @@ class BossRaidScreen extends StatelessWidget {
         return const Color(0xFFEF5350);
       case 'Nightmare':
         return const Color(0xFFCE93D8);
+      case 'Hell':
+        return const Color(0xFFFF5722);
+      case 'Abyss':
+        return const Color(0xFFE53935);
+      case 'Catastrophic':
+        return const Color(0xFFFF1744);
+      case 'Apocalyptic':
+        return const Color(0xFFB71C1C);
+      case 'Godslayer':
+        return const Color(0xFFFFD700);
       default:
         return Colors.white70;
     }

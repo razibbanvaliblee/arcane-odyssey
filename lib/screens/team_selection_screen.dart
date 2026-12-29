@@ -39,11 +39,17 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
         .map((creature) => creature.id)
         .toSet();
 
-    final savedLineup = widget.gameState.player.savedLineup;
+    final selectedIds = <String>{};
 
-    _selectedIds.addAll(
-      savedLineup.where((id) => ownedIds.contains(id)).take(maxTeamSize),
-    );
+    for (final id in widget.gameState.player.savedLineup) {
+      if (ownedIds.contains(id) && selectedIds.add(id)) {
+        _selectedIds.add(id);
+      }
+
+      if (_selectedIds.length == maxTeamSize) {
+        break;
+      }
+    }
   }
 
   Color _rarityColor(Rarity rarity) {
@@ -83,9 +89,15 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
       ...AbyssalExchangeData.rewards.map((reward) => reward.creature),
     ];
 
-    final creatures = allCreatures
-        .where((creature) => (collection[creature.id] ?? 0) > 0)
-        .toList();
+    final creaturesById = <String, Creature>{};
+
+    for (final creature in allCreatures) {
+      if ((collection[creature.id] ?? 0) > 0) {
+        creaturesById.putIfAbsent(creature.id, () => creature);
+      }
+    }
+
+    final creatures = creaturesById.values.toList();
 
     creatures.sort((a, b) {
       final rarityComparison = b.rarity.index.compareTo(a.rarity.index);
@@ -122,7 +134,10 @@ class _TeamSelectionScreenState extends State<TeamSelectionScreen> {
   }
 
   Future<void> _confirmTeam(List<Creature> ownedCreatures) async {
-    if (_selectedIds.length != maxTeamSize) return;
+    if (_selectedIds.length != maxTeamSize ||
+        _selectedIds.toSet().length != maxTeamSize) {
+      return;
+    }
 
     final selectedIds = List<String>.from(_selectedIds);
 
