@@ -40,6 +40,8 @@ class GameStateService extends ChangeNotifier {
   final Set<String> _claimedBattleIds = {};
   final Set<String> _processingBattleIds = {};
 
+  bool _isCreatureLevelUpgradeInProgress = false;
+
   /// Mengurutkan proses klaim Boss Raid agar First Clear aman.
   Future<void> _bossRaidClaimQueue = Future<void>.value();
 
@@ -385,6 +387,72 @@ class GameStateService extends ChangeNotifier {
     return true;
   }
 
+  /// Biaya Gold upgrade creature untuk level berikutnya.
+  int getCreatureLevelUpGoldCost(int currentLevel) {
+    return CreatureProgressionService.goldCostForNextLevel(currentLevel);
+  }
+
+  /// Biaya Essence upgrade creature untuk level berikutnya.
+  int getCreatureLevelUpEssenceCost(int currentLevel) {
+    return CreatureProgressionService.essenceCostForNextLevel(currentLevel);
+  }
+
+  /// Upgrade creature satu level menggunakan Gold dan Essence.
+  ///
+  /// Level 1-200 tetap menggunakan EXP battle.
+  /// Level 201-250 menggunakan resource.
+  /// Upgrade creature satu level menggunakan Gold dan Essence.
+  /// Mencegah transaksi upgrade berjalan bersamaan.
+  Future<bool> upgradeCreatureLevel(String creatureId) async {
+    if (_isCreatureLevelUpgradeInProgress) return false;
+
+    _isCreatureLevelUpgradeInProgress = true;
+
+    try {
+      if ((_player.creatureCollection[creatureId] ?? 0) <= 0) {
+        return false;
+      }
+
+      final currentLevel = _player.creatureLevels[creatureId] ?? 1;
+
+      if (currentLevel < 200 || currentLevel >= 250) {
+        return false;
+      }
+
+      final goldCost = getCreatureLevelUpGoldCost(currentLevel);
+      final essenceCost = getCreatureLevelUpEssenceCost(currentLevel);
+
+      if (_player.gold < goldCost || _player.essence < essenceCost) {
+        return false;
+      }
+
+      final updatedLevels = Map<String, int>.from(_player.creatureLevels);
+
+      final updatedExp = Map<String, int>.from(_player.creatureExp);
+
+      updatedLevels[creatureId] = currentLevel + 1;
+      updatedExp[creatureId] = 0;
+
+      final updatedPlayer = _player.copyWith(
+        gold: _player.gold - goldCost,
+        essence: _player.essence - essenceCost,
+        creatureLevels: updatedLevels,
+        creatureExp: updatedExp,
+      );
+
+      // Simpan terlebih dahulu.
+      // Jika save gagal, _player belum berubah.
+      await _saveService.savePlayer(updatedPlayer);
+
+      _player = updatedPlayer;
+      notifyListeners();
+
+      return true;
+    } finally {
+      _isCreatureLevelUpgradeInProgress = false;
+    }
+  }
+
   // ============================================================
   // CREATURE EXP PROGRESSION
   // ============================================================
@@ -393,6 +461,8 @@ class GameStateService extends ChangeNotifier {
   ///
   /// Level dan EXP disimpan berdasarkan Creature ID.
   /// Duplicate creature dengan ID sama berbagi progression.
+  /// EXP battle hanya berlaku sampai level 200.
+  /// Level 201-250 menggunakan upgrade Gold dan Essence.
   Player _applyCreatureExp({
     required Player player,
     required List<String> creatureIds,
@@ -402,8 +472,16 @@ class GameStateService extends ChangeNotifier {
     final expMap = Map<String, int>.from(player.creatureExp);
 
     for (final creatureId in creatureIds.toSet()) {
+      final currentLevel = levels[creatureId] ?? 1;
+
+      // Level 200 ke atas tidak menerima EXP battle.
+      // Jangan sampai level 201-250 turun kembali ke 200.
+      if (currentLevel >= CreatureProgressionService.expMaxLevel) {
+        continue;
+      }
+
       final result = CreatureProgressionService.addExp(
-        currentLevel: levels[creatureId] ?? 1,
+        currentLevel: currentLevel,
         currentExp: expMap[creatureId] ?? 0,
         gainedExp: gainedExp,
       );

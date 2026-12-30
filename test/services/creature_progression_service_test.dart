@@ -23,6 +23,10 @@ void main() {
       test('Level 200 tidak membutuhkan EXP lagi', () {
         expect(CreatureProgressionService.requiredExpForNextLevel(200), 0);
       });
+
+      test('Level 250 tidak membutuhkan EXP lagi', () {
+        expect(CreatureProgressionService.requiredExpForNextLevel(250), 0);
+      });
     });
 
     group('statMultiplier', () {
@@ -38,12 +42,20 @@ void main() {
         expect(CreatureProgressionService.statMultiplier(200), 3.0);
       });
 
+      test('Level 201 memiliki multiplier 3.06x', () {
+        expect(CreatureProgressionService.statMultiplier(201), 3.06);
+      });
+
+      test('Level 250 memiliki multiplier 6.0x', () {
+        expect(CreatureProgressionService.statMultiplier(250), 6.0);
+      });
+
       test('Level di bawah minimum menggunakan Level 1', () {
         expect(CreatureProgressionService.statMultiplier(0), 1.0);
       });
 
-      test('Level di atas maksimum menggunakan Level 200', () {
-        expect(CreatureProgressionService.statMultiplier(250), 3.0);
+      test('Level di atas maksimum menggunakan Level 250', () {
+        expect(CreatureProgressionService.statMultiplier(251), 6.0);
       });
     });
 
@@ -58,6 +70,10 @@ void main() {
 
       test('Stat menjadi 3.0x pada Level 200', () {
         expect(CreatureProgressionService.scaleStat(1300, 200), 3900);
+      });
+
+      test('Stat menjadi 6.0x pada Level 250', () {
+        expect(CreatureProgressionService.scaleStat(1300, 250), 7800);
       });
     });
 
@@ -106,6 +122,17 @@ void main() {
         expect(result.exp, 0);
       });
 
+      test('Level 250 tidak menerima EXP tambahan', () {
+        final result = CreatureProgressionService.addExp(
+          currentLevel: 250,
+          currentExp: 0,
+          gainedExp: 500,
+        );
+
+        expect(result.level, 250);
+        expect(result.exp, 0);
+      });
+
       test('Level 150 masih bisa naik hingga Level 151', () {
         final result = CreatureProgressionService.addExp(
           currentLevel: 150,
@@ -122,6 +149,17 @@ void main() {
           currentLevel: 199,
           currentExp: 0,
           gainedExp: 209,
+        );
+
+        expect(result.level, 200);
+        expect(result.exp, 0);
+      });
+
+      test('EXP tidak bisa menaikkan Level 200 menjadi 201', () {
+        final result = CreatureProgressionService.addExp(
+          currentLevel: 200,
+          currentExp: 0,
+          gainedExp: 10000,
         );
 
         expect(result.level, 200);

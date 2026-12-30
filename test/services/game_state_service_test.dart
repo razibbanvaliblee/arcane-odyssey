@@ -43,6 +43,19 @@ void main() {
     );
   }
 
+  Player createLevelUpgradePlayer({
+    int gold = 1000000,
+    int essence = 10000,
+    int level = 200,
+  }) {
+    return createTestPlayer().copyWith(
+      gold: gold,
+      essence: essence,
+      creatureLevels: {'creature_001': level},
+      creatureExp: {'creature_001': 0},
+    );
+  }
+
   void createGameState({
     int gold = 5000,
     int eventTickets = 0,
@@ -55,6 +68,22 @@ void main() {
         eventTickets: eventTickets,
         eventTokens: eventTokens,
         eventSummons: eventSummons,
+      ),
+      saveService: saveService,
+      limitedSummonService: LimitedSummonService(random: Random(42)),
+    );
+  }
+
+  void createLevelUpgradeGameState({
+    int gold = 1000000,
+    int essence = 10000,
+    int level = 200,
+  }) {
+    gameState = GameStateService(
+      initialPlayer: createLevelUpgradePlayer(
+        gold: gold,
+        essence: essence,
+        level: level,
       ),
       saveService: saveService,
       limitedSummonService: LimitedSummonService(random: Random(42)),
@@ -110,6 +139,110 @@ void main() {
       battleRewardService: BattleRewardService(random: Random(42)),
     );
   }
+
+  group('GameStateService - Creature Level Upgrade', () {
+    test('Level 200 ke 201 membutuhkan 50000 Gold dan 500 Essence', () {
+      expect(gameState.getCreatureLevelUpGoldCost(200), 50000);
+      expect(gameState.getCreatureLevelUpEssenceCost(200), 500);
+    });
+
+    test('Level 250 tidak memiliki biaya upgrade lagi', () {
+      expect(gameState.getCreatureLevelUpGoldCost(250), 0);
+      expect(gameState.getCreatureLevelUpEssenceCost(250), 0);
+    });
+
+    test('Upgrade berhasil menaikkan creature satu level', () async {
+      createLevelUpgradeGameState();
+
+      final result = await gameState.upgradeCreatureLevel('creature_001');
+
+      expect(result, isTrue);
+      expect(gameState.player.creatureLevels['creature_001'], 201);
+      expect(gameState.player.creatureExp['creature_001'], 0);
+      expect(gameState.player.gold, 950000);
+      expect(gameState.player.essence, 9500);
+    });
+
+    test('Upgrade menyimpan level dan resource ke SaveService', () async {
+      createLevelUpgradeGameState();
+
+      await gameState.upgradeCreatureLevel('creature_001');
+
+      final savedPlayer = await saveService.loadPlayer();
+
+      expect(savedPlayer?.creatureLevels['creature_001'], 201);
+      expect(savedPlayer?.gold, 950000);
+      expect(savedPlayer?.essence, 9500);
+    });
+
+    test('Upgrade Level 201 ke 202 memakai biaya berikutnya', () async {
+      createLevelUpgradeGameState(level: 201);
+
+      final result = await gameState.upgradeCreatureLevel('creature_001');
+
+      expect(result, isTrue);
+      expect(gameState.player.creatureLevels['creature_001'], 202);
+      expect(gameState.player.gold, 945000);
+      expect(gameState.player.essence, 9400);
+    });
+
+    test('Upgrade gagal jika Gold tidak mencukupi', () async {
+      createLevelUpgradeGameState(gold: 49999);
+
+      final result = await gameState.upgradeCreatureLevel('creature_001');
+
+      expect(result, isFalse);
+      expect(gameState.player.creatureLevels['creature_001'], 200);
+      expect(gameState.player.gold, 49999);
+      expect(gameState.player.essence, 10000);
+    });
+
+    test('Upgrade gagal jika Essence tidak mencukupi', () async {
+      createLevelUpgradeGameState(essence: 499);
+
+      final result = await gameState.upgradeCreatureLevel('creature_001');
+
+      expect(result, isFalse);
+      expect(gameState.player.creatureLevels['creature_001'], 200);
+      expect(gameState.player.gold, 1000000);
+      expect(gameState.player.essence, 499);
+    });
+
+    test('Upgrade gagal jika creature tidak dimiliki', () async {
+      createLevelUpgradeGameState();
+
+      final result = await gameState.upgradeCreatureLevel('creature_unknown');
+
+      expect(result, isFalse);
+      expect(gameState.player.gold, 1000000);
+      expect(gameState.player.essence, 10000);
+    });
+
+    test('Creature Level 250 tidak bisa diupgrade lagi', () async {
+      createLevelUpgradeGameState(level: 250);
+
+      final result = await gameState.upgradeCreatureLevel('creature_001');
+
+      expect(result, isFalse);
+      expect(gameState.player.creatureLevels['creature_001'], 250);
+      expect(gameState.player.gold, 1000000);
+      expect(gameState.player.essence, 10000);
+    });
+
+    test('Upgrade memanggil notifyListeners', () async {
+      createLevelUpgradeGameState();
+
+      var notificationCount = 0;
+
+      gameState.addListener(() {
+        notificationCount++;
+      });
+
+      await gameState.upgradeCreatureLevel('creature_001');
+
+      expect(notificationCount, 1);
+    });
+  });
 
   group('GameStateService - SCP Foundation Limited Event', () {
     test('Summon x1 mengurangi 1000 Gold', () async {

@@ -814,25 +814,54 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 ],
               ),
               const SizedBox(height: 16),
-              _buildCreatureStatistics(creature, level),
-              const SizedBox(height: 9),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: LinearProgressIndicator(
-                  value: level >= CreatureProgressionService.maxLevel
-                      ? 1
-                      : (exp /
-                                CreatureProgressionService.requiredExpForNextLevel(
-                                  level,
-                                ))
-                            .clamp(0.0, 1.0),
-                  minHeight: 8,
-                  backgroundColor: Colors.white12,
-                  valueColor: const AlwaysStoppedAnimation<Color>(
-                    Color(0xFFB388FF),
-                  ),
+              if (level < CreatureProgressionService.expMaxLevel) ...[
+                _buildCreatureStatistics(creature, level),
+                const SizedBox(height: 12),
+                Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'BATTLE EXP',
+                          style: TextStyle(
+                            color: Colors.white60,
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                        Text(
+                          '$exp / ${CreatureProgressionService.requiredExpForNextLevel(level)}',
+                          style: const TextStyle(
+                            color: _purple,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 7),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: LinearProgressIndicator(
+                        value:
+                            (exp /
+                                    CreatureProgressionService.requiredExpForNextLevel(
+                                      level,
+                                    ))
+                                .clamp(0.0, 1.0),
+                        minHeight: 8,
+                        backgroundColor: Colors.white12,
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                          _purple,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
+              ] else
+                _buildLevelProgressionPanel(creature, level),
             ],
           ),
         ),
@@ -960,6 +989,344 @@ class _InventoryScreenState extends State<InventoryScreen> {
       ),
     );
   }
+
+  Widget _buildLevelProgressionPanel(Creature creature, int initialLevel) {
+    var currentLevel = initialLevel;
+
+    return StatefulBuilder(
+      builder: (context, setPanelState) {
+        final level = currentLevel;
+        final isMaxLevel = level >= CreatureProgressionService.maxLevel;
+
+        final goldCost = widget.gameState.getCreatureLevelUpGoldCost(level);
+        final essenceCost = widget.gameState.getCreatureLevelUpEssenceCost(
+          level,
+        );
+
+        final player = widget.gameState.player;
+
+        final canUpgrade =
+            !isMaxLevel &&
+            player.gold >= goldCost &&
+            player.essence >= essenceCost;
+
+        final currentStats = BattleCreature.fromCreature(
+          creature,
+          level: level,
+        );
+
+        final nextStats = isMaxLevel
+            ? currentStats
+            : BattleCreature.fromCreature(creature, level: level + 1);
+
+        Widget previewStat({
+          required String label,
+          required int current,
+          required int next,
+          required Color color,
+          required IconData icon,
+        }) {
+          return Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Row(
+              children: [
+                Icon(icon, color: color, size: 15),
+                const SizedBox(width: 7),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                Text(
+                  current.toString(),
+                  style: const TextStyle(color: Colors.white54, fontSize: 10),
+                ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 6),
+                  child: Icon(
+                    Icons.arrow_forward,
+                    color: Colors.white38,
+                    size: 12,
+                  ),
+                ),
+                Text(
+                  next.toString(),
+                  style: TextStyle(
+                    color: isMaxLevel ? color : const Color(0xFF66BB6A),
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _buildCreatureStatistics(creature, level),
+            const SizedBox(height: 12),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: _panel,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: isMaxLevel
+                      ? _gold.withValues(alpha: 0.5)
+                      : _purple.withValues(alpha: 0.35),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        isMaxLevel ? Icons.workspace_premium : Icons.upgrade,
+                        color: isMaxLevel ? _gold : _purple,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          isMaxLevel
+                              ? 'MAXIMUM LEVEL'
+                              : 'CREATURE LEVEL UPGRADE',
+                          style: TextStyle(
+                            color: isMaxLevel ? _gold : _purple,
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        '$level / 250',
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+
+                  if (isMaxLevel)
+                    const Center(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                        child: Text(
+                          'This creature has reached its maximum level.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: _gold,
+                            fontSize: 11,
+                            height: 1.5,
+                          ),
+                        ),
+                      ),
+                    )
+                  else ...[
+                    const Text(
+                      'NEXT LEVEL COST',
+                      style: TextStyle(
+                        color: Colors.white54,
+                        fontSize: 9,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                    const SizedBox(height: 9),
+
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.monetization_on,
+                          color: _gold,
+                          size: 17,
+                        ),
+                        const SizedBox(width: 7),
+                        const Expanded(
+                          child: Text(
+                            'Gold',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          '${player.gold} / $goldCost',
+                          style: TextStyle(
+                            color: player.gold >= goldCost
+                                ? _gold
+                                : const Color(0xFFFF6B81),
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.auto_awesome,
+                          color: _purple,
+                          size: 17,
+                        ),
+                        const SizedBox(width: 7),
+                        const Expanded(
+                          child: Text(
+                            'Essence',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          '${player.essence} / $essenceCost',
+                          style: TextStyle(
+                            color: player.essence >= essenceCost
+                                ? _purple
+                                : const Color(0xFFFF6B81),
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 14),
+                    const Divider(color: Colors.white12),
+                    const SizedBox(height: 8),
+
+                    const Text(
+                      'STAT PREVIEW',
+                      style: TextStyle(
+                        color: Colors.white54,
+                        fontSize: 9,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                    const SizedBox(height: 9),
+
+                    previewStat(
+                      label: 'HP',
+                      current: currentStats.maxHp,
+                      next: nextStats.maxHp,
+                      color: const Color(0xFFFF6B81),
+                      icon: Icons.favorite,
+                    ),
+                    const SizedBox(height: 6),
+
+                    previewStat(
+                      label: 'ATK',
+                      current: currentStats.attack,
+                      next: nextStats.attack,
+                      color: const Color(0xFFFFA726),
+                      icon: Icons.gps_fixed,
+                    ),
+                    const SizedBox(height: 6),
+
+                    previewStat(
+                      label: 'DEF',
+                      current: currentStats.defense,
+                      next: nextStats.defense,
+                      color: const Color(0xFF42A5F5),
+                      icon: Icons.shield,
+                    ),
+                    const SizedBox(height: 6),
+
+                    previewStat(
+                      label: 'SPD',
+                      current: currentStats.speed,
+                      next: nextStats.speed,
+                      color: _gold,
+                      icon: Icons.flash_on,
+                    ),
+
+                    const SizedBox(height: 14),
+
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: canUpgrade
+                            ? () async {
+                                final success = await widget.gameState
+                                    .upgradeCreatureLevel(creature.id);
+
+                                if (!context.mounted) return;
+
+                                if (success) {
+                                  currentLevel = level + 1;
+
+                                  setPanelState(() {});
+                                  setState(() {});
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        '${creature.name} upgraded to Level ${level + 1}!',
+                                      ),
+                                      backgroundColor: const Color(0xFF2E7D32),
+                                    ),
+                                  );
+                                } else {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'Upgrade failed. Check your Gold and Essence.',
+                                      ),
+                                    ),
+                                  );
+                                }
+                              }
+                            : null,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _purple,
+                          disabledBackgroundColor: Colors.white12,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 13),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        child: Text(
+                          'LEVEL UP  →  ${level + 1}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   // ============================================================
   // CREATURE SKILLS
   // ============================================================
@@ -1312,12 +1679,17 @@ class _CreatureInventoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isMaxLevel = level >= CreatureProgressionService.maxLevel;
+    final isResourceLevel = level >= CreatureProgressionService.expMaxLevel;
 
-    final requiredExp = CreatureProgressionService.requiredExpForNextLevel(
-      level,
-    );
+    final requiredExp = isResourceLevel
+        ? 1
+        : CreatureProgressionService.requiredExpForNextLevel(level);
 
-    final expProgress = isMaxLevel ? 1.0 : (exp / requiredExp).clamp(0.0, 1.0);
+    final expProgress = isMaxLevel
+        ? 1.0
+        : isResourceLevel
+        ? 0.0
+        : (exp / requiredExp).clamp(0.0, 1.0);
 
     return Container(
       decoration: BoxDecoration(
@@ -1552,26 +1924,39 @@ class _CreatureInventoryCard extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          isMaxLevel ? 'MAX' : '$exp/$requiredExp',
-                          style: const TextStyle(
-                            color: Colors.white54,
+                          isMaxLevel
+                              ? 'MAX'
+                              : isResourceLevel
+                              ? 'GOLD + ESSENCE'
+                              : '$exp/$requiredExp',
+                          style: TextStyle(
+                            color: isMaxLevel
+                                ? const Color(0xFFFFD166)
+                                : isResourceLevel
+                                ? const Color(0xFF80DEEA)
+                                : Colors.white54,
                             fontSize: 8,
+                            fontWeight: isResourceLevel
+                                ? FontWeight.bold
+                                : FontWeight.normal,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 4),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(5),
-                      child: LinearProgressIndicator(
-                        value: expProgress,
-                        minHeight: 4,
-                        backgroundColor: Colors.white12,
-                        valueColor: const AlwaysStoppedAnimation<Color>(
-                          Color(0xFFB388FF),
+                    if (!isResourceLevel) ...[
+                      const SizedBox(height: 4),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(5),
+                        child: LinearProgressIndicator(
+                          value: expProgress,
+                          minHeight: 4,
+                          backgroundColor: Colors.white12,
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                            Color(0xFFB388FF),
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),

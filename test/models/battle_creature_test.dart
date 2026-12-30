@@ -62,4 +62,47 @@ void main() {
       expect(battleCreature.speed, 39);
     });
   });
+
+  group('BattleCreature.fromCreature - Level 250 Scaling', () {
+    test('Creature Level 200 memiliki stat 3.0x Base Stats', () {
+      final creature = ItemData.creatures.firstWhere(
+        (c) => c.id == 'creature_031',
+      );
+
+      final battleCreature = BattleCreature.fromCreature(creature, level: 200);
+
+      expect(battleCreature.maxHp, 3900);
+      expect(battleCreature.currentHp, 3900);
+      expect(battleCreature.attack, 780);
+      expect(battleCreature.defense, 333);
+      expect(battleCreature.speed, 132);
+    });
+
+    test('Creature Level 250 memiliki stat 6.0x Base Stats', () {
+      final creature = ItemData.creatures.firstWhere(
+        (c) => c.id == 'creature_031',
+      );
+
+      final battleCreature = BattleCreature.fromCreature(creature, level: 250);
+
+      expect(battleCreature.maxHp, 7800);
+      expect(battleCreature.currentHp, 7800);
+      expect(battleCreature.attack, 1560);
+      expect(battleCreature.defense, 666);
+      expect(battleCreature.speed, 264);
+    });
+
+    test('Level di atas 250 dibatasi ke Level 250', () {
+      final creature = ItemData.creatures.firstWhere(
+        (c) => c.id == 'creature_031',
+      );
+
+      final battleCreature = BattleCreature.fromCreature(creature, level: 300);
+
+      expect(battleCreature.maxHp, 7800);
+      expect(battleCreature.attack, 1560);
+      expect(battleCreature.defense, 666);
+      expect(battleCreature.speed, 264);
+    });
+  });
 }

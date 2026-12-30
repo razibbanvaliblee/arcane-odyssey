@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -10,10 +9,7 @@ void main() {
 
   final testDate = DateTime(2026, 12, 19);
 
-  Player createTestPlayer({
-    String name = 'Test Summoner',
-    int gold = 5000,
-  }) {
+  Player createTestPlayer({String name = 'Test Summoner', int gold = 5000}) {
     return Player(
       playerName: name,
       gold: gold,
@@ -22,14 +18,8 @@ void main() {
       epicPity: 10,
       legendaryPity: 20,
       luckLevel: 3,
-      creatureCollection: const {
-        'creature_001': 5,
-        'creature_002': 2,
-      },
-      savedLineup: const [
-        'creature_001',
-        'creature_002',
-      ],
+      creatureCollection: const {'creature_001': 5, 'creature_002': 2},
+      savedLineup: const ['creature_001', 'creature_002'],
       lastActive: testDate,
     );
   }
@@ -53,7 +43,27 @@ void main() {
       expect(loadedPlayer?.creatureCollection['creature_001'], 5);
       expect(loadedPlayer?.savedLineup.length, 2);
     });
+    test('Level creature dan EXP tersimpan setelah save dan load', () async {
+      final saveService = SaveService();
 
+      final player = createTestPlayer().copyWith(
+        gold: 950000,
+        essence: 9500,
+        creatureLevels: const {'creature_001': 250, 'creature_002': 201},
+        creatureExp: const {'creature_001': 0, 'creature_002': 125},
+      );
+
+      await saveService.savePlayer(player);
+
+      final loadedPlayer = await saveService.loadPlayer();
+
+      expect(loadedPlayer?.creatureLevels['creature_001'], 250);
+      expect(loadedPlayer?.creatureLevels['creature_002'], 201);
+      expect(loadedPlayer?.creatureExp['creature_001'], 0);
+      expect(loadedPlayer?.creatureExp['creature_002'], 125);
+      expect(loadedPlayer?.gold, 950000);
+      expect(loadedPlayer?.essence, 9500);
+    });
     test('Setiap akun memiliki save terpisah', () async {
       final accountOne = SaveService(userId: 'user_001');
       final accountTwo = SaveService(userId: 'user_002');
@@ -96,30 +106,26 @@ void main() {
       expect(await legacyService.loadPlayer(), isNotNull);
     });
 
-test('Save lama hanya bisa dimigrasikan ke satu akun', () async {
-  final legacyService = SaveService();
+    test('Save lama hanya bisa dimigrasikan ke satu akun', () async {
+      final legacyService = SaveService();
 
-  await legacyService.savePlayer(
-    createTestPlayer(name: 'Legacy Player', gold: 5000),
-  );
+      await legacyService.savePlayer(
+        createTestPlayer(name: 'Legacy Player', gold: 5000),
+      );
 
-  final accountOne = SaveService(userId: 'user_001');
-  final accountTwo = SaveService(userId: 'user_002');
+      final accountOne = SaveService(userId: 'user_001');
+      final accountTwo = SaveService(userId: 'user_002');
 
-  final firstMigration = await accountOne.migrateLegacySave();
-  final secondMigration = await accountTwo.migrateLegacySave();
+      final firstMigration = await accountOne.migrateLegacySave();
+      final secondMigration = await accountTwo.migrateLegacySave();
 
-  expect(firstMigration, isTrue);
-  expect(secondMigration, isFalse);
+      expect(firstMigration, isTrue);
+      expect(secondMigration, isFalse);
 
-  expect(
-    (await accountOne.loadPlayer())?.gold,
-    5000,
-  );
+      expect((await accountOne.loadPlayer())?.gold, 5000);
 
-  expect(await accountTwo.loadPlayer(), isNull);
-});
-
+      expect(await accountTwo.loadPlayer(), isNull);
+    });
 
     test('Migrasi tidak menimpa save akun yang sudah ada', () async {
       final legacyService = SaveService();
