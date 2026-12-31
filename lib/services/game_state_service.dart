@@ -24,6 +24,11 @@ import 'boss_raid_reward_service.dart';
 import '../models/nexus_exchange_model.dart';
 import '../models/abyssal_exchange_model.dart';
 import '../data/boss_raid_data.dart';
+import '../models/battle_rank_match_record.dart';
+import 'battle_rank_service.dart';
+import 'battle_rank_progress_service.dart';
+import 'battle_rank_reward_service.dart';
+import '../models/battle_rank_active_match.dart';
 
 class GameStateService extends ChangeNotifier {
   Player _player;
@@ -344,14 +349,32 @@ class GameStateService extends ChangeNotifier {
 
     if (region == null) return false;
 
-    final updatedPlayer = _regionProgressService.recordNormalWin(
+    final regionUpdatedPlayer = _regionProgressService.recordNormalWin(
       player: _player,
       region: region,
     );
 
-    if (identical(updatedPlayer, _player)) {
+    if (identical(regionUpdatedPlayer, _player)) {
       return false;
     }
+
+    final normalBattleWins = regionUpdatedPlayer.regionWins.values.fold<int>(
+      0,
+      (total, wins) => total + wins,
+    );
+
+    final battleRankProgress = BattleRankProgressService.unlockIfEligible(
+      progress: regionUpdatedPlayer.battleRankProgress,
+      reachedRegion3: regionUpdatedPlayer.unlockedRegions.contains(
+        'frozen_abyss',
+      ),
+      normalBattleWins: normalBattleWins,
+      ownedCreatureCount: regionUpdatedPlayer.creatureCollection.length,
+    );
+
+    final updatedPlayer = regionUpdatedPlayer.copyWith(
+      battleRankProgress: battleRankProgress,
+    );
 
     await _saveService.savePlayer(updatedPlayer);
 
@@ -395,6 +418,29 @@ class GameStateService extends ChangeNotifier {
   /// Biaya Essence upgrade creature untuk level berikutnya.
   int getCreatureLevelUpEssenceCost(int currentLevel) {
     return CreatureProgressionService.essenceCostForNextLevel(currentLevel);
+  }
+
+  Future<bool> startBattleRankMatch({
+    required BattleRankActiveMatch activeMatch,
+  }) async {
+    final progress = _player.battleRankProgress;
+
+    if (!progress.isUnlocked ||
+        progress.hasActiveMatch ||
+        progress.processedMatchIds.contains(activeMatch.matchId)) {
+      return false;
+    }
+
+    final updatedPlayer = _player.copyWith(
+      battleRankProgress: progress.copyWith(activeMatch: activeMatch),
+    );
+
+    await _saveService.savePlayer(updatedPlayer);
+
+    _player = updatedPlayer;
+    notifyListeners();
+
+    return true;
   }
 
   /// Upgrade creature satu level menggunakan Gold dan Essence.
@@ -772,6 +818,147 @@ class GameStateService extends ChangeNotifier {
       regionId: 'forest_outskirts',
       creatureIds: creatureIds,
     );
+  }
+
+  // ============================================================
+  // BATTLE RANK SETTLEMENT
+  // ============================================================
+
+  /// Menyelesaikan pertandingan Battle Rank.
+  ///
+  /// Rank, reward, milestone, match history, processed ID,
+  /// dan active match diperbarui dalam satu transaksi Player.
+  ///
+  /// Jika save gagal, _player tidak berubah.
+  Future<BattleRankMatchRecord?> settleBattleRankMatch({
+    required String matchId,
+    required bool isVictory,
+  }) async {
+    final normalizedMatchId = matchId.trim();
+
+    if (normalizedMatchId.isEmpty ||
+        _processingBattleIds.contains(normalizedMatchId)) {
+      return null;
+    }
+
+    final currentProgress = _player.battleRankProgress;
+
+    // Cegah match yang sama diproses lebih dari sekali.
+    if (currentProgress.processedMatchIds.contains(normalizedMatchId)) {
+      return null;
+    }
+
+    // Harus ada pertandingan aktif yang sesuai.
+    final activeMatch = currentProgress.activeMatch;
+
+    if (activeMatch == null || activeMatch.matchId != normalizedMatchId) {
+      return null;
+    }
+
+    if (!currentProgress.isUnlocked) {
+      return null;
+    }
+
+    _processingBattleIds.add(normalizedMatchId);
+
+    try {
+      final tierBefore = currentProgress.tier;
+      final starsBefore = currentProgress.stars;
+      final rankPointsBefore = currentProgress.rankPoints;
+
+      // Reward pertandingan mengikuti rank sebelum match.
+      final matchReward = BattleRankRewardService.getMatchReward(
+        tierBefore: tierBefore,
+        isVictory: isVictory,
+      );
+
+      // Hapus active match sebelum memanggil BattleRankService,
+      // karena applyVictory/applyDefeat menolak progress
+      // yang masih memiliki active match.
+      var progress = currentProgress.copyWith(clearActiveMatch: true);
+
+      // Terapkan hasil pertandingan.
+      progress = isVictory
+          ? BattleRankService.applyVictory(progress)
+          : BattleRankService.applyDefeat(progress);
+
+      final tierAfter = progress.tier;
+
+      // Periksa milestone rank yang baru dicapai.
+      BattleRankMilestoneReward? milestoneReward;
+
+      if (isVictory && tierAfter > tierBefore) {
+        for (var tier = tierBefore + 1; tier <= tierAfter; tier++) {
+          final reward = BattleRankRewardService.getUnclaimedMilestoneReward(
+            progress,
+            tier,
+          );
+
+          if (reward != null) {
+            milestoneReward = reward;
+
+            progress = BattleRankRewardService.markMilestoneClaimed(
+              progress,
+              tier,
+            );
+          }
+        }
+      }
+
+      // Buat riwayat pertandingan.
+      final record = BattleRankMatchRecord(
+        matchId: normalizedMatchId,
+        botName: activeMatch.botName,
+        botTier: activeMatch.botTier,
+        result: isVictory ? 'victory' : 'defeat',
+        tierBefore: tierBefore,
+        tierAfter: tierAfter,
+        starsBefore: starsBefore,
+        starsAfter: progress.stars,
+        rankPointsBefore: rankPointsBefore,
+        rankPointsAfter: progress.rankPoints,
+        goldEarned: matchReward.gold + (milestoneReward?.gold ?? 0),
+        essenceEarned: matchReward.essence + (milestoneReward?.essence ?? 0),
+        timestamp: DateTime.now(),
+      );
+
+      // Riwayat maksimal 20 pertandingan terbaru.
+      final updatedHistory = [record, ...progress.matchHistory];
+
+      if (updatedHistory.length > 20) {
+        updatedHistory.removeRange(20, updatedHistory.length);
+      }
+
+      // Tandai match sudah diproses.
+      final processedMatchIds = [
+        ...progress.processedMatchIds,
+        normalizedMatchId,
+      ];
+
+      progress = progress.copyWith(
+        matchHistory: updatedHistory,
+        processedMatchIds: processedMatchIds,
+      );
+
+      // Siapkan Player final.
+      final updatedPlayer = _player.copyWith(
+        gold: _player.gold + record.goldEarned,
+        essence: _player.essence + record.essenceEarned,
+        battleRankProgress: progress,
+      );
+
+      // Simpan semua perubahan dalam satu operasi.
+      // Jika save gagal, _player belum berubah.
+      await _saveService.savePlayer(updatedPlayer);
+
+      _player = updatedPlayer;
+
+      notifyListeners();
+
+      return record;
+    } finally {
+      _processingBattleIds.remove(normalizedMatchId);
+    }
   }
 
   // ============================================================

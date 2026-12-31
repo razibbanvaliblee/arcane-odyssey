@@ -1,3 +1,5 @@
+import 'battle_rank_progress.dart';
+
 class Player {
   final String playerName;
   final int gold;
@@ -9,6 +11,7 @@ class Player {
   final Map<String, int> creatureCollection;
   final List<String> savedLineup;
   final DateTime lastActive;
+  final BattleRankProgress battleRankProgress;
 
   // Creature Level & EXP progression.
   final Map<String, int> creatureLevels;
@@ -57,6 +60,7 @@ class Player {
     this.abyssalCore = 0,
     this.highestBossRaidLevelCleared = 0,
     this.claimedBossRaidBattleIds = const [],
+    this.battleRankProgress = const BattleRankProgress(),
   });
 
   Player copyWith({
@@ -82,6 +86,7 @@ class Player {
     int? abyssalCore,
     int? highestBossRaidLevelCleared,
     List<String>? claimedBossRaidBattleIds,
+    BattleRankProgress? battleRankProgress,
   }) {
     return Player(
       playerName: playerName ?? this.playerName,
@@ -108,6 +113,7 @@ class Player {
           highestBossRaidLevelCleared ?? this.highestBossRaidLevelCleared,
       claimedBossRaidBattleIds:
           claimedBossRaidBattleIds ?? this.claimedBossRaidBattleIds,
+      battleRankProgress: battleRankProgress ?? this.battleRankProgress,
     );
   }
 
@@ -135,6 +141,7 @@ class Player {
       'abyssalCore': abyssalCore,
       'highestBossRaidLevelCleared': highestBossRaidLevelCleared,
       'claimedBossRaidBattleIds': claimedBossRaidBattleIds,
+      'battleRankProgress': battleRankProgress.toJson(),
     };
   }
 
@@ -172,9 +179,15 @@ class Player {
       abyssalCore: (json['abyssalCore'] as num?)?.toInt() ?? 0,
       highestBossRaidLevelCleared:
           (json['highestBossRaidLevelCleared'] as num?)?.toInt() ?? 0,
+
       claimedBossRaidBattleIds: List<String>.from(
         json['claimedBossRaidBattleIds'] ?? [],
       ),
+      battleRankProgress: json['battleRankProgress'] != null
+          ? BattleRankProgress.fromJson(
+              json['battleRankProgress'] as Map<String, dynamic>,
+            )
+          : const BattleRankProgress(),
     );
   }
 

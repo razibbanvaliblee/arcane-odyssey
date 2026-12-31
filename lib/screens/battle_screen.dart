@@ -21,6 +21,10 @@ import '../widgets/skill_effect_animation.dart';
 import '../services/boss_phase_service.dart';
 import '../services/boss_raid_battle_service.dart';
 import '../models/battle_status_effect.dart';
+import '../models/battle_rank_bot_profile.dart';
+import '../models/battle_rank_match_record.dart';
+import '../models/battle_rank_bot_resource.dart';
+import '../services/battle_rank_bot_ai_service.dart';
 
 class BattleScreen extends StatefulWidget {
   final List<BattleCreature> playerTeam;
@@ -30,6 +34,10 @@ class BattleScreen extends StatefulWidget {
   final bool isBoss;
   final bool isBossRaid;
   final int? raidLevel;
+  final bool isBattleRank;
+  final BattleRankBotProfile? battleRankBotProfile;
+  final List<BattleCreature>? battleRankEnemyTeam;
+  final String? battleRankMatchId;
 
   const BattleScreen({
     super.key,
@@ -40,6 +48,10 @@ class BattleScreen extends StatefulWidget {
     this.isBoss = false,
     this.isBossRaid = false,
     this.raidLevel,
+    this.isBattleRank = false,
+    this.battleRankBotProfile,
+    this.battleRankEnemyTeam,
+    this.battleRankMatchId,
   });
 
   @override
@@ -72,12 +84,54 @@ class _BattleScreenState extends State<BattleScreen> {
   late final String _battleId = DateTime.now().microsecondsSinceEpoch
       .toString();
   final BossRaidBattleService _bossRaidBattleService = BossRaidBattleService();
+  final BattleRankBotResource _battleRankBotResource = BattleRankBotResource();
+  bool _battleRankSettlementStarted = false;
+  BattleRankMatchRecord? _battleRankRecord;
+
+  Future<void> _settleBattleRankResult() async {
+    if (!widget.isBattleRank || _battleRankSettlementStarted) {
+      return;
+    }
+
+    final matchId = widget.battleRankMatchId;
+
+    if (matchId == null || matchId.isEmpty) {
+      _showMessage('Battle Rank match ID tidak ditemukan.');
+      return;
+    }
+
+    _battleRankSettlementStarted = true;
+
+    try {
+      final record = await widget.gameState.settleBattleRankMatch(
+        matchId: matchId,
+        isVictory: _battle.status == BattleStatus.victory,
+      );
+
+      if (record == null) {
+        throw StateError('Battle Rank settlement tidak menghasilkan record.');
+      }
+
+      if (mounted) {
+        setState(() {
+          _battleRankRecord = record;
+        });
+      }
+    } catch (error) {
+      _battleRankSettlementStarted = false;
+
+      if (mounted) {
+        _showMessage('Gagal menyimpan hasil Battle Rank.');
+      }
+    }
+  }
 
   int _bossRaidTurnNumber = 0;
 
   bool _isBossRaidWarningActive = false;
   bool _isBossRaidImpactActive = false;
   int _lastBossRaidLifesteal = 0;
+
   @override
   void initState() {
     super.initState();
@@ -92,7 +146,15 @@ class _BattleScreenState extends State<BattleScreen> {
 
     final List<BattleCreature> enemyTeam;
 
-    if (widget.isBossRaid) {
+    if (widget.isBattleRank) {
+      final botTeam = widget.battleRankEnemyTeam;
+
+      if (botTeam == null || botTeam.length != 4) {
+        throw StateError('Battle Rank requires exactly 4 bot creatures.');
+      }
+
+      enemyTeam = List<BattleCreature>.from(botTeam);
+    } else if (widget.isBossRaid) {
       final level = widget.raidLevel;
 
       if (level == null) {
@@ -1360,6 +1422,35 @@ class _BattleScreenState extends State<BattleScreen> {
   // BATTLE RESULT
   // ==========================================
 
+  Future<void> _leaveBattle() async {
+    if (widget.isBattleRank) {
+      final hasActiveMatch =
+          widget.gameState.player.battleRankProgress.hasActiveMatch;
+
+      if (hasActiveMatch) {
+        if (_battleRankSettlementStarted) {
+          _showMessage('Sedang menyimpan hasil pertandingan. Tunggu sebentar.');
+          return;
+        }
+
+        await _settleBattleRankResult();
+
+        if (!mounted) return;
+
+        if (widget.gameState.player.battleRankProgress.hasActiveMatch) {
+          _showMessage(
+            'Hasil pertandingan belum tersimpan. Coba keluar kembali.',
+          );
+          return;
+        }
+      }
+    }
+
+    if (mounted) {
+      Navigator.pop(context);
+    }
+  }
+
   Widget _buildBattleResult() {
     final victory = _battle.status == BattleStatus.victory;
 
@@ -1410,7 +1501,10 @@ class _BattleScreenState extends State<BattleScreen> {
               ),
             ],
           ),
-          if (victory) ...[
+          if (widget.isBattleRank) ...[
+            const SizedBox(height: 12),
+            _buildBattleRankResultPanel(),
+          ] else if (victory) ...[
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(10),
@@ -1565,7 +1659,7 @@ class _BattleScreenState extends State<BattleScreen> {
           SizedBox(
             height: 42,
             child: ElevatedButton.icon(
-              onPressed: () => Navigator.pop(context),
+              onPressed: _leaveBattle,
               icon: const Icon(Icons.home, size: 17),
               label: const Text(
                 'BACK TO HOME',
@@ -1582,6 +1676,176 @@ class _BattleScreenState extends State<BattleScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildBattleRankResultPanel() {
+    final record = _battleRankRecord;
+
+    if (record == null) {
+      return Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: const Color(0xFF171329),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFFFFD166)),
+        ),
+        child: const Column(
+          children: [
+            CircularProgressIndicator(color: Color(0xFFFFD166)),
+            SizedBox(height: 10),
+            Text(
+              'SAVING BATTLE RANK RESULT...',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Color(0xFFFFD166),
+                fontWeight: FontWeight.bold,
+                fontSize: 11,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final promoted = record.tierAfter > record.tierBefore;
+    final demoted = record.tierAfter < record.tierBefore;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF171329),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFFFD166)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            'BATTLE RANK RESULT',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Color(0xFFFFD166),
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1.5,
+              fontSize: 12,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              _buildRankValue('PREVIOUS', 'TIER ${record.tierBefore + 1}'),
+              const Icon(
+                Icons.arrow_forward,
+                color: Color(0xFFFFD166),
+                size: 22,
+              ),
+              _buildRankValue('CURRENT', 'TIER ${record.tierAfter + 1}'),
+            ],
+          ),
+          const SizedBox(height: 14),
+          if (promoted || demoted)
+            Container(
+              padding: const EdgeInsets.all(9),
+              decoration: BoxDecoration(
+                color: promoted
+                    ? const Color(0xFF285B43)
+                    : const Color(0xFF71343F),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                promoted ? 'RANK PROMOTION!' : 'RANK DEMOTION',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1,
+                ),
+              ),
+            ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _buildRewardItem(
+                  icon: Icons.star,
+                  amount: '${record.starsAfter}',
+                  label: 'CURRENT STARS',
+                  color: const Color(0xFFFFD166),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildRewardItem(
+                  icon: Icons.military_tech,
+                  amount: '${record.rankPointsAfter}',
+                  label: 'RANK POINTS',
+                  color: Colors.lightBlueAccent,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'MATCH REWARDS',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Colors.white70,
+              fontWeight: FontWeight.bold,
+              fontSize: 10,
+              letterSpacing: 1,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: _buildRewardItem(
+                  icon: Icons.monetization_on,
+                  amount: '+${record.goldEarned}',
+                  label: 'GOLD',
+                  color: const Color(0xFFFFD166),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildRewardItem(
+                  icon: Icons.auto_awesome,
+                  amount: '+${record.essenceEarned}',
+                  label: 'ESSENCE',
+                  color: Colors.lightBlueAccent,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRankValue(String label, String value) {
+    return Column(
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            color: Colors.white54,
+            fontSize: 9,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 5),
+        Text(
+          value,
+          style: const TextStyle(
+            color: Color(0xFFFFD166),
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ],
     );
   }
 
@@ -1843,7 +2107,13 @@ class _BattleScreenState extends State<BattleScreen> {
 
       if (!mounted) return;
 
-      await _processVictoryReward();
+      if (widget.isBattleRank && _battle.isFinished) {
+        await _settleBattleRankResult();
+      }
+
+      if (!widget.isBattleRank) {
+        await _processVictoryReward();
+      }
       await _runBattleAutomation();
     } finally {
       if (mounted) {
@@ -2209,8 +2479,74 @@ class _BattleScreenState extends State<BattleScreen> {
 
           var isBossRaidSpecialAttack = false;
           var bossRaidLifesteal = 0;
+          BattleSkill? usedSkill;
+          String? skillTargetId;
+          String? skillElement;
 
-          if (widget.isBossRaid) {
+          if (widget.isBattleRank) {
+            final botProfile = widget.battleRankBotProfile;
+
+            if (botProfile == null) {
+              throw StateError('Battle Rank bot profile tidak ditemukan.');
+            }
+
+            final decision = BattleRankBotAIService.chooseAction(
+              battle: _battle,
+              actorId: actor.id,
+              botTier: botProfile.tier,
+              availableEssence: _battleRankBotResource.essence,
+            );
+
+            if (decision.type == AutoBattleActionType.attack) {
+              updatedBattle = BattleService.attack(
+                battle: _battle,
+                attackerId: actor.id,
+                defenderId: decision.targetId,
+              );
+            } else {
+              final skill = decision.skill;
+
+              if (skill == null) {
+                throw StateError('Skill bot tidak ditemukan.');
+              }
+
+              final essenceCost = skill.essenceCost;
+
+              final canUse =
+                  _battleRankBotResource.canUseSkill(essenceCost) &&
+                  BattleService.canUseSkill(
+                    battle: _battle,
+                    attackerId: actor.id,
+                    targetId: decision.targetId,
+                    skill: skill,
+                    availableEssence: _battleRankBotResource.essence,
+                  );
+
+              if (!canUse) {
+                updatedBattle = BattleService.attack(
+                  battle: _battle,
+                  attackerId: actor.id,
+                  defenderId: decision.targetId,
+                );
+              } else {
+                updatedBattle = BattleService.useSkill(
+                  battle: _battle,
+                  attackerId: actor.id,
+                  targetId: decision.targetId,
+                  skill: skill,
+                  availableEssence: _battleRankBotResource.essence,
+                );
+
+                if (!identical(updatedBattle, _battle)) {
+                  _battleRankBotResource.spendEssence(essenceCost);
+
+                  usedSkill = skill;
+                  skillTargetId = decision.targetId;
+                  skillElement = actor.element;
+                }
+              }
+            }
+          } else if (widget.isBossRaid) {
             // BOSS RAID: THE WORLD DEVOURER
             final nextBossTurn = _bossRaidTurnNumber + 1;
 
@@ -2230,7 +2566,6 @@ class _BattleScreenState extends State<BattleScreen> {
                 );
               });
 
-              // Beri waktu pemain membaca peringatan.
               await Future.delayed(const Duration(milliseconds: 1500));
 
               if (!mounted || _battle.isFinished) break;
@@ -2247,7 +2582,7 @@ class _BattleScreenState extends State<BattleScreen> {
             isBossRaidSpecialAttack = result.isSpecialAttack;
             bossRaidLifesteal = result.lifesteal;
           } else if (widget.isBoss) {
-            // REGIONAL BOSS: gunakan AI yang sudah ada.
+            // REGIONAL BOSS
             final boss = BossData.findByRegion(widget.regionId);
 
             if (boss == null) {
@@ -2274,11 +2609,12 @@ class _BattleScreenState extends State<BattleScreen> {
               );
             }
           } else {
-            // NORMAL ENEMY.
+            // NORMAL ENEMY
             final targets = _battle.livingPlayerTeam;
+
             if (targets.isEmpty) break;
 
-            // PRIORITIZE ACTIVE TAUNT.
+            // PRIORITIZE ACTIVE TAUNT
             BattleCreature? tauntTarget;
 
             for (final effect in _battle.statusEffects) {
@@ -2298,7 +2634,7 @@ class _BattleScreenState extends State<BattleScreen> {
               if (tauntTarget != null) break;
             }
 
-            // FALLBACK: LOWEST HP TARGET.
+            // FALLBACK: LOWEST HP TARGET
             if (tauntTarget == null) {
               targets.sort((a, b) => a.currentHp.compareTo(b.currentHp));
             }
@@ -2319,11 +2655,20 @@ class _BattleScreenState extends State<BattleScreen> {
           await _animateAndAdvanceTurn(
             updatedBattle,
             attackerId: actor.id,
+            usedSkill: usedSkill,
+            skillTargetId: skillTargetId,
+            skillElement: skillElement,
             isBossRaidSpecialAttack: isBossRaidSpecialAttack,
             bossRaidLifesteal: bossRaidLifesteal,
           );
 
-          await _processVictoryReward();
+          if (widget.isBattleRank && _battle.isFinished) {
+            await _settleBattleRankResult();
+          }
+
+          if (!widget.isBattleRank) {
+            await _processVictoryReward();
+          }
 
           continue;
         }
@@ -2439,7 +2784,13 @@ class _BattleScreenState extends State<BattleScreen> {
               : null,
         );
 
-        await _processVictoryReward();
+        if (widget.isBattleRank && _battle.isFinished) {
+          await _settleBattleRankResult();
+        }
+
+        if (!widget.isBattleRank) {
+          await _processVictoryReward();
+        }
       }
     } catch (error) {
       if (mounted) {
@@ -2474,7 +2825,7 @@ class _BattleScreenState extends State<BattleScreen> {
                 children: [
                   IconButton(
                     icon: const Icon(Icons.arrow_back, color: Colors.white),
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: _leaveBattle,
                   ),
                   _buildAutoBattleControl(),
                   const Spacer(),

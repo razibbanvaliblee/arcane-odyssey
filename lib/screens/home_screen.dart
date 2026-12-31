@@ -3,6 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../data/limited_event_data.dart';
+import '../data/item_data.dart';
+import '../data/limited_creature_data.dart';
+import '../data/eternal_creature_data.dart';
+import '../data/nexus_exchange_data.dart';
+import '../data/abyssal_exchange_data.dart';
 import '../services/game_state_service.dart';
 import '../services/audio_service.dart';
 import 'collection_screen.dart';
@@ -14,6 +19,16 @@ import 'shop_screen.dart';
 import 'summon_screen.dart';
 import 'boss_raid_screen.dart';
 import '../data/boss_raid_data.dart';
+import 'battle_rank_screen.dart';
+
+import '../models/battle_creature.dart';
+import '../models/battle_rank_active_match.dart';
+import '../services/battle_rank_opponent_generator.dart';
+import '../services/battle_rank_opponent_preview_service.dart';
+import 'battle_rank_opponent_screen.dart';
+import 'battle_screen.dart';
+import '../data/battle_rank_bot_identity_data.dart';
+import '../models/item_model.dart';
 
 class HomeScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -37,6 +52,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   int _selectedIndex = 0;
 
   final AudioService _audioService = AudioService();
+  final BattleRankOpponentPreviewService _battleRankPreviewService =
+      BattleRankOpponentPreviewService();
 
   @override
   void initState() {
@@ -194,6 +211,172 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         builder: (context) => BossRaidScreen(
           gameState: widget.gameState,
           audioService: _audioService,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _findBattleRankOpponent() async {
+    final player = widget.gameState.player;
+    final progress = player.battleRankProgress;
+    final lineup = player.savedLineup;
+
+    if (!progress.isUnlocked) {
+      return;
+    }
+
+    if (progress.hasActiveMatch) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Battle Rank match sebelumnya masih aktif.'),
+        ),
+      );
+      return;
+    }
+
+    if (lineup.length != 4) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Pilih 4 creature terlebih dahulu.')),
+      );
+      return;
+    }
+
+    final generator = BattleRankOpponentGenerator();
+
+    // Gunakan seluruh sumber creature milik pemain,
+    // sama seperti TeamSelectionScreen.
+    final allCreatures = [
+      ...ItemData.creatures,
+      ...LimitedCreatureData.creatures.map((limited) => limited.creature),
+      ...LimitedEventData.allEventCreatures,
+      ...EternalCreatureData.creatures,
+      ...NexusExchangeData.rewards.map((reward) => reward.creature),
+      ...AbyssalExchangeData.rewards.map((reward) => reward.creature),
+    ];
+
+    final ownedCreaturesById = <String, Creature>{};
+
+    for (final creature in allCreatures) {
+      if ((player.creatureCollection[creature.id] ?? 0) > 0) {
+        ownedCreaturesById.putIfAbsent(creature.id, () => creature);
+      }
+    }
+
+    final playerCreatures = lineup
+        .map((id) => ownedCreaturesById[id])
+        .whereType<Creature>()
+        .toList();
+
+    if (playerCreatures.length != 4) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Lineup mengandung creature yang tidak ditemukan.'),
+        ),
+      );
+      return;
+    }
+
+    // Untuk sementara gunakan level 1.
+    // Berikutnya kita sambungkan dengan sumber level creature pemain.
+    final playerLevels = <String, int>{
+      for (final creature in playerCreatures) creature.id: 1,
+    };
+
+    final playerTeamPower = generator.calculateTeamPower(
+      playerCreatures,
+      playerLevels,
+    );
+
+    final opponent = _battleRankPreviewService.generate(
+      playerTier: progress.tier,
+      playerTeamPower: playerTeamPower,
+      identities: BattleRankBotIdentityData.identities,
+    );
+
+    final previewCreatures = _battleRankPreviewService.toPreviewCreatures(
+      opponent,
+    );
+
+    if (!mounted) return;
+
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => BattleRankOpponentScreen(
+          botProfile: opponent.profile,
+          creatures: previewCreatures,
+          onFight: () async {
+            final matchId = DateTime.now().microsecondsSinceEpoch.toString();
+
+            final activeMatch = BattleRankActiveMatch(
+              matchId: matchId,
+              botId: opponent.profile.botId,
+              botName: opponent.profile.botName,
+              botTier: opponent.profile.tier,
+              startedAt: DateTime.now(),
+            );
+
+            final started = await widget.gameState.startBattleRankMatch(
+              activeMatch: activeMatch,
+            );
+
+            if (!started) {
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Battle Rank match gagal dimulai.'),
+                  ),
+                );
+              }
+              return;
+            }
+
+            final playerTeam = playerCreatures.map((creature) {
+              return BattleCreature.fromCreature(
+                creature,
+                level: playerLevels[creature.id] ?? 1,
+              );
+            }).toList();
+
+            if (!mounted) return;
+
+            Navigator.pop(context);
+
+            await Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => BattleScreen(
+                  playerTeam: playerTeam,
+                  gameState: widget.gameState,
+                  audioService: _audioService,
+                  isBattleRank: true,
+                  battleRankBotProfile: opponent.profile,
+                  battleRankEnemyTeam: opponent.battleTeam,
+                  battleRankMatchId: matchId,
+                ),
+              ),
+            );
+          },
+          onCancel: () {
+            Navigator.pop(context);
+          },
+        ),
+      ),
+    );
+  }
+
+  void _openBattleRank() {
+    unawaited(_audioService.playUiSfx('audio/sfx/menu_open.mp3'));
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => BattleRankScreen(
+          progress: widget.gameState.player.battleRankProgress,
+          onFindOpponent: () {
+            Navigator.pop(context);
+            unawaited(_findBattleRankOpponent());
+          },
         ),
       ),
     );
@@ -471,6 +654,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           const SizedBox(height: 16),
                           _buildBossRaidBanner(),
                         ],
+                        const SizedBox(height: 16),
+                        _buildBattleRankBanner(),
                       ],
                     ),
                   ),
@@ -614,6 +799,87 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBattleRankBanner() {
+    final progress = widget.gameState.player.battleRankProgress;
+
+    return Material(
+      color: const Color(0xFF211832),
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: _openBattleRank,
+        child: Container(
+          height: 125,
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: const Color(0xFFFFD166).withValues(alpha: 0.65),
+            ),
+            borderRadius: BorderRadius.circular(16),
+            gradient: const LinearGradient(
+              colors: [Color(0xFF39205F), Color(0xFF211735), Color(0xFF100D20)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.military_tech,
+                  color: Color(0xFFFFD166),
+                  size: 48,
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text(
+                        'NEW GAME MODE',
+                        style: TextStyle(
+                          color: Color(0xFFB388FF),
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 1.5,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      const Text(
+                        'BATTLE RANK',
+                        style: TextStyle(
+                          color: Color(0xFFFFD166),
+                          fontSize: 19,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        progress.isUnlocked
+                            ? 'Compete for the highest rank'
+                            : 'Unlock a new competitive challenge',
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(
+                  Icons.arrow_forward_rounded,
+                  color: Color(0xFFFFD166),
+                  size: 22,
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -7,6 +7,7 @@ import 'screens/auth_screen.dart';
 import 'screens/home_screen.dart';
 import 'services/auth_service.dart';
 import 'services/game_state_service.dart';
+import 'services/battle_rank_progress_service.dart';
 import 'services/idle_service.dart';
 import 'services/save_service.dart';
 import 'utils/app_theme.dart';
@@ -100,19 +101,36 @@ class _GameStartupScreenState extends State<GameStartupScreen> {
     // Sinkronisasi region berdasarkan riwayat Boss yang dikalahkan.
     final synchronizedPlayer = RegionProgressService()
         .synchronizeUnlockedRegions(player: player);
+
+    // Periksa unlock Battle Rank untuk save baru maupun save lama.
+    final normalBattleWins = synchronizedPlayer.regionWins.values.fold<int>(
+      0,
+      (total, wins) => total + wins,
+    );
+
+    final battleRankProgress = BattleRankProgressService.unlockIfEligible(
+      progress: synchronizedPlayer.battleRankProgress,
+      reachedRegion3: synchronizedPlayer.unlockedRegions.contains(
+        'frozen_abyss',
+      ),
+      normalBattleWins: normalBattleWins,
+      ownedCreatureCount: synchronizedPlayer.creatureCollection.length,
+    );
+
+    final rankReadyPlayer = synchronizedPlayer.copyWith(
+      battleRankProgress: battleRankProgress,
+    );
+
     // Hapus Great Rune jika Elden Ring Limited Event sudah berakhir.
     final eldenRingEndAt = LimitedEventData.eldenRingEvent.endAt.toUtc();
 
-    Player eventCleanedPlayer = synchronizedPlayer;
+    Player eventCleanedPlayer = rankReadyPlayer;
 
     if (!DateTime.now().toUtc().isBefore(eldenRingEndAt)) {
-      final updatedTokens = Map<String, int>.from(
-        synchronizedPlayer.eventTokens,
-      )..remove(LimitedEventData.eldenRingId);
+      final updatedTokens = Map<String, int>.from(rankReadyPlayer.eventTokens)
+        ..remove(LimitedEventData.eldenRingId);
 
-      eventCleanedPlayer = synchronizedPlayer.copyWith(
-        eventTokens: updatedTokens,
-      );
+      eventCleanedPlayer = rankReadyPlayer.copyWith(eventTokens: updatedTokens);
     }
     // Klaim hadiah offline.
     final updatedPlayer = _idleService.claimOfflineGold(
