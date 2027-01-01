@@ -50,6 +50,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
       widget.event.id == LimitedEventData.eclipseLostSoulsId;
   bool get _isRenegadeImmortalEvent =>
       widget.event.id == LimitedEventData.renegadeImmortalId;
+  bool get _isBleachEvent => widget.event.id == LimitedEventData.bleachId;
 
   bool get _isOneTimeExchangeEvent =>
       _isEternalDawnEvent ||
@@ -57,7 +58,8 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
       _isBen10Event ||
       _isLeviathansDominionEvent ||
       _isEclipseLostSoulsEvent ||
-      _isRenegadeImmortalEvent;
+      _isRenegadeImmortalEvent ||
+      _isBleachEvent;
 
   String get _tokenName {
     if (_isEternalDawnEvent) return 'Primordial Tokens';
@@ -67,6 +69,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
     if (_isLeviathansDominionEvent) return 'Leviathan Tokens';
     if (_isEclipseLostSoulsEvent) return 'Eclipse Tokens';
     if (_isRenegadeImmortalEvent) return 'Renegade Tokens';
+    if (_isBleachEvent) return 'Bleach Tokens';
     return 'Event Tokens';
   }
 
@@ -78,6 +81,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
     if (_isLeviathansDominionEvent) return 'LEVIATHAN TOKENS';
     if (_isEclipseLostSoulsEvent) return 'ECLIPSE TOKENS';
     if (_isRenegadeImmortalEvent) return 'RENEGADE TOKENS';
+    if (_isBleachEvent) return 'BLEACH TOKENS';
     return 'EVENT TOKENS';
   }
 
@@ -501,6 +505,8 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                             ? 'GUARDIANS OF THE LOST SOULS'
                             : _isRenegadeImmortalEvent
                             ? 'RENEGADE IMMORTAL CHARACTERS'
+                            : _isBleachEvent
+                            ? 'SOUL REAPERS & WARRIORS'
                             : 'PRIMORDIAL BEINGS',
                       ),
                       const SizedBox(height: 12),
@@ -603,6 +609,13 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
           'Step into the path of cultivation with Wang Lin, Li Muwan, '
           'Situ Nan, and Tuo Sen. Gather Renegade Tokens to recruit '
           'six powerful cultivators!';
+    } else if (_isBleachEvent) {
+      title = 'BLEACH';
+      subtitle = 'SOUL REAPER EMBLEM';
+      description =
+          'The worlds of Soul Reapers and powerful warriors collide. '
+          'Gather Soul Reaper Emblems to recruit Ichigo, Aizen, Yhwach, '
+          'Urahara, Rukia, and other legendary characters!';
     } else {
       title = 'ANCIENT GODS';
       subtitle = 'PRIMORDIAL COVENANT';
@@ -938,6 +951,9 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                 : _isRenegadeImmortalEvent
                 ? 'Summon untuk mendapatkan 1–10 Renegade Tokens secara acak. '
                       'All six cultivators are available exclusively through Exchange.'
+                : _isBleachEvent
+                ? 'Summon untuk mendapatkan 1–10 Soul Reaper Emblems secara acak. '
+                      'All seven characters are available exclusively through Exchange.'
                 : 'Summon untuk mendapatkan $_tokenName.',
 
             style: const TextStyle(

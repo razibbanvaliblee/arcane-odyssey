@@ -192,7 +192,8 @@ class LimitedSummonService {
             event.id == LimitedEventData.ben10Id ||
             event.id == LimitedEventData.leviathansDominionId ||
             event.id == LimitedEventData.eclipseLostSoulsId ||
-            event.id == LimitedEventData.renegadeImmortalId) &&
+            event.id == LimitedEventData.renegadeImmortalId ||
+            event.id == LimitedEventData.bleachId) &&
         (player.creatureCollection[creature.id] ?? 0) > 0) {
       throw StateError('Creature ini sudah dimiliki.');
     }

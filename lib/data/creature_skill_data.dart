@@ -2422,6 +2422,177 @@ class CreatureSkillData {
         burnDuration: 2,
       ),
     ],
+
+    // ============================================================
+    // BLEACH LIMITED EVENT
+    // ============================================================
+
+    // ------------------------------------------------------------
+    // ICHIGO KUROSAKI - BANKAI (TENSA ZANGETSU)
+    // ------------------------------------------------------------
+    'bleach_ichigo_bankai_tensa_zangetsu': [
+      BattleSkill(
+        id: 'bleach_ichigo_bankai_signature',
+        name: 'Getsuga Tensho',
+        description: 'Unleashes a powerful Getsuga Tensho, dealing massive damage to one enemy.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 2.5,
+      ),
+      BattleSkill(
+        id: 'bleach_ichigo_bankai_ultimate',
+        name: 'Black Getsuga',
+        description: 'Releases an enormous wave of black spiritual energy, dealing devastating damage to all enemies.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 3.5,
+      ),
+    ],
+
+    // ------------------------------------------------------------
+    // ICHIGO KUROSAKI - FINAL GETSUGA TENSHO (MUGETSU)
+    // ------------------------------------------------------------
+    'bleach_ichigo_mugetsu': [
+      BattleSkill(
+        id: 'bleach_ichigo_mugetsu_signature',
+        name: 'Black Getsuga',
+        description: 'Unleashes a massive wave of dark spiritual energy, damaging all enemies.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 3.0,
+      ),
+      BattleSkill(
+        id: 'bleach_ichigo_mugetsu_ultimate',
+        name: 'Final Getsuga Tensho: Mugetsu',
+        description: 'Unleashes the ultimate power of Mugetsu, dealing devastating damage to one enemy.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 6.0,
+      ),
+    ],
+
+    // ------------------------------------------------------------
+    // ICHIGO KUROSAKI - TRUE BANKAI (TYBW)
+    // ------------------------------------------------------------
+    'bleach_ichigo_true_bankai_tybw': [
+      BattleSkill(
+        id: 'bleach_ichigo_true_bankai_signature',
+        name: 'Getsuga Jujisho',
+        description: 'Unleashes a powerful cross-shaped spiritual energy attack, dealing devastating damage to one enemy.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 3.0,
+      ),
+      BattleSkill(
+        id: 'bleach_ichigo_true_bankai_ultimate',
+        name: 'True Zangetsu: Getsuga Tensho',
+        description: 'Unleashes the overwhelming power of True Zangetsu, dealing tremendous damage to one enemy.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 5.5,
+      ),
+    ],
+
+    // ------------------------------------------------------------
+    // SOSUKE AIZEN
+    // ------------------------------------------------------------
+    'bleach_sosuke_aizen': [
+      BattleSkill(
+        id: 'bleach_aizen_signature',
+        name: 'Kyoka Suigetsu',
+        description: 'Manipulates the senses of all enemies, dealing damage and reducing their ATK by 25% for 2 turns.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 2.0,
+        affectedStat: SkillStat.attack,
+        statMultiplier: 0.75,
+        effectDuration: 2,
+      ),
+      BattleSkill(
+        id: 'bleach_aizen_ultimate',
+        name: 'Hado 99: Goryutenmetsu',
+        description: 'Unleashes an overwhelming destructive Hado technique, dealing massive Dark damage to all enemies.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 3.5,
+      ),
+    ],
+
+    // ------------------------------------------------------------
+    // YHWACH
+    // ------------------------------------------------------------
+    'bleach_yhwach': [
+      BattleSkill(
+        id: 'bleach_yhwach_signature',
+        name: 'Sankt Bogen',
+        description: 'Fires a powerful spiritual arrow, dealing devastating Dark damage to one enemy.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 3.5,
+      ),
+      BattleSkill(
+        id: 'bleach_yhwach_ultimate',
+        name: 'The Almighty',
+        description: 'Unleashes overwhelming Almighty power, dealing massive damage to all enemies and increasing Yhwach ATK by 30% for 2 turns.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 4.5,
+        selfStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.attack,
+            multiplier: 1.30,
+            duration: 2,
+          ),
+        ],
+      ),
+    ],
+
+    // ------------------------------------------------------------
+    // KISUKE URAHARA
+    // ------------------------------------------------------------
+    'bleach_kisuke_urahara': [
+      BattleSkill(
+        id: 'bleach_urahara_signature',
+        name: 'Benihime',
+        description: 'Releases crimson spiritual energy through Benihime, dealing damage to all enemies.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 2.0,
+      ),
+      BattleSkill(
+        id: 'bleach_urahara_ultimate',
+        name: 'Kannonbiraki Benihime Aratame',
+        description: 'Unleashes Benihime Aratame, restoring 30% maximum HP to all allies and increasing their DEF by 25% for 3 turns.',
+        type: SkillType.heal,
+        target: SkillTarget.allAllies,
+        healMaxHpRatio: 0.30,
+        affectedStat: SkillStat.defense,
+        statMultiplier: 1.25,
+        effectDuration: 3,
+      ),
+    ],
+
+    // ------------------------------------------------------------
+    // RUKIA KUCHIKI
+    // ------------------------------------------------------------
+    'bleach_rukia_kuchiki': [
+      BattleSkill(
+        id: 'bleach_rukia_signature',
+        name: 'Sode no Shirayuki: Some no Mai, Tsukishiro',
+        description: 'Unleashes a powerful freezing technique, dealing massive Ice damage to one enemy.',
+        type: SkillType.damage,
+        target: SkillTarget.singleEnemy,
+        powerMultiplier: 3.0,
+      ),
+      BattleSkill(
+        id: 'bleach_rukia_ultimate',
+        name: 'Bankai: Hakka no Togame',
+        description: 'Releases the absolute power of her Bankai, engulfing all enemies in devastating freezing energy.',
+        type: SkillType.damage,
+        target: SkillTarget.allEnemies,
+        powerMultiplier: 3.8,
+      ),
+    ],
   };
 
   static List<BattleSkill> getSkillsForCreature(String creatureId) {

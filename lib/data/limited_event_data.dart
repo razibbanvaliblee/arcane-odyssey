@@ -1370,6 +1370,268 @@ class LimitedEventData {
     renegadeTuoSen,
   ];
 
+  // ------------------------------------------------------------
+  // BLEACH LIMITED EVENT
+  // ------------------------------------------------------------
+
+  // ------------------------------------------------------------
+  // ICHIGO KUROSAKI - BANKAI (TENSA ZANGETSU) - MYTHICAL
+  // ------------------------------------------------------------
+
+  static const Creature bleachIchigoBankai = Creature(
+    id: 'bleach_ichigo_bankai_tensa_zangetsu',
+    name: 'Ichigo Kurosaki - Bankai',
+    description:
+        'The Substitute Soul Reaper who wields Tensa Zangetsu. '
+        'In his Bankai form, Ichigo concentrates his immense '
+        'spiritual power into overwhelming speed and devastating strikes.',
+    rarity: Rarity.mythical,
+    element: 'Light',
+    power: 20000,
+    imagePath: 'assets/images/creatures/bleach_ichigo_bankai.png',
+    baseHp: 1850,
+    baseAtk: 470,
+    baseDef: 165,
+    baseSpd: 76,
+    primaryRole: CreatureRole.dps,
+  );
+
+  // ------------------------------------------------------------
+  // ICHIGO KUROSAKI - FINAL GETSUGA TENSHO (MUGETSU) - CELESTIAL
+  // ------------------------------------------------------------
+
+  static const Creature bleachIchigoMugetsu = Creature(
+    id: 'bleach_ichigo_mugetsu',
+    name: 'Ichigo Kurosaki - Mugetsu',
+    description:
+        'The ultimate form of Ichigo’s Final Getsuga Tensho. '
+        'By sacrificing his Soul Reaper powers, Ichigo unleashes '
+        'an extraordinary force capable of devastating his enemies.',
+    rarity: Rarity.celestial,
+    element: 'Dark',
+    power: 23000,
+    imagePath: 'assets/images/creatures/bleach_ichigo_mugetsu.png',
+    baseHp: 2200,
+    baseAtk: 570,
+    baseDef: 185,
+    baseSpd: 84,
+    primaryRole: CreatureRole.dps,
+  );
+
+  // ------------------------------------------------------------
+  // ICHIGO KUROSAKI - TRUE BANKAI (TYBW) - CELESTIAL
+  // ------------------------------------------------------------
+
+  static const Creature bleachIchigoTrueBankai = Creature(
+    id: 'bleach_ichigo_true_bankai_tybw',
+    name: 'Ichigo Kurosaki - True Bankai',
+    description:
+        'The True Bankai of Ichigo Kurosaki, awakened during '
+        'the Thousand-Year Blood War. Wielding his reforged '
+        'Tensa Zangetsu, Ichigo unleashes tremendous spiritual '
+        'power capable of overwhelming even the mightiest enemies.',
+    rarity: Rarity.celestial,
+    element: 'Light',
+    power: 22500,
+    imagePath: 'assets/images/creatures/bleach_ichigo_true_bankai_tybw.png',
+    baseHp: 2150,
+    baseAtk: 550,
+    baseDef: 195,
+    baseSpd: 80,
+    primaryRole: CreatureRole.dps,
+  );
+
+  // ------------------------------------------------------------
+  // SOSUKE AIZEN - CELESTIAL
+  // ------------------------------------------------------------
+
+  static const Creature bleachSosukeAizen = Creature(
+    id: 'bleach_sosuke_aizen',
+    name: 'Sosuke Aizen',
+    description:
+        'The former Captain of Squad 5 and master of Kyoka Suigetsu. '
+        'Aizen possesses extraordinary spiritual power and '
+        'overwhelming abilities capable of manipulating his enemies.',
+    rarity: Rarity.celestial,
+    element: 'Dark',
+    power: 22800,
+    imagePath: 'assets/images/creatures/bleach_sosuke_aizen.png',
+    baseHp: 2300,
+    baseAtk: 530,
+    baseDef: 210,
+    baseSpd: 78,
+    primaryRole: CreatureRole.dps,
+    secondaryRole: CreatureRole.support,
+  );
+
+  // ------------------------------------------------------------
+  // YHWACH - CELESTIAL
+  // ------------------------------------------------------------
+
+  static const Creature bleachYhwach = Creature(
+    id: 'bleach_yhwach',
+    name: 'Yhwach',
+    description:
+        'The Father of the Quincy and ruler of the Wandenreich. '
+        'Wielding the Almighty, Yhwach possesses terrifying '
+        'spiritual power and the ability to perceive and alter the future.',
+    rarity: Rarity.celestial,
+    element: 'Dark',
+    power: 23500,
+    imagePath: 'assets/images/creatures/bleach_yhwach.png',
+    baseHp: 2400,
+    baseAtk: 600,
+    baseDef: 220,
+    baseSpd: 82,
+    primaryRole: CreatureRole.dps,
+    secondaryRole: CreatureRole.support,
+  );
+
+  // ------------------------------------------------------------
+  // KISUKE URAHARA - DIVINE
+  // ------------------------------------------------------------
+
+  static const Creature bleachKisukeUrahara = Creature(
+    id: 'bleach_kisuke_urahara',
+    name: 'Kisuke Urahara',
+    description:
+        'The former Captain of Squad 12 and founder of the '
+        'Shinigami Research and Development Institute. A brilliant '
+        'strategist whose inventions and Benihime techniques '
+        'provide powerful support in battle.',
+    rarity: Rarity.divine,
+    element: 'Nature',
+    power: 21000,
+    imagePath: 'assets/images/creatures/bleach_kisuke_urahara.png',
+    baseHp: 2100,
+    baseAtk: 350,
+    baseDef: 185,
+    baseSpd: 90,
+    primaryRole: CreatureRole.support,
+  );
+
+  // ------------------------------------------------------------
+  // RUKIA KUCHIKI - DIVINE
+  // ------------------------------------------------------------
+
+  static const Creature bleachRukiaKuchiki = Creature(
+    id: 'bleach_rukia_kuchiki',
+    name: 'Rukia Kuchiki',
+    description:
+        'The Soul Reaper of Squad 13 who wields Sode no Shirayuki. '
+        'Her mastery of ice-based Zanpakuto techniques allows her '
+        'to unleash devastating freezing attacks against her enemies.',
+    rarity: Rarity.divine,
+    element: 'Ice',
+    power: 21000,
+    imagePath: 'assets/images/creatures/bleach_rukia_kuchiki.png',
+    baseHp: 1900,
+    baseAtk: 470,
+    baseDef: 160,
+    baseSpd: 88,
+    primaryRole: CreatureRole.dps,
+  );
+
+  // ------------------------------------------------------------
+  // BLEACH CREATURE LIST
+  // ------------------------------------------------------------
+
+  static const List<Creature> bleachCreatures = [
+    bleachIchigoBankai,
+    bleachIchigoMugetsu,
+    bleachIchigoTrueBankai,
+    bleachSosukeAizen,
+    bleachYhwach,
+    bleachKisukeUrahara,
+    bleachRukiaKuchiki,
+  ];
+
+  // ============================================================
+  // BLEACH LIMITED EVENT CONFIGURATION
+  // SOUL REAPER EMBLEM
+  // ============================================================
+
+  static const String bleachId = 'bleach_01';
+
+  // 1 Januari 2027, 18:00 WIB (11:00 UTC).
+  // Event berlangsung tepat 48 jam.
+  static final DateTime bleachStartAt = DateTime.utc(2027, 1, 1, 11, 0);
+
+  static const int bleachTicketGoldCost = 2500;
+  static const int bleachX10GoldCost = 25000;
+
+  // ------------------------------------------------------------
+  // BLEACH EXCHANGE COSTS
+  // ------------------------------------------------------------
+
+  static const int bleachIchigoBankaiTokenCost = 3000;
+  static const int bleachIchigoMugetsuTokenCost = 7000;
+  static const int bleachIchigoTrueBankaiTokenCost = 6500;
+  static const int bleachAizenTokenCost = 7000;
+  static const int bleachYhwachTokenCost = 8000;
+  static const int bleachUraharaTokenCost = 4000;
+  static const int bleachRukiaTokenCost = 4000;
+
+  // Summon BLEACH hanya menghasilkan Soul Reaper Emblem.
+  static const Map<Rarity, int> bleachRarityWeights = {};
+
+  // ------------------------------------------------------------
+  // BLEACH EVENT CREATION
+  // ------------------------------------------------------------
+
+  static LimitedEvent createBleachEvent({required DateTime startAt}) {
+    final utcStart = startAt.toUtc();
+
+    return LimitedEvent(
+      id: bleachId,
+      name: 'BLEACH: Soul Reaper Emblem',
+      description:
+          'Enter the world of Soul Reapers, Quincy, and Zanpakuto. '
+          'Gather Soul Reaper Emblems and recruit seven legendary '
+          'warriors from the BLEACH universe.',
+      startAt: utcStart,
+      endAt: utcStart.add(const Duration(hours: 48)),
+      ticketGoldCost: bleachTicketGoldCost,
+      creatures: bleachCreatures,
+      rarityWeights: bleachRarityWeights,
+      featuredCreatureId: bleachYhwach.id,
+      exchangeRewards: const [
+        LimitedEventExchangeReward(
+          creatureId: 'bleach_ichigo_bankai_tensa_zangetsu',
+          tokenCost: bleachIchigoBankaiTokenCost,
+        ),
+        LimitedEventExchangeReward(
+          creatureId: 'bleach_ichigo_mugetsu',
+          tokenCost: bleachIchigoMugetsuTokenCost,
+        ),
+        LimitedEventExchangeReward(
+          creatureId: 'bleach_ichigo_true_bankai_tybw',
+          tokenCost: bleachIchigoTrueBankaiTokenCost,
+        ),
+        LimitedEventExchangeReward(
+          creatureId: 'bleach_sosuke_aizen',
+          tokenCost: bleachAizenTokenCost,
+        ),
+        LimitedEventExchangeReward(
+          creatureId: 'bleach_yhwach',
+          tokenCost: bleachYhwachTokenCost,
+        ),
+        LimitedEventExchangeReward(
+          creatureId: 'bleach_kisuke_urahara',
+          tokenCost: bleachUraharaTokenCost,
+        ),
+        LimitedEventExchangeReward(
+          creatureId: 'bleach_rukia_kuchiki',
+          tokenCost: bleachRukiaTokenCost,
+        ),
+      ],
+    );
+  }
+
+  static final LimitedEvent bleachEvent = createBleachEvent(
+    startAt: bleachStartAt,
+  );
+
   // Summon Renegade Immortal hanya menghasilkan Renegade Tokens.
   static const Map<Rarity, int> renegadeImmortalRarityWeights = {};
 
@@ -1440,5 +1702,6 @@ class LimitedEventData {
     ...leviathansDominionCreatures,
     ...eclipseLostSoulsCreatures,
     ...renegadeImmortalCreatures,
+    ...bleachCreatures,
   ];
 }
