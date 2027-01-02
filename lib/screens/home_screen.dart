@@ -169,6 +169,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
+  void _openBleachEvent() {
+    unawaited(_audioService.playUiSfx('audio/sfx/menu_open.mp3'));
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => LimitedEventScreen(
+          gameState: widget.gameState,
+          event: LimitedEventData.bleachEvent,
+        ),
+      ),
+    );
+  }
+
   void _onItemTapped(int index) {
     unawaited(_audioService.playUiSfx('audio/sfx/selection.mp3'));
 
@@ -217,22 +231,67 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _findBattleRankOpponent() async {
-    final player = widget.gameState.player;
-    final progress = player.battleRankProgress;
-    final lineup = player.savedLineup;
+    var player = widget.gameState.player;
+    var progress = player.battleRankProgress;
 
     if (!progress.isUnlocked) {
       return;
     }
 
+    // Pulihkan pertandingan lama yang tertinggal setelah aplikasi terputus.
     if (progress.hasActiveMatch) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Battle Rank match sebelumnya masih aktif.'),
-        ),
-      );
-      return;
+      final abandonedMatch = progress.activeMatch;
+
+      if (abandonedMatch == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Data pertandingan lama tidak valid.')),
+        );
+        return;
+      }
+
+      try {
+        final recoveredRecord = await widget.gameState.settleBattleRankMatch(
+          matchId: abandonedMatch.matchId,
+          isVictory: false,
+        );
+
+        if (!mounted) return;
+
+        if (recoveredRecord == null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Pertandingan sebelumnya gagal dipulihkan. Coba lagi.',
+              ),
+            ),
+          );
+          return;
+        }
+
+        // Muat ulang progress setelah settlement berhasil.
+        player = widget.gameState.player;
+        progress = player.battleRankProgress;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Pertandingan sebelumnya dicatat sebagai kekalahan.'),
+          ),
+        );
+      } catch (error) {
+        if (!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Gagal memulihkan pertandingan sebelumnya. Coba lagi.',
+            ),
+          ),
+        );
+        return;
+      }
     }
+
+    final lineup = player.savedLineup;
 
     if (lineup.length != 4) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -276,10 +335,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       return;
     }
 
-    // Untuk sementara gunakan level 1.
-    // Berikutnya kita sambungkan dengan sumber level creature pemain.
+    // Gunakan level aktual setiap creature dari data progression pemain.
     final playerLevels = <String, int>{
-      for (final creature in playerCreatures) creature.id: 1,
+      for (final creature in playerCreatures)
+        creature.id: (player.creatureLevels[creature.id] ?? 1).clamp(1, 250),
     };
 
     final playerTeamPower = generator.calculateTeamPower(
@@ -537,6 +596,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final showRenegadeImmortalBanner =
         LimitedEventData.renegadeImmortalEvent.isActive(now) ||
         now.isBefore(LimitedEventData.renegadeImmortalEvent.startAt);
+    final showBleachBanner =
+        LimitedEventData.bleachEvent.isActive(now) ||
+        now.isBefore(LimitedEventData.bleachEvent.startAt);
 
     return SafeArea(
       child: LayoutBuilder(
@@ -649,6 +711,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         if (showRenegadeImmortalBanner) ...[
                           const SizedBox(height: 12),
                           _buildRenegadeImmortalBanner(),
+                        ],
+                        if (showBleachBanner) ...[
+                          const SizedBox(height: 12),
+                          _buildBleachEventBanner(),
                         ],
                         if (widget.gameState.isBossRaidUnlocked) ...[
                           const SizedBox(height: 16),
@@ -1485,6 +1551,132 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       ),
     );
   }
+
+  Widget _buildBleachEventBanner() {
+    final event = LimitedEventData.bleachEvent;
+    final now = DateTime.now().toUtc();
+    final isActive = event.isActive(now);
+    final isUpcoming = now.isBefore(event.startAt);
+
+    final characters = LimitedEventData.bleachCreatures;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: _openBleachEvent,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          height: 112,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: const Color(0xFFE65C5C).withValues(alpha: 0.8),
+            ),
+            gradient: const LinearGradient(
+              colors: [Color(0xFF542323), Color(0xFF30202A), Color(0xFF100D18)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+          child: Stack(
+            children: [
+              Positioned(
+                right: -5,
+                top: 4,
+                bottom: 4,
+                width: 190,
+                child: Stack(
+                  alignment: Alignment.centerRight,
+                  children: [
+                    for (int i = 0; i < characters.length; i++)
+                      Positioned(
+                        right: i * 23.0,
+                        top: 8,
+                        bottom: 8,
+                        child: Image.asset(
+                          characters[characters.length - 1 - i].imagePath,
+                          width: 65,
+                          fit: BoxFit.contain,
+                          errorBuilder: (context, error, stackTrace) {
+                            return const SizedBox.shrink();
+                          },
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 12, 160, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.auto_awesome,
+                          color: Color(0xFFFF7777),
+                          size: 13,
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          isActive
+                              ? 'LIMITED EVENT'
+                              : isUpcoming
+                              ? 'COMING SOON'
+                              : 'EVENT ENDED',
+                          style: const TextStyle(
+                            color: Color(0xFFFF7777),
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.3,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    const Text(
+                      'BLEACH',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 16,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    const Text(
+                      'SOUL REAPER EMBLEM',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Color(0xFFFFB4B4),
+                        fontSize: 10,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Positioned(
+                right: 12,
+                bottom: 9,
+                child: Icon(
+                  Icons.arrow_forward_rounded,
+                  color: Color(0xFFFF7777),
+                  size: 19,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   // ==========================================
   // HERO SECTION
   // ==========================================
