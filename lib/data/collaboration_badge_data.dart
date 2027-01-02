@@ -59,6 +59,11 @@ class CollaborationBadgeData {
     backgroundColor: Color(0xFF54251F),
     textColor: Color(0xFFFFD18A),
   );
+  static const CollaborationBadge bleach = CollaborationBadge(
+    label: 'BLEACH',
+    backgroundColor: Color(0xFF542323),
+    textColor: Color(0xFFFFB4B4),
+  );
   static const Map<String, CollaborationBadge> badgesByCreatureId = {
     'ancient_gods_001': ancientGods,
     'ancient_gods_002': ancientGods,
@@ -105,6 +110,14 @@ class CollaborationBadgeData {
     'renegade_immortal_li_muwan': renegadeImmortal,
     'renegade_immortal_situ_nan': renegadeImmortal,
     'renegade_immortal_tuo_sen': renegadeImmortal,
+
+    'bleach_ichigo_bankai_tensa_zangetsu': bleach,
+    'bleach_ichigo_mugetsu': bleach,
+    'bleach_ichigo_true_bankai_tybw': bleach,
+    'bleach_sosuke_aizen': bleach,
+    'bleach_yhwach': bleach,
+    'bleach_kisuke_urahara': bleach,
+    'bleach_rukia_kuchiki': bleach,
   };
 
   static CollaborationBadge? getBadge(String creatureId) {
