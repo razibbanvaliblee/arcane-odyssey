@@ -1680,6 +1680,142 @@ class LimitedEventData {
   static final LimitedEvent renegadeImmortalEvent = createRenegadeImmortalEvent(
     startAt: renegadeImmortalStartAt,
   );
+  // ============================================================
+  // FRIEREN: BEYOND THE ETERNAL JOURNEY LIMITED EVENT
+  // ============================================================
+
+  static const String frierenId = 'frieren_01';
+
+  // 2 Januari 2027, 18:00 WIB (11:00 UTC).
+  // Event berlangsung tepat 48 jam.
+  static final DateTime frierenStartAt = DateTime.utc(2027, 1, 2, 11, 0);
+
+  static const int frierenTicketGoldCost = 2500;
+  static const int frierenX10GoldCost = 25000;
+
+  // ------------------------------------------------------------
+  // FRIEREN - CELESTIAL
+  // ------------------------------------------------------------
+  static const Creature frieren = Creature(
+    id: 'frieren_001',
+    name: 'Frieren',
+    description:
+        'The Elven Mage. A legendary mage whose centuries of '
+        'knowledge and mastery of ancient magic bring healing '
+        'and protection to her companions.',
+    rarity: Rarity.celestial,
+    element: 'Light',
+    power: 22500,
+    imagePath: 'assets/images/creatures/frieren.png',
+    baseHp: 2600,
+    baseAtk: 450,
+    baseDef: 260,
+    baseSpd: 115,
+    primaryRole: CreatureRole.healer,
+    secondaryRole: CreatureRole.support,
+  );
+
+  // ------------------------------------------------------------
+  // FERN - DIVINE
+  // ------------------------------------------------------------
+  static const Creature frierenFern = Creature(
+    id: 'frieren_002',
+    name: 'Fern',
+    description:
+        'The Disciple of Frieren. A talented young mage whose '
+        'precise offensive and defensive magic supports her allies.',
+    rarity: Rarity.divine,
+    element: 'Wind',
+    power: 20500,
+    imagePath: 'assets/images/creatures/fern.png',
+    baseHp: 2100,
+    baseAtk: 550,
+    baseDef: 190,
+    baseSpd: 110,
+    primaryRole: CreatureRole.support,
+  );
+
+  // ------------------------------------------------------------
+  // HEITER - MYTHICAL
+  // ------------------------------------------------------------
+  static const Creature frierenHeiter = Creature(
+    id: 'frieren_003',
+    name: 'Heiter',
+    description:
+        'The Corrupt Priest. A former Hero Party member whose '
+        'divine magic provides powerful healing to his companions.',
+    rarity: Rarity.mythical,
+    element: 'Light',
+    power: 17500,
+    imagePath: 'assets/images/creatures/heiter.png',
+    baseHp: 2300,
+    baseAtk: 400,
+    baseDef: 220,
+    baseSpd: 95,
+    primaryRole: CreatureRole.healer,
+  );
+
+  // ------------------------------------------------------------
+  // SERIE - MYTHICAL
+  // ------------------------------------------------------------
+  static const Creature frierenSerie = Creature(
+    id: 'frieren_004',
+    name: 'Serie',
+    description:
+        'The Great Mage. An ancient elven mage whose immense '
+        'magical knowledge allows her to strengthen allies and '
+        'suppress opposing forces.',
+    rarity: Rarity.mythical,
+    element: 'Wind',
+    power: 16000,
+    imagePath: 'assets/images/creatures/serie.png',
+    baseHp: 1900,
+    baseAtk: 480,
+    baseDef: 170,
+    baseSpd: 105,
+    primaryRole: CreatureRole.support,
+  );
+
+  static const List<Creature> frierenCreatures = [
+    frieren,
+    frierenFern,
+    frierenHeiter,
+    frierenSerie,
+  ];
+
+  // Summon Frieren hanya menghasilkan Grimoire Tokens.
+  static const Map<Rarity, int> frierenRarityWeights = {};
+
+  // ------------------------------------------------------------
+  // FRIEREN EVENT CREATION
+  // ------------------------------------------------------------
+  static LimitedEvent createFrierenEvent({required DateTime startAt}) {
+    final utcStart = startAt.toUtc();
+
+    return LimitedEvent(
+      id: frierenId,
+      name: 'Frieren: Beyond the Eternal Journey',
+      description:
+          'Journey beyond the end with Frieren and her companions. '
+          'Gather Grimoire Tokens and recruit four legendary mages.',
+      startAt: utcStart,
+      endAt: utcStart.add(const Duration(hours: 48)),
+      ticketGoldCost: frierenTicketGoldCost,
+      creatures: frierenCreatures,
+      rarityWeights: frierenRarityWeights,
+      featuredCreatureId: frieren.id,
+      exchangeRewards: const [
+        LimitedEventExchangeReward(creatureId: 'frieren_001', tokenCost: 8500),
+        LimitedEventExchangeReward(creatureId: 'frieren_002', tokenCost: 6000),
+        LimitedEventExchangeReward(creatureId: 'frieren_003', tokenCost: 4000),
+        LimitedEventExchangeReward(creatureId: 'frieren_004', tokenCost: 3000),
+      ],
+    );
+  }
+
+  static final LimitedEvent frierenEvent = createFrierenEvent(
+    startAt: frierenStartAt,
+  );
 
   // ------------------------------------------------------------
   // ALL EVENT CREATURES
@@ -1696,5 +1832,6 @@ class LimitedEventData {
     ...eclipseLostSoulsCreatures,
     ...renegadeImmortalCreatures,
     ...bleachCreatures,
+    ...frierenCreatures,
   ];
 }

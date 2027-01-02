@@ -2653,6 +2653,146 @@ class CreatureSkillData {
         powerMultiplier: 3.8,
       ),
     ],
+
+    // ============================================================
+    // FRIEREN: BEYOND THE ETERNAL JOURNEY
+    // ============================================================
+
+    // ------------------------------------------------------------
+    // FRIEREN - CELESTIAL
+    // ------------------------------------------------------------
+    'frieren_001': [
+      BattleSkill(
+        id: 'frieren_signature',
+        name: 'Eternal Blessing',
+        description: 'Restores 30% of all allies maximum HP and increases their DEF by 25% for 2 turns.',
+        type: SkillType.heal,
+        target: SkillTarget.allAllies,
+        healMaxHpRatio: 0.30,
+        affectedStat: SkillStat.defense,
+        statMultiplier: 1.25,
+        effectDuration: 2,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'frieren_ultimate',
+        name: 'Goddess of Eternal Magic',
+        description: 'Restores 45% of all allies maximum HP and increases their ATK and SPD by 25% for 3 turns.',
+        type: SkillType.heal,
+        target: SkillTarget.allAllies,
+        healMaxHpRatio: 0.45,
+        affectedStat: SkillStat.attack,
+        statMultiplier: 1.25,
+        effectDuration: 3,
+        additionalStatEffects: [
+          SkillStatEffect(stat: SkillStat.speed, multiplier: 1.25, duration: 3),
+        ],
+        cooldown: 4,
+      ),
+    ],
+
+    // ------------------------------------------------------------
+    // FERN - DIVINE
+    // ------------------------------------------------------------
+    'frieren_002': [
+      BattleSkill(
+        id: 'fern_signature',
+        name: 'Wind of Serenity',
+        description:
+            'Increases all allies ATK by 30% and SPD by 20% for 2 turns.',
+        type: SkillType.buff,
+        target: SkillTarget.allAllies,
+        affectedStat: SkillStat.attack,
+        statMultiplier: 1.30,
+        effectDuration: 2,
+        additionalStatEffects: [
+          SkillStatEffect(stat: SkillStat.speed, multiplier: 1.20, duration: 2),
+        ],
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'fern_ultimate',
+        name: 'Tempest of Absolute Suppression',
+        description:
+            'Decreases all enemies ATK by 25% and SPD by 20% for 3 turns.',
+        type: SkillType.debuff,
+        target: SkillTarget.allEnemies,
+        affectedStat: SkillStat.attack,
+        statMultiplier: -0.25,
+        effectDuration: 3,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.speed,
+            multiplier: -0.20,
+            duration: 3,
+          ),
+        ],
+        cooldown: 4,
+      ),
+    ],
+
+    // ------------------------------------------------------------
+    // HEITER - MYTHICAL
+    // ------------------------------------------------------------
+    'frieren_003': [
+      BattleSkill(
+        id: 'heiter_signature',
+        name: 'Sacred Benediction',
+        description: 'Restores 25% of all allies maximum HP.',
+        type: SkillType.heal,
+        target: SkillTarget.allAllies,
+        healMaxHpRatio: 0.25,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'heiter_ultimate',
+        name: 'Divine Sanctuary',
+        description: 'Restores 35% of all allies maximum HP and increases their DEF by 20% for 2 turns.',
+        type: SkillType.heal,
+        target: SkillTarget.allAllies,
+        healMaxHpRatio: 0.35,
+        affectedStat: SkillStat.defense,
+        statMultiplier: 1.20,
+        effectDuration: 2,
+        cooldown: 4,
+      ),
+    ],
+
+    // ------------------------------------------------------------
+    // SERIE - MYTHICAL
+    // ------------------------------------------------------------
+    'frieren_004': [
+      BattleSkill(
+        id: 'serie_signature',
+        name: 'Ancient Wind Blessing',
+        description: 'Increases all allies ATK by 20% for 2 turns.',
+        type: SkillType.buff,
+        target: SkillTarget.allAllies,
+        affectedStat: SkillStat.attack,
+        statMultiplier: 1.20,
+        effectDuration: 2,
+        cooldown: 2,
+      ),
+      BattleSkill(
+        id: 'serie_ultimate',
+        name: 'Primordial Wind Dominion',
+        description:
+            'Decreases all enemies ATK by 20% and DEF by 15% for 2 turns.',
+        type: SkillType.debuff,
+        target: SkillTarget.allEnemies,
+        affectedStat: SkillStat.attack,
+        statMultiplier: -0.20,
+        effectDuration: 2,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.defense,
+            multiplier: -0.15,
+            duration: 2,
+          ),
+        ],
+        cooldown: 4,
+      ),
+    ],
   };
 
   static List<BattleSkill> getSkillsForCreature(String creatureId) {

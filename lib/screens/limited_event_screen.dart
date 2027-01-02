@@ -51,6 +51,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
   bool get _isRenegadeImmortalEvent =>
       widget.event.id == LimitedEventData.renegadeImmortalId;
   bool get _isBleachEvent => widget.event.id == LimitedEventData.bleachId;
+  bool get _isFrierenEvent => widget.event.id == LimitedEventData.frierenId;
 
   bool get _isOneTimeExchangeEvent =>
       _isEternalDawnEvent ||
@@ -59,7 +60,8 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
       _isLeviathansDominionEvent ||
       _isEclipseLostSoulsEvent ||
       _isRenegadeImmortalEvent ||
-      _isBleachEvent;
+      _isBleachEvent ||
+      _isFrierenEvent;
 
   String get _tokenName {
     if (_isEternalDawnEvent) return 'Primordial Tokens';
@@ -70,6 +72,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
     if (_isEclipseLostSoulsEvent) return 'Eclipse Tokens';
     if (_isRenegadeImmortalEvent) return 'Renegade Tokens';
     if (_isBleachEvent) return 'Bleach Tokens';
+    if (_isFrierenEvent) return 'Grimoire Tokens';
     return 'Event Tokens';
   }
 
@@ -82,6 +85,7 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
     if (_isEclipseLostSoulsEvent) return 'ECLIPSE TOKENS';
     if (_isRenegadeImmortalEvent) return 'RENEGADE TOKENS';
     if (_isBleachEvent) return 'BLEACH TOKENS';
+    if (_isFrierenEvent) return 'GRIMOIRE TOKENS';
     return 'EVENT TOKENS';
   }
 
@@ -507,6 +511,8 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                             ? 'RENEGADE IMMORTAL CHARACTERS'
                             : _isBleachEvent
                             ? 'SOUL REAPERS & WARRIORS'
+                            : _isFrierenEvent
+                            ? 'MAGES OF THE ETERNAL JOURNEY'
                             : 'PRIMORDIAL BEINGS',
                       ),
                       const SizedBox(height: 12),
@@ -616,6 +622,12 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
           'The worlds of Soul Reapers and powerful warriors collide. '
           'Gather Soul Reaper Emblems to recruit Ichigo, Aizen, Yhwach, '
           'Urahara, Rukia, and other legendary characters!';
+    } else if (_isFrierenEvent) {
+      title = 'FRIEREN';
+      subtitle = 'BEYOND THE ETERNAL JOURNEY';
+      description =
+          'Journey alongside Frieren, Fern, Heiter, and Serie. '
+          'Gather Grimoire Tokens and recruit four legendary mages!';
     } else {
       title = 'ANCIENT GODS';
       subtitle = 'PRIMORDIAL COVENANT';
@@ -954,6 +966,9 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                 : _isBleachEvent
                 ? 'Summon untuk mendapatkan 1–10 Soul Reaper Emblems secara acak. '
                       'All seven characters are available exclusively through Exchange.'
+                : _isFrierenEvent
+                ? 'Summon untuk mendapatkan 1–10 Grimoire Tokens secara acak. '
+                      'Frieren, Fern, Heiter, and Serie are available exclusively through Exchange.'
                 : 'Summon untuk mendapatkan $_tokenName.',
 
             style: const TextStyle(

@@ -71,7 +71,18 @@ class LimitedSummonService {
     if (quantity != 1 && quantity != 10) {
       throw ArgumentError('Jumlah Limited Summon hanya boleh 1 atau 10.');
     }
+    // Frieren Collaboration: x1 = 2.500 dan x10 = 25.000 Gold.
+    if (event.id == LimitedEventData.frierenId) {
+      if (quantity == 1) {
+        return 2500;
+      }
 
+      if (quantity == 10) {
+        return 25000;
+      }
+
+      throw ArgumentError('Frieren hanya menyediakan summon x1 atau x10.');
+    }
     // Ben 10 tetap menggunakan harga summon khusus.
     if (event.id == LimitedEventData.ben10Id) {
       return 2000 * quantity;
@@ -193,7 +204,8 @@ class LimitedSummonService {
             event.id == LimitedEventData.leviathansDominionId ||
             event.id == LimitedEventData.eclipseLostSoulsId ||
             event.id == LimitedEventData.renegadeImmortalId ||
-            event.id == LimitedEventData.bleachId) &&
+            event.id == LimitedEventData.bleachId ||
+            event.id == LimitedEventData.frierenId) &&
         (player.creatureCollection[creature.id] ?? 0) > 0) {
       throw StateError('Creature ini sudah dimiliki.');
     }

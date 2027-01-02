@@ -183,6 +183,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
+  void _openFrierenEvent() {
+    unawaited(_audioService.playUiSfx('audio/sfx/menu_open.mp3'));
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => LimitedEventScreen(
+          gameState: widget.gameState,
+          event: LimitedEventData.frierenEvent,
+        ),
+      ),
+    );
+  }
+
   void _onItemTapped(int index) {
     unawaited(_audioService.playUiSfx('audio/sfx/selection.mp3'));
 
@@ -599,6 +613,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final showBleachBanner =
         LimitedEventData.bleachEvent.isActive(now) ||
         now.isBefore(LimitedEventData.bleachEvent.startAt);
+    final showFrierenBanner =
+        LimitedEventData.frierenEvent.isActive(now) ||
+        now.isBefore(LimitedEventData.frierenEvent.startAt);
 
     return SafeArea(
       child: LayoutBuilder(
@@ -715,6 +732,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         if (showBleachBanner) ...[
                           const SizedBox(height: 12),
                           _buildBleachEventBanner(),
+                        ],
+                        if (showFrierenBanner) ...[
+                          const SizedBox(height: 12),
+                          _buildFrierenEventBanner(),
                         ],
                         if (widget.gameState.isBossRaidUnlocked) ...[
                           const SizedBox(height: 16),
@@ -1676,7 +1697,130 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       ),
     );
   }
+  // ==========================================
+  // FRIEREN COLLABORATION EVENT BANNER
+  // ==========================================
 
+  Widget _buildFrierenEventBanner() {
+    final event = LimitedEventData.frierenEvent;
+    final now = DateTime.now().toUtc();
+    final isActive = event.isActive(now);
+    final isUpcoming = now.isBefore(event.startAt);
+
+    final characters = LimitedEventData.frierenCreatures;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: _openFrierenEvent,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          height: 112,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: const Color(0xFF8BCBFF).withValues(alpha: 0.85),
+            ),
+            gradient: const LinearGradient(
+              colors: [Color(0xFF254B68), Color(0xFF26334D), Color(0xFF171329)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+          child: Stack(
+            children: [
+              Positioned(
+                right: -5,
+                top: 4,
+                bottom: 4,
+                width: 190,
+                child: Stack(
+                  alignment: Alignment.centerRight,
+                  children: [
+                    for (int i = 0; i < characters.length; i++)
+                      Positioned(
+                        right: i * 23.0,
+                        top: 8,
+                        bottom: 8,
+                        child: Image.asset(
+                          characters[characters.length - 1 - i].imagePath,
+                          width: 65,
+                          fit: BoxFit.contain,
+                          errorBuilder: (context, error, stackTrace) {
+                            return const SizedBox.shrink();
+                          },
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 12, 160, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.auto_awesome,
+                          color: Color(0xFF8BCBFF),
+                          size: 13,
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          isActive
+                              ? 'LIMITED EVENT'
+                              : isUpcoming
+                              ? 'COMING SOON'
+                              : 'EVENT ENDED',
+                          style: const TextStyle(
+                            color: Color(0xFF8BCBFF),
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.3,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    const Text(
+                      'FRIEREN: BEYOND THE ETERNAL JOURNEY',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 11,
+                        letterSpacing: 0.2,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    const Text(
+                      'Four Legendary Mages • Collaboration Event',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: Color(0xFFC5E6FF), fontSize: 9),
+                    ),
+                  ],
+                ),
+              ),
+              const Positioned(
+                right: 12,
+                bottom: 9,
+                child: Icon(
+                  Icons.arrow_forward_rounded,
+                  color: Color(0xFF8BCBFF),
+                  size: 19,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
   // ==========================================
   // HERO SECTION
   // ==========================================

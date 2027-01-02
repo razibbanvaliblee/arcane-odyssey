@@ -64,6 +64,11 @@ class CollaborationBadgeData {
     backgroundColor: Color(0xFF542323),
     textColor: Color(0xFFFFB4B4),
   );
+  static const CollaborationBadge frieren = CollaborationBadge(
+    label: 'FRIEREN',
+    backgroundColor: Color(0xFF254B68),
+    textColor: Color(0xFF8BCBFF),
+  );
   static const Map<String, CollaborationBadge> badgesByCreatureId = {
     'ancient_gods_001': ancientGods,
     'ancient_gods_002': ancientGods,
@@ -118,6 +123,11 @@ class CollaborationBadgeData {
     'bleach_yhwach': bleach,
     'bleach_kisuke_urahara': bleach,
     'bleach_rukia_kuchiki': bleach,
+
+    'frieren_001': frieren,
+    'frieren_002': frieren,
+    'frieren_003': frieren,
+    'frieren_004': frieren,
   };
 
   static CollaborationBadge? getBadge(String creatureId) {
