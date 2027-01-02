@@ -14,6 +14,7 @@ import '../widgets/azariel_animated_artwork.dart';
 import '../data/abyssal_exchange_data.dart';
 import '../widgets/eclipse_animated_artwork.dart';
 import '../widgets/sylvaria_animated_artwork.dart';
+import '../widgets/vaelora_animated_artwork.dart';
 
 class CollectionScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -620,7 +621,8 @@ class _CollectionScreenState extends State<CollectionScreen> {
                     flex: 5,
                     child:
                         creature.id == 'eternal_001' ||
-                            creature.id == 'eternal_002'
+                            creature.id == 'eternal_002' ||
+                            creature.id == 'eternal_003'
                         ? OverflowBox(
                             minWidth: 0,
                             maxWidth: double.infinity,
@@ -635,7 +637,12 @@ class _CollectionScreenState extends State<CollectionScreen> {
                                       imagePath: creature.imagePath,
                                       fit: BoxFit.contain,
                                     )
-                                  : SylvariaAnimatedArtwork(
+                                  : creature.id == 'eternal_002'
+                                  ? SylvariaAnimatedArtwork(
+                                      imagePath: creature.imagePath,
+                                      fit: BoxFit.contain,
+                                    )
+                                  : VaeloraAnimatedArtwork(
                                       imagePath: creature.imagePath,
                                       fit: BoxFit.contain,
                                     ),

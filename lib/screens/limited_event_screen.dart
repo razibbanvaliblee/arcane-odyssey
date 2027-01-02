@@ -577,10 +577,10 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
       description = 'When the Golden Order Falls, a New Age Begins.';
     } else if (_isEternalDawnEvent) {
       title = 'ETERNAL DAWN';
-      subtitle = 'THE GODDESS OF PRIMORDIAL LIFE';
+      subtitle = 'THE GODDESS OF THE ETERNAL WIND';
       description =
-          'Witness the awakening of Sylvaria, the Goddess of '
-          'Primordial Life. Gather Primordial Tokens to recruit '
+          'Witness the awakening of Vaelora, the Goddess of '
+          'the Eternal Wind. Gather Primordial Tokens to recruit '
           'the Eternal Goddess.';
     } else if (_isBen10Event) {
       title = 'BEN 10';
@@ -941,9 +941,9 @@ class _LimitedEventScreenState extends State<LimitedEventScreen> {
                       'Peluang mendapatkan 1 Eclipse Token adalah 0,5% '
                       'untuk setiap summon. Creature hanya tersedia melalui Exchange.'
                 : _isEternalDawnEvent
-                ? 'Setiap summon memberikan 1–50 Primordial Essence secara acak. '
+                ? 'Setiap summon memberikan 1–10 Primordial Essence secara acak. '
                       'Peluang mendapatkan 1 Primordial Token adalah 0,3% '
-                      'untuk setiap summon. Sylvaria hanya tersedia melalui Exchange.'
+                      'untuk setiap summon. Vaelora hanya tersedia melalui Exchange.'
                 : _isBen10Event
                 ? 'Summon untuk mendapatkan 1–10 Omnitrix Energy secara acak.'
                 : _isLeviathansDominionEvent

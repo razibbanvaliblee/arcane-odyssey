@@ -1802,6 +1802,66 @@ class CreatureSkillData {
         cooldown: 4,
       ),
     ],
+    // ============================================================
+    // ETERNAL DAWN — VAELORA (ETERNAL)
+    // THE ETERNAL WIND
+    // ============================================================
+
+    'eternal_003': [
+      // SKILL 1 — WHISPER OF THE ETERNAL WIND
+      BattleSkill(
+        id: 'vaelora_whisper_of_the_eternal_wind',
+        name: 'Whisper of the Eternal Wind',
+        description:
+            'Vaelora mengalirkan energi angin abadi kepada seluruh '
+            'sekutu, meningkatkan ATK mereka sebesar 35% selama '
+            '2 giliran.',
+        type: SkillType.buff,
+        target: SkillTarget.allAllies,
+        affectedStat: SkillStat.attack,
+        statMultiplier: 0.35,
+        effectDuration: 2,
+        cooldown: 2,
+      ),
+
+      // SKILL 2 — TEMPEST OF SUPPRESSION
+      BattleSkill(
+        id: 'vaelora_tempest_of_suppression',
+        name: 'Tempest of Suppression',
+        description:
+            'Vaelora menciptakan badai penekan yang mengurangi '
+            'ATK seluruh musuh sebesar 30% selama 2 giliran.',
+        type: SkillType.debuff,
+        target: SkillTarget.allEnemies,
+        affectedStat: SkillStat.attack,
+        statMultiplier: -0.30,
+        effectDuration: 2,
+        cooldown: 3,
+      ),
+
+      // SKILL 3 — GENESIS OF THE ETERNAL WIND
+      BattleSkill(
+        id: 'vaelora_genesis_of_the_eternal_wind',
+        name: 'Genesis of the Eternal Wind',
+        description:
+            'Vaelora membangkitkan kekuatan angin primordial, '
+            'meningkatkan ATK seluruh sekutu sebesar 50% dan '
+            'DEF sebesar 40% selama 3 giliran.',
+        type: SkillType.buff,
+        target: SkillTarget.allAllies,
+        affectedStat: SkillStat.attack,
+        statMultiplier: 0.50,
+        effectDuration: 3,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.defense,
+            multiplier: 0.40,
+            duration: 3,
+          ),
+        ],
+        cooldown: 4,
+      ),
+    ],
     'ben10_001': [
       BattleSkill(
         id: 'ben10_001_signature',

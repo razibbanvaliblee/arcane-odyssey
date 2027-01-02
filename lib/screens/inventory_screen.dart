@@ -18,6 +18,7 @@ import '../models/battle_skill.dart';
 import '../data/abyssal_exchange_data.dart';
 import '../widgets/eclipse_animated_artwork.dart';
 import '../widgets/sylvaria_animated_artwork.dart';
+import '../widgets/vaelora_animated_artwork.dart';
 
 class InventoryScreen extends StatefulWidget {
   final GameStateService gameState;
@@ -667,6 +668,11 @@ class _InventoryScreenState extends State<InventoryScreen> {
       );
     } else if (creature.id == 'eternal_002') {
       artwork = SylvariaAnimatedArtwork(
+        imagePath: creature.imagePath,
+        fit: BoxFit.contain,
+      );
+    } else if (creature.id == 'eternal_003') {
+      artwork = VaeloraAnimatedArtwork(
         imagePath: creature.imagePath,
         fit: BoxFit.contain,
       );

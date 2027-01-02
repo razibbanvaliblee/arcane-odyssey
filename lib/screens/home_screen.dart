@@ -1094,10 +1094,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: const Color(0xFF72D6A0).withValues(alpha: 0.8),
+              color: const Color(0xFF8BCBFF).withValues(alpha: 0.85),
             ),
             gradient: const LinearGradient(
-              colors: [Color(0xFF244C39), Color(0xFF30251D), Color(0xFF171329)],
+              colors: [Color(0xFF163B5C), Color(0xFF24304D), Color(0xFF171329)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -1110,7 +1110,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 bottom: -8,
                 width: 150,
                 child: Image.asset(
-                  'assets/images/creatures/sylvaria.png',
+                  'assets/images/creatures/vaelora.png',
                   fit: BoxFit.contain,
                   errorBuilder: (context, error, stackTrace) {
                     return const SizedBox.shrink();
@@ -1126,8 +1126,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     Row(
                       children: [
                         const Icon(
-                          Icons.auto_awesome,
-                          color: Color(0xFF72D6A0),
+                          Icons.air,
+                          color: Color(0xFF8BCBFF),
                           size: 13,
                         ),
                         const SizedBox(width: 5),
@@ -1138,7 +1138,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                               ? 'COMING SOON'
                               : 'EVENT ENDED',
                           style: const TextStyle(
-                            color: Color(0xFF72D6A0),
+                            color: Color(0xFF8BCBFF),
                             fontSize: 9,
                             fontWeight: FontWeight.bold,
                             letterSpacing: 1.3,
@@ -1160,10 +1160,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     ),
                     const SizedBox(height: 3),
                     const Text(
-                      'Sylvaria • Goddess of Primordial Life',
+                      'Vaelora • The Eternal Wind',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: Color(0xFFB8F5D1), fontSize: 10),
+                      style: TextStyle(color: Color(0xFFC5E6FF), fontSize: 10),
                     ),
                   ],
                 ),
@@ -1173,7 +1173,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 bottom: 9,
                 child: Icon(
                   Icons.arrow_forward_rounded,
-                  color: Color(0xFF72D6A0),
+                  color: Color(0xFF8BCBFF),
                   size: 19,
                 ),
               ),

@@ -652,27 +652,20 @@ class LimitedEventData {
 
   static const String eternalDawnId = 'eternal_dawn_01';
 
-  // Event Eternal Dawn dimulai 28 Desember 2026 pukul 18:00 WIB.
-  // Waktu UTC: 28 Desember 2026 pukul 11:00.
-  static final DateTime eternalDawnStartAt = DateTime.utc(
-    2026,
-    12,
-    28,
-    11,
-    0,
-    0,
-  );
+  // Event Eternal Dawn dimulai 2 Januari 2027 pukul 12:00 WIB.
+  // Waktu UTC: 2 Januari 2027 pukul 05:00.
+  static final DateTime eternalDawnStartAt = DateTime.utc(2027, 1, 2, 5, 0, 0);
 
   static const int eternalDawnTicketGoldCost = 2500;
   static const int eternalDawnX5GoldCost = 10000;
-  static const int sylvariaTokenCost = 10;
+  static const int vaeloraTokenCost = 10;
 
   // ------------------------------------------------------------
-  // SYLVARIA - ETERNAL
+  // VAELORA - ETERNAL
   // ------------------------------------------------------------
 
   static const List<Creature> eternalDawnCreatures = [
-    EternalCreatureData.sylvaria,
+    EternalCreatureData.vaelora,
   ];
 
   // Summon Eternal Dawn hanya menghasilkan Primordial Essence
@@ -690,19 +683,19 @@ class LimitedEventData {
       id: eternalDawnId,
       name: 'Eternal Dawn: The First Light',
       description:
-          'Witness the awakening of Sylvaria, the Goddess of '
-          'Primordial Life. Gather Primordial Tokens and recruit '
+          'Witness the awakening of Vaelora, the Goddess of '
+          'the Eternal Wind. Gather Primordial Tokens and recruit '
           'the Eternal Goddess.',
       startAt: utcStart,
       endAt: utcStart.add(const Duration(hours: 72)),
       ticketGoldCost: eternalDawnTicketGoldCost,
       creatures: eternalDawnCreatures,
       rarityWeights: eternalDawnRarityWeights,
-      featuredCreatureId: EternalCreatureData.sylvaria.id,
+      featuredCreatureId: EternalCreatureData.vaelora.id,
       exchangeRewards: const [
         LimitedEventExchangeReward(
-          creatureId: 'eternal_002',
-          tokenCost: sylvariaTokenCost,
+          creatureId: 'eternal_003',
+          tokenCost: vaeloraTokenCost,
         ),
       ],
     );
