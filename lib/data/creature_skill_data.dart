@@ -2574,7 +2574,7 @@ class CreatureSkillData {
         description: 'Unleashes an overwhelming destructive Hado technique, dealing massive Dark damage to all enemies.',
         type: SkillType.damage,
         target: SkillTarget.allEnemies,
-        powerMultiplier: 3.5,
+        powerMultiplier: 4.0,
       ),
     ],
 
@@ -2614,10 +2614,17 @@ class CreatureSkillData {
       BattleSkill(
         id: 'bleach_urahara_signature',
         name: 'Benihime',
-        description: 'Releases crimson spiritual energy through Benihime, dealing damage to all enemies.',
+        description: 'Releases crimson spiritual energy through Benihime, dealing damage to all enemies and reducing their SPD by 25% for 2 turns.',
         type: SkillType.damage,
         target: SkillTarget.allEnemies,
         powerMultiplier: 2.0,
+        additionalStatEffects: [
+          SkillStatEffect(
+            stat: SkillStat.speed,
+            multiplier: -0.25,
+            duration: 2,
+          ),
+        ],
       ),
       BattleSkill(
         id: 'bleach_urahara_ultimate',
